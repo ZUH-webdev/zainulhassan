@@ -447,6 +447,17 @@ a{color:inherit;text-decoration:none}
 .toc li{margin:0 0 6px}
 .toc a{text-decoration:none}
 @media (hover:hover) and (pointer:fine){.toc a:hover{text-decoration:underline}}
+/* "Key takeaways" box on posts: same panel as the table of contents */
+.toc.keys{margin:0 0 28px}
+.toc.keys ul{margin:0;padding-left:20px}
+.toc.keys li{margin:0 0 8px;color:#ECEAE4}
+.toc.keys li:last-child{margin:0}
+/* Inline SVG diagrams in prose: same frame as tables, scrolls sideways on narrow screens */
+.prose .fig{margin:8px 0 26px}
+.prose .figsvg{overflow-x:auto;border:1px solid #23262D;border-radius:16px;background:#0E1013;padding:12px}
+.prose .figsvg svg{display:block;width:100%;min-width:600px;height:auto}
+.prose .figsvg:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.prose figcaption{font-size:14px;margin-top:10px}
 
 .faq{margin-top:40px;display:flex;flex-direction:column;gap:12px;max-width:860px}
 .faq details{background:#121418;border:1px solid #23262D;border-radius:16px;transition:border-color .3s}

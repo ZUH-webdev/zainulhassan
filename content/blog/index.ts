@@ -17,4 +17,11 @@ export const posts: Post[] = [cost, whatIsMvp, rls, hireAi, vsFirebase, rag, str
 
 export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);
 
-export const readingMinutes = (p: Post) => Math.max(1, Math.round(wordCount(p.intro, p.sections) / 220));
+/** Words in the article body: intro, takeaways, sections and FAQ. */
+export const postWords = (p: Post) =>
+  wordCount(
+    [p.intro, ...(p.takeaways ?? [])].join(" "),
+    [...p.sections, ...(p.faqs?.length ? [{ id: "faq", title: "FAQ", blocks: p.faqs.flatMap((f) => [{ h3: f.q }, { p: f.a }]) }] : [])],
+  );
+
+export const readingMinutes = (p: Post) => Math.max(1, Math.round(postWords(p) / 220));
