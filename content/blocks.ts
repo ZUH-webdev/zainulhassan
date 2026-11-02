@@ -9,7 +9,9 @@ export type Block =
   | { ol: string[] }
   | { code: string; lang?: string }
   | { table: { head: string[]; rows: string[][] } }
-  | { quote: string; cite?: string };
+  | { quote: string; cite?: string }
+  /** Inline SVG diagram (trusted, authored markup with its own <title> and <desc>) plus a visible caption. */
+  | { svg: string; caption: string };
 
 export type Section = { id: string; title: string; blocks: Block[] };
 
@@ -20,6 +22,7 @@ const blockText = (b: Block): string => {
   if ("ol" in b) return b.ol.join(" ");
   if ("code" in b) return "";
   if ("table" in b) return [...b.table.head, ...b.table.rows.flat()].join(" ");
+  if ("svg" in b) return b.caption;
   return b.quote;
 };
 

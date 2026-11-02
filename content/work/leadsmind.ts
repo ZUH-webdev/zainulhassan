@@ -254,7 +254,7 @@ export const leadsmind: CaseStudy = {
       "The LeadsMind AI assistant opens from a persistent assistant button on every screen, with an active status indicator, so help is always one click away.",
     built: "", // FILL: one or two sentences on the approach (grounding, model, accuracy, guardrails)
     note:
-      "Assistants that know a product and answer from its own content are what I build as an [AI chatbot developer for product assistants](/services/ai-chatbot-development), alongside the wider [AI features I add to SaaS products](/services/ai-developer).",
+      "Assistants that know a product and answer from its own content are what I build as an [AI chatbot developer for product assistants](/services/ai-chatbot-development), alongside the wider [AI features I add to SaaS products](/services/ai-developer). Related reading: [how to build an AI assistant inside your SaaS product](/blog/build-ai-assistant-inside-saas-product).",
     image: {
       src: "/work/leadsmind/lena-chat.webp",
       alt: "LENA, the LeadsMind AI product assistant, showing Live diagnostics, Contact support and Book a meeting",

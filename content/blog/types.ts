@@ -8,6 +8,8 @@ export type Post = {
   shortTitle: string;
   /** Title tag without brand suffix (at most 42 chars, so the full title stays under 60). */
   metaTitle: string;
+  /** Full title tag used as-is with no brand suffix (50 to 59 chars). Overrides metaTitle in <title>. */
+  fullTitle?: string;
   description: string;
   keyword: string;
   datePublished: string;
@@ -19,6 +21,12 @@ export type Post = {
   related: string[];
   /** Answer-first opening paragraph. */
   intro: string;
+  /** Optional "Key takeaways" box shown under the intro. */
+  takeaways?: string[];
   sections: Section[];
+  /** Optional visible FAQ (rendered as the last section, plain-text answers) plus FAQPage JSON-LD. */
+  faqs?: { q: string; a: string }[];
+  /** Optional closing CTA; when set, the panel's primary button opens the hire modal. */
+  cta?: { title: string; text: string };
   sources: { label: string; href: string }[];
 };

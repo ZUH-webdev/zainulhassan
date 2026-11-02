@@ -12,7 +12,7 @@ export const post: Post = {
   dateModified: "2026-10-30",
   service: "ai-chatbot-development",
   caseStudy: "leadsmind",
-  related: ["how-to-hire-an-ai-developer", "supabase-rls-mistakes", "supabase-vs-firebase"],
+  related: ["build-ai-assistant-inside-saas-product", "how-to-hire-an-ai-developer", "supabase-rls-mistakes", "supabase-vs-firebase"],
   intro:
     "A RAG (retrieval-augmented generation) chatbot answers questions by first searching your own content for relevant passages, then asking a language model to answer using only those passages. To build one: split your content into chunks, create embeddings with OpenAI, store them in Postgres with pgvector, retrieve the closest chunks for each question, and generate an answer with sources.",
   sections: [
@@ -200,6 +200,9 @@ $$;`,
         },
         {
           p: "Related work: [LENA, the AI assistant I built for LeadsMind](/case-studies/leadsmind#lena), which answers questions about the product, helps troubleshoot and connects users to support from inside every workspace.",
+        },
+        {
+          p: "Related reading: when the chatbot also needs to look at a user's own data and take actions, retrieval is only one part. See [how to build an AI assistant inside your SaaS product](/blog/build-ai-assistant-inside-saas-product).",
         },
       ],
     },

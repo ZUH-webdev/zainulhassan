@@ -97,6 +97,15 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
               </table>
             </div>
           );
+        if ("svg" in b)
+          return (
+            <figure key={i} className="fig">
+              <div className="figsvg" role="region" aria-label="Diagram" tabIndex={0} dangerouslySetInnerHTML={{ __html: b.svg }} />
+              <figcaption>
+                <Inline text={b.caption} />
+              </figcaption>
+            </figure>
+          );
         return (
           <blockquote key={i}>
             <p>

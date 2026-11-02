@@ -1,4 +1,5 @@
 import { wordCount } from "@/content/blocks";
+import { post as aiAssistant } from "./ai-assistant-saas";
 import { post as hireAi } from "./hire-ai-developer";
 import { post as rag } from "./rag-chatbot";
 import { post as cost } from "./saas-mvp-cost";
@@ -11,10 +12,17 @@ import { post as whatIsMvp } from "./what-is-mvp";
 export type { Post } from "./types";
 
 /** Newest first (ties keep this order). */
-export const posts: Post[] = [cost, whatIsMvp, rls, hireAi, vsFirebase, rag, stripePaystack].sort((a, b) =>
+export const posts: Post[] = [aiAssistant, cost, whatIsMvp, rls, hireAi, vsFirebase, rag, stripePaystack].sort((a, b) =>
   b.datePublished.localeCompare(a.datePublished),
 );
 
 export const postBySlug = (slug: string) => posts.find((p) => p.slug === slug);
 
-export const readingMinutes = (p: Post) => Math.max(1, Math.round(wordCount(p.intro, p.sections) / 220));
+/** Words in the article body: intro, takeaways, sections and FAQ. */
+export const postWords = (p: Post) =>
+  wordCount(
+    [p.intro, ...(p.takeaways ?? [])].join(" "),
+    [...p.sections, ...(p.faqs?.length ? [{ id: "faq", title: "FAQ", blocks: p.faqs.flatMap((f) => [{ h3: f.q }, { p: f.a }]) }] : [])],
+  );
+
+export const readingMinutes = (p: Post) => Math.max(1, Math.round(postWords(p) / 220));

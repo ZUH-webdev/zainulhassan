@@ -5,13 +5,13 @@ import JsonLd from "@/components/JsonLd";
 import PageCta from "@/components/PageCta";
 import PageHeader from "@/components/PageHeader";
 import Related from "@/components/Related";
-import { Blocks } from "@/components/Rich";
+import { Blocks, Inline } from "@/components/Rich";
 import { postBySlug, posts, readingMinutes } from "@/content/blog";
 import { caseStudyCard } from "@/content/case-studies";
 import { serviceBySlug } from "@/content/services";
-import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
+import { breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { external } from "@/lib/site";
+import { external, SITE, sameAs } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: Props) {
   if (!p) return {};
   return buildMetadata({
     title: p.metaTitle,
+    absoluteTitle: p.fullTitle,
     description: p.description,
     path: `/blog/${p.slug}`,
     type: "article",
@@ -49,6 +50,8 @@ export default async function PostPage({ params }: Props) {
   const service = serviceBySlug(p.service)!;
   const work = caseStudyCard(p.caseStudy)!;
   const minutes = readingMinutes(p);
+  const faqs = p.faqs ?? [];
+  const toc = [...p.sections.map((s) => ({ id: s.id, title: s.title })), ...(faqs.length ? [{ id: "faq", title: "FAQ" }] : [])];
 
   return (
     <main>
@@ -62,7 +65,7 @@ export default async function PostPage({ params }: Props) {
             description: p.description,
             datePublished: p.datePublished,
             dateModified: p.dateModified,
-            author: { "@id": ids.person },
+            author: { "@type": "Person", "@id": ids.person, name: SITE.name, url: absoluteUrl("/about"), sameAs },
             publisher: { "@id": ids.person },
             image: absoluteUrl(`${path}/opengraph-image/og`),
             mainEntityOfPage: { "@id": `${absoluteUrl(path)}#webpage` },
@@ -70,6 +73,7 @@ export default async function PostPage({ params }: Props) {
             timeRequired: `PT${minutes}M`,
             inLanguage: "en",
           },
+          ...(faqs.length ? [faqNode(path, faqs)] : []),
           breadcrumbNode(crumbs),
         )}
       />
@@ -86,11 +90,26 @@ export default async function PostPage({ params }: Props) {
         <div className="prose">
           <p className="answer">{p.intro}</p>
 
+          {p.takeaways && (
+            <aside className="toc keys" aria-labelledby="keys-h">
+              <p id="keys-h" className="mono">
+                Key takeaways
+              </p>
+              <ul>
+                {p.takeaways.map((t) => (
+                  <li key={t}>
+                    <Inline text={t} />
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+
           {/* <1024px: collapsible table of contents */}
           <details className="toc tocm">
             <summary className="mono">On this page</summary>
             <ol>
-              {p.sections.map((s) => (
+              {toc.map((s) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`}>{s.title}</a>
                 </li>
@@ -106,6 +125,20 @@ export default async function PostPage({ params }: Props) {
               <Blocks blocks={s.blocks} />
             </section>
           ))}
+
+          {faqs.length > 0 && (
+            <section id="faq" aria-labelledby="faq-h">
+              <h2 id="faq-h" className="ah2">
+                FAQ
+              </h2>
+              {faqs.map((f) => (
+                <div key={f.q}>
+                  <h3>{f.q}</h3>
+                  <p>{f.a}</p>
+                </div>
+              ))}
+            </section>
+          )}
 
           {p.sources.length > 0 && (
             <section aria-labelledby="sources-h">
@@ -134,7 +167,7 @@ export default async function PostPage({ params }: Props) {
               On this page
             </p>
             <ol>
-              {p.sections.map((s) => (
+              {toc.map((s) => (
                 <li key={s.id}>
                   <a href={`#${s.id}`}>{s.title}</a>
                 </li>
@@ -164,7 +197,7 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
 
-      <PageCta location="blog-post" />
+      {p.cta ? <PageCta location="blog-post" title={p.cta.title} text={p.cta.text} hire /> : <PageCta location="blog-post" />}
     </main>
   );
 }

@@ -46,6 +46,8 @@ export type Service = {
   related: { slug: string; anchor: string; text: string }[];
   /** Guide(s) linked from the related block. */
   posts: string[];
+  /** Extra guide shown as one "Related reading" line under the related block (unique anchor per page). */
+  readingLink?: { label: string; href: string };
   /** Closing call to action heading and line. */
   cta: string;
   ctaText: string;
@@ -178,6 +180,7 @@ export const services: Service[] = [
       },
     ],
     posts: ["how-to-hire-an-ai-developer"],
+    readingLink: { label: "How to build an AI assistant inside your SaaS product", href: "/blog/build-ai-assistant-inside-saas-product" },
     cta: "Have an AI feature in mind? Let's scope it.",
     ctaText: "Describe the feature and the data it would use. I reply within one working day with questions or a first approach.",
     dateModified: "2026-10-30",
@@ -302,6 +305,7 @@ export const services: Service[] = [
       },
     ],
     posts: ["rag-chatbot-openai-pgvector"],
+    readingLink: { label: "Chatbot vs in-app AI assistant: when your bot needs to take actions", href: "/blog/build-ai-assistant-inside-saas-product" },
     cta: "Want a chatbot that knows your content? Let's talk.",
     ctaText: "Tell me where your content lives and who will ask the questions. I will reply with how I would approach the first slice.",
     dateModified: "2026-10-30",
