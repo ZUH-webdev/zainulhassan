@@ -145,6 +145,16 @@ export default async function ServicePage({ params }: Props) {
           }),
         ]}
       />
+      {s.readingLink && (
+        <div className="wrap">
+          <p className="mono relwork rv" style={{ margin: "28px 0 0", fontSize: 13, color: "#9A9DA6" }}>
+            Related reading:{" "}
+            <a className="tl" href={s.readingLink.href}>
+              {s.readingLink.label}
+            </a>
+          </p>
+        </div>
+      )}
 
       <PageCta location="service-page" title={s.cta} text={s.ctaText} hire />
     </main>

@@ -12,7 +12,7 @@ export const post: Post = {
   dateModified: "2026-10-18",
   service: "ai-developer",
   caseStudy: "velocity",
-  related: ["rag-chatbot-openai-pgvector", "saas-mvp-cost", "what-is-mvp-in-software-development"],
+  related: ["build-ai-assistant-inside-saas-product", "rag-chatbot-openai-pgvector", "saas-mvp-cost", "what-is-mvp-in-software-development"],
   intro:
     "To hire an AI developer who ships, look for someone who has put AI features into products real users pay for, not only demos. The model call is the easy part. The skills that matter are data access and permissions, retrieval over your own content, cost control, evaluation and a reliable interface around the AI. Start with a small paid milestone to prove it.",
   sections: [
@@ -37,6 +37,7 @@ export const post: Post = {
             "**Shipped AI features in production.** Ask for live products, not notebooks.",
             "**Retrieval-augmented generation (RAG).** Embeddings, vector search and grounding answers in your data. See [how a RAG chatbot works](/blog/rag-chatbot-openai-pgvector).",
             "**Security and permissions.** AI must only see data the current user can access. In Supabase this means [Row Level Security](/blog/supabase-rls-mistakes).",
+            "**Safe tool calling.** If the AI will act inside your product, it needs permission checks on every call and confirmation before writes. See [how to build an AI assistant inside your SaaS product](/blog/build-ai-assistant-inside-saas-product).",
             "**Model-agnostic design.** The ability to switch between OpenAI and Claude models as quality and prices change.",
             "**Cost awareness.** Token budgets, caching and usage limits per plan.",
             "**Evaluation.** A repeatable way to check answer quality before and after changes.",
