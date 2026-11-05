@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ContactActions from "@/components/ContactActions";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
   BUDGETS,
@@ -193,11 +194,13 @@ type Props = {
   onNavigate?: () => void;
   /** Lets the modal know whether closing would leave unsent input. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Show the "Prefer to talk first?" row (free call booking / WhatsApp) under the form. */
+  talkFirst?: boolean;
 };
 
 type Status = "idle" | "sending" | "success" | "error";
 
-export default function ContactForm({ variant, source, onClose, onNavigate, onDirtyChange }: Props) {
+export default function ContactForm({ variant, source, onClose, onNavigate, onDirtyChange, talkFirst = false }: Props) {
   const uid = useId();
   const id = (f: string) => `${uid}-${f}`;
   const [values, setValues] = useState<Values>(EMPTY);
@@ -572,10 +575,6 @@ export default function ContactForm({ variant, source, onClose, onNavigate, onDi
 
         {TURNSTILE_KEY && <div ref={turnstile.ref} className="cf-ts" />}
 
-        <p className="cf-consent" style={stagger()}>
-          By sending this you agree I can reply to you by email about your project.
-        </p>
-
         {status === "error" && (
           <div className="cf-banner" role="alert">
             <ErrIcon />
@@ -608,9 +607,22 @@ export default function ContactForm({ variant, source, onClose, onNavigate, onDi
               </>
             )}
           </button>
-          <p className="cf-nospam">No spam. I only use your details to reply.</p>
+          <p className="cf-nospam">
+            By sending this you agree to the{" "}
+            <Link href="/privacy-policy" onClick={() => onNavigate?.()}>
+              Privacy Policy
+            </Link>
+            . No spam: I only use your details to reply.
+          </p>
         </div>
       </form>
+      {talkFirst && (
+        <div className="cf-talk">
+          <p className="cf-talk-t">Prefer to talk first?</p>
+          <ContactActions placement={variant === "modal" ? "hire-modal" : source} />
+          {variant === "page" && <p className="ca-note">{SITE.bookingNote}</p>}
+        </div>
+      )}
     </div>
   );
 }

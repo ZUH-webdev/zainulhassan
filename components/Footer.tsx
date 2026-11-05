@@ -1,26 +1,39 @@
 import Link from "next/link";
 import CopyEmail from "@/components/CopyEmail";
 import HireButton from "@/components/hire/HireButton";
+import { BOOKING_LABEL, WHATSAPP_LABEL } from "@/components/ContactActions";
 import { socialLinks } from "@/components/social";
 import { posts } from "@/content/blog";
 import { allCaseStudies } from "@/content/case-studies";
 import { services } from "@/content/services";
 import { external, mailto, SITE } from "@/lib/site";
 
-const contact = [
+type FooterLink = { href: string; label: string; aria?: string; track?: string };
+
+const contact: FooterLink[] = [
   { href: "/contact", label: "Contact" },
   { href: "/hire", label: "Hire me" },
+  { href: SITE.booking, label: SITE.bookingShortLabel, aria: BOOKING_LABEL, track: "booking_click" },
+  { href: SITE.whatsappUrl, label: "WhatsApp", aria: WHATSAPP_LABEL, track: "whatsapp_click" },
   { href: "/about", label: "About" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
 ];
 
-function LinkList({ items }: { items: { href: string; label: string }[] }) {
+/** Internal links use next/link; anything else opens in a new tab. */
+function LinkList({ items }: { items: FooterLink[] }) {
   return (
     <ul className="ft-links">
       {items.map((l) => (
         <li key={l.href}>
-          <Link href={l.href}>
-            <span className="ft-t">{l.label}</span>
-          </Link>
+          {l.href.startsWith("/") ? (
+            <Link href={l.href}>
+              <span className="ft-t">{l.label}</span>
+            </Link>
+          ) : (
+            <a href={l.href} {...external} aria-label={l.aria} data-track={l.track} data-track-location="footer">
+              <span className="ft-t">{l.label}</span>
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -112,7 +125,15 @@ export default function Footer() {
 
       <div className="wrap">
         <div className="ft-bar">
-          <p className="ft-copyr">© 2026 Zain Ul Hassan. All rights reserved.</p>
+          <p className="ft-copyr">
+            © 2026 Zain Ul Hassan. All rights reserved.
+            <span className="ft-dot" aria-hidden="true">
+              ·
+            </span>
+            <Link className="ft-legal" href="/privacy-policy">
+              Privacy Policy
+            </Link>
+          </p>
           <a className="ft-top" href="#top">
             Back to top <span className="ft-arrow" aria-hidden="true">↑</span>
           </a>

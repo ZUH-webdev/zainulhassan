@@ -3,7 +3,7 @@ import { posts } from "@/content/blog";
 import { allCaseStudies } from "@/content/case-studies";
 import { services } from "@/content/services";
 import { absoluteUrl } from "@/lib/seo";
-import { SITE_UPDATED } from "@/lib/site";
+import { PRIVACY_UPDATED, SITE_UPDATED } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -45,5 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/about"), lastModified: SITE_UPDATED, changeFrequency: "yearly", priority: 0.6 },
     { url: absoluteUrl("/hire"), lastModified: SITE_UPDATED, changeFrequency: "yearly", priority: 0.7 },
     { url: absoluteUrl("/contact"), lastModified: SITE_UPDATED, changeFrequency: "yearly", priority: 0.6 },
+    { url: absoluteUrl("/privacy-policy"), lastModified: PRIVACY_UPDATED, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

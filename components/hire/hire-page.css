@@ -47,7 +47,7 @@
 .hp-ftitle{margin:12px 0 32px;font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.025em}
 
 /* form: staggered fields + a soft sheen across the submit button */
-.hp .cf-f,.hp .cf-consent,.hp .cf-actions{animation:hmField .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.8s + var(--i,0)*60ms)}
+.hp .cf-f,.hp .cf-actions,.hp .cf-talk{animation:hmField .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.8s + var(--i,0)*60ms)}
 .hp .cf-actions{animation-delay:1.4s}
 .hp .cf-submit{position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .hp .cf-submit::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:hpSheen 4s ease-in-out 2.5s infinite;pointer-events:none}

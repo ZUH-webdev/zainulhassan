@@ -1,3 +1,4 @@
+import ContactActions from "@/components/ContactActions";
 import HireButton from "@/components/hire/HireButton";
 import { external, mailto, SITE } from "@/lib/site";
 
@@ -96,6 +97,7 @@ export default function Cta() {
             >
               Hire me on Upwork
             </a>
+            <ContactActions placement="home-cta" tone="lime" bare large />
           </div>
           <p style={{ position: "relative", margin: "26px 0 0", fontSize: 15, color: "#2B3000", overflowWrap: "anywhere" }}>
             Prefer your own mail app?{" "}

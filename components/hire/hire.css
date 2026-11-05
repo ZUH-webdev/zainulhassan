@@ -125,7 +125,11 @@ html.hire-open body{overflow:hidden}
 .cf-hp{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 .cf-ts:empty{display:none}
 
-.cf-consent{margin:0;font-size:13px;line-height:1.5;color:#9A9DA6}
+/* "Prefer to talk first?" row under the form */
+.cf-talk{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid #23262D;text-align:center}
+.cf-talk-t{margin:0;font-family:var(--font-jetbrains),"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9A9DA6}
+.cf-talk .ca{justify-content:center}
+@media (max-width:479px){.cf-talk .ca{width:100%}.cf-talk .ca-btn{flex:1 1 100%}}
 
 .cf-banner{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid rgba(255,138,91,.45);background:rgba(255,138,91,.08);border-radius:14px;font-size:15px;line-height:1.5;color:#F4D6C9}
 .cf-banner>svg{flex:none;margin-top:3px;color:#FF8A5B}
@@ -139,10 +143,12 @@ html.hire-open body{overflow:hidden}
 @media (hover:hover) and (pointer:fine){.cf-submit:hover svg{transform:translateX(4px)}}
 .cf-submit[aria-disabled="true"]{cursor:progress}
 .cf-spin{width:18px;height:18px;border:2px solid rgba(10,11,13,.25);border-top-color:#0A0B0D;border-radius:50%;animation:spin .7s linear infinite}
-.cf-nospam{margin:0;text-align:center;font-size:13px;color:#9A9DA6}
+.cf-nospam{margin:0;text-align:center;font-size:13px;line-height:1.5;color:#9A9DA6}
+.cf-nospam a{color:#ECEAE4;text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:3px}
+.cf-nospam a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 
 /* in the modal: staggered entrance + sticky submit bar */
-.cf-modal .cf-f,.cf-modal .cf-consent{animation:hmField .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0)*50ms)}
+.cf-modal .cf-f,.cf-modal .cf-talk{animation:hmField .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0)*50ms)}
 .cf-modal .cf-actions{position:sticky;bottom:0;z-index:2;margin:0 calc(-1*var(--hp,0px));padding:20px var(--hp,0px) max(20px,env(safe-area-inset-bottom));background:linear-gradient(rgba(18,20,24,0),#121418 20px);animation:hmField .45s cubic-bezier(.2,.8,.2,1) .5s both}
 
 /* ---------- buttons shared by success + confirm ---------- */

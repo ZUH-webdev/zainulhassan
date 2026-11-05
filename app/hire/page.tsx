@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     q: "Can we talk on a call first?",
-    a: "Yes. Mention it in your brief and suggest two or three times that suit you. I send a calendar invite, and after the call you get a written scope and estimate.",
+    a: `Yes. Use the "${SITE.bookingLabel}" button under the form to pick a time on my calendar, or mention it in your brief. After the call you get a written scope and estimate.`,
   },
   {
     q: "Do you work through Upwork or directly?",
@@ -135,7 +135,7 @@ export default function HirePage() {
               A few lines is enough to start.
             </h2>
             <BriefProgress />
-            <ContactForm variant="page" source="hire-page" />
+            <ContactForm variant="page" source="hire-page" talkFirst />
           </div>
         </section>
 

@@ -117,6 +117,12 @@ const NEXT_STEPS = [
   "I send a clear proposal.",
 ];
 
+/** SITE.bookingLabel lower-cased to follow "Or skip the wait and". */
+const bookingPhrase = SITE.bookingLabel.charAt(0).toLowerCase() + SITE.bookingLabel.slice(1);
+
+/** Last "What happens next" step; in HTML the booking phrase links to SITE.booking. */
+export const BOOK_CALL_STEP = `Or skip the wait and ${bookingPhrase}`;
+
 type AutoReplyOptions = { replyPromise?: string };
 
 /** Header-safe single line: line breaks and control characters become spaces, whitespace collapses. */
@@ -176,6 +182,7 @@ export function autoReplyText(d: ContactData, { replyPromise = AUTO_REPLY_PROMIS
     ...(replyPromise ? [replyPromise, ""] : []),
     "What happens next:",
     ...NEXT_STEPS.map((step, i) => `${i + 1}. ${step}`),
+    `${NEXT_STEPS.length + 1}. ${BOOK_CALL_STEP}: ${SITE.booking}`,
     "",
     "Recent work:",
     ...recentWork().map((w) => `- ${w.name}: ${w.summary}\n  ${w.url}`),
@@ -184,6 +191,7 @@ export function autoReplyText(d: ContactData, { replyPromise = AUTO_REPLY_PROMIS
     SITE.name,
     SITE.jobTitle,
     `Website: ${SITE.url}`,
+    `${SITE.bookingLabel}: ${SITE.booking}`,
     `Upwork: ${SITE.upwork}`,
     `LinkedIn: ${SITE.linkedin}`,
   ].join("\n");
@@ -203,9 +211,12 @@ export function autoReplyHtml(d: ContactData, { replyPromise = AUTO_REPLY_PROMIS
   const fields = submittedFields(d)
     .map(([label, value]) => row(label, label === "Message" ? escapeMultiline(value) : escapeHtml(value)))
     .join("\n");
-  const steps = NEXT_STEPS.map(
+  const steps = [
+    ...NEXT_STEPS.map(escapeHtml),
+    `${escapeHtml(BOOK_CALL_STEP.slice(0, -bookingPhrase.length))}${link(SITE.booking, bookingPhrase)}`,
+  ].map(
     (step, i) =>
-      `<tr><td style="padding:6px 12px 6px 0;width:20px;vertical-align:top;font-family:'Courier New',monospace;font-size:14px;color:#D4FF3F">${i + 1}</td><td style="padding:6px 0;color:#C9C7C1;font-size:15px;line-height:1.5;font-family:${font}">${escapeHtml(step)}</td></tr>`,
+      `<tr><td style="padding:6px 12px 6px 0;width:20px;vertical-align:top;font-family:'Courier New',monospace;font-size:14px;color:#D4FF3F">${i + 1}</td><td style="padding:6px 0;color:#C9C7C1;font-size:15px;line-height:1.5;font-family:${font}">${step}</td></tr>`,
   ).join("\n");
   const work = recentWork()
     .map(
@@ -232,6 +243,6 @@ ${work}
 </table>
 <p style="margin:28px 0 0;color:#ECEAE4;font-size:15px;font-weight:600;font-family:${font}">${escapeHtml(SITE.name)}</p>
 <p style="margin:2px 0 8px;color:#9A9DA6;font-size:13px;font-family:${font}">${escapeHtml(SITE.jobTitle)}</p>
-<p style="margin:0;font-size:13px;font-family:${font};color:#6B707B">${link(SITE.url, siteHost())} &middot; ${link(SITE.upwork, "Upwork")} &middot; ${link(SITE.linkedin, "LinkedIn")}</p>`;
+<p style="margin:0;font-size:13px;font-family:${font};color:#6B707B">${link(SITE.url, siteHost())} &middot; ${link(SITE.booking, SITE.bookingLabel)} &middot; ${link(SITE.upwork, "Upwork")} &middot; ${link(SITE.linkedin, "LinkedIn")}</p>`;
   return shell(autoReplySubject(d), inner);
 }

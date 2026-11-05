@@ -7,6 +7,8 @@ import Related from "@/components/Related";
 import { services } from "@/content/services";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { BOOKING_LABEL } from "@/components/ContactActions";
+import { CalendarIcon, MailIcon, WhatsappIcon } from "@/components/icons";
 import { SITE, TRUST, external, mailto } from "@/lib/site";
 
 const path = "/contact";
@@ -16,6 +18,31 @@ const description =
 const crumbs = [
   { name: "Home", path: "/" },
   { name: "Contact", path },
+];
+
+/** The only page that shows the WhatsApp number as text. */
+const CARDS = [
+  { label: "Email", value: SITE.email, href: mailto, ext: false, track: "email_click", aria: undefined, note: undefined, Icon: MailIcon },
+  {
+    label: "Free call",
+    value: SITE.bookingLabel,
+    href: SITE.booking,
+    ext: true,
+    track: "booking_click",
+    aria: BOOKING_LABEL,
+    note: SITE.bookingNote,
+    Icon: CalendarIcon,
+  },
+  {
+    label: "WhatsApp",
+    value: SITE.whatsappDisplay,
+    href: SITE.whatsappUrl,
+    ext: true,
+    track: "whatsapp_click",
+    aria: `Chat with Zain Ul Hassan on WhatsApp at ${SITE.whatsappDisplay}, opens in a new tab`,
+    note: undefined,
+    Icon: WhatsappIcon,
+  },
 ];
 
 export const metadata = buildMetadata({ title, description, path });
@@ -79,6 +106,35 @@ export default function ContactPage() {
             <span key={t}>{t}</span>
           ))}
         </div>
+        <ul className="cc" aria-label="Ways to reach me">
+          {CARDS.map(({ label, value, href, ext, track, aria, note, Icon }) => (
+            <li key={label}>
+              <a
+                href={href}
+                {...(ext ? external : {})}
+                className="cc-card"
+                data-track={track}
+                data-track-location="contact-card"
+                aria-label={aria}
+                aria-describedby={note ? `cc-${track}-note` : undefined}
+              >
+                <span className="cc-label mono">
+                  <Icon size={16} />
+                  {label}
+                </span>
+                <span className="cc-value">{value}</span>
+                {note && (
+                  <span id={`cc-${track}-note`} className="cc-note">
+                    {note}
+                  </span>
+                )}
+                <span className="cc-arrow" aria-hidden="true">
+                  {ext ? "↗" : "→"}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </PageHeader>
 
       <section id="brief" className="wrap" style={{ paddingTop: 24 }} aria-labelledby="brief-title">
@@ -110,8 +166,15 @@ export default function ContactPage() {
               Book a discovery call
             </h2>
             <p>
-              If a call is easier, say so in your email and suggest two or three times that suit you. I send a calendar
-              invite, and after the call you get a written scope and estimate.
+              If a call is easier,{" "}
+              <a href={SITE.booking} {...external} data-track="booking_click" data-track-location="contact-prose">
+                pick a time on my booking page
+              </a>{" "}
+              or{" "}
+              <a href={SITE.whatsappUrl} {...external} data-track="whatsapp_click" data-track-location="contact-prose">
+                message me on WhatsApp
+              </a>
+              . After the call you get a written scope and estimate.
             </p>
           </section>
 
@@ -150,6 +213,16 @@ export default function ContactPage() {
               <li>
                 <a href={mailto} data-track="email_click" data-track-location="contact-list">
                   Email: {SITE.email}
+                </a>
+              </li>
+              <li>
+                <a href={SITE.booking} {...external} data-track="booking_click" data-track-location="contact-list">
+                  {SITE.bookingLabel} on Google Calendar
+                </a>
+              </li>
+              <li>
+                <a href={SITE.whatsappUrl} {...external} data-track="whatsapp_click" data-track-location="contact-list">
+                  WhatsApp: {SITE.whatsappDisplay}
                 </a>
               </li>
               <li>

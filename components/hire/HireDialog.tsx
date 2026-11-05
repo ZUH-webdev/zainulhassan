@@ -190,6 +190,7 @@ export default function HireDialog({ open, source, onRequestClose, onClosed }: P
                 onClose={close}
                 onNavigate={() => onRequestClose({ navigating: true })}
                 onDirtyChange={onDirtyChange}
+                talkFirst
               />
             </div>
           </div>

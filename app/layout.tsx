@@ -5,6 +5,7 @@ import CustomCursor from "@/components/CustomCursor";
 import Footer from "@/components/Footer";
 import ModalProvider from "@/components/hire/ModalProvider";
 import Nav from "@/components/Nav";
+import WhatsAppFab from "@/components/WhatsAppFab";
 import { BRAND } from "@/lib/seo";
 import { SITE, isIndexable } from "@/lib/site";
 import "./globals.css";
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Nav />
             {children}
             <Footer />
+            <WhatsAppFab />
           </ModalProvider>
         </div>
         <Analytics />

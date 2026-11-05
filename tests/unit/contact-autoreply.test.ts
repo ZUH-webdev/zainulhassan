@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   AUTO_REPLY_MESSAGE_MAX,
   AUTO_REPLY_PROMISE,
+  BOOK_CALL_STEP,
   autoReplyHtml,
   autoReplySubject,
   autoReplyText,
   inquiryHtml,
+  inquiryText,
 } from "@/lib/contact-email";
 import type { ContactData } from "@/lib/contact-schema";
 import { SITE } from "@/lib/site";
@@ -116,7 +118,28 @@ describe("auto-reply body", () => {
     expect(autoReplyText(full, { replyPromise: "" })).not.toContain(AUTO_REPLY_PROMISE);
   });
 
+  it("adds the free call as the last What happens next step and links it in the signature", () => {
+    expect(BOOK_CALL_STEP).toBe("Or skip the wait and book a free 30-minute call");
+
+    const html = autoReplyHtml(full);
+    const next = html.slice(html.indexOf("What happens next"), html.indexOf("Recent work"));
+    expect(next).toMatch(/>4<\/td>[^]*Or skip the wait and <a href="[^"]+"[^>]*>book a free 30-minute call<\/a>/);
+    expect(next).toContain(`href="${SITE.booking}"`);
+    const signature = html.slice(html.lastIndexOf(SITE.jobTitle));
+    expect(signature).toContain(`href="${SITE.booking}"`);
+    expect(signature).toContain(`>${SITE.bookingLabel}</a>`);
+
+    const text = autoReplyText(full);
+    expect(text).toContain(`What happens next:\n1. `);
+    expect(text).toContain(`\n4. ${BOOK_CALL_STEP}: ${SITE.booking}\n`);
+    expect(text.slice(text.lastIndexOf("--"))).toContain(`${SITE.bookingLabel}: ${SITE.booking}`);
+    expect(html + text).not.toContain("Book a call");
+  });
+
   it("leaves the owner notification unchanged", () => {
-    expect(inquiryHtml(full, { source: "nav", page: "/", receivedAt: new Date(0) })).toContain("New project inquiry");
+    const meta = { source: "nav", page: "/", receivedAt: new Date(0) };
+    expect(inquiryHtml(full, meta)).toContain("New project inquiry");
+    expect(inquiryHtml(full, meta)).not.toContain(SITE.booking);
+    expect(inquiryText(full, meta)).not.toContain(SITE.booking);
   });
 });
