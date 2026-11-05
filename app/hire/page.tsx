@@ -4,6 +4,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
 import BriefProgress from "@/components/hire/BriefProgress";
 import ContactForm from "@/components/hire/ContactForm";
+import { LinkedinIcon, MailIcon, UpworkIcon } from "@/components/icons";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
@@ -28,9 +29,9 @@ const STATS = [
 ];
 
 const CHANNELS = [
-  { label: "Email", value: SITE.email, href: mailto, ext: false, track: "email_click" },
-  { label: "Upwork", value: "Send an offer", href: SITE.upwork, ext: true, track: "upwork_click" },
-  { label: "LinkedIn", value: "Message me", href: SITE.linkedin, ext: true, track: "linkedin_click" },
+  { label: "Email", value: SITE.email, href: mailto, ext: false, track: "email_click", Icon: MailIcon },
+  { label: "Upwork", value: "Send an offer", href: SITE.upwork, ext: true, track: "upwork_click", Icon: UpworkIcon },
+  { label: "LinkedIn", value: "Message me", href: SITE.linkedin, ext: true, track: "linkedin_click", Icon: LinkedinIcon },
 ];
 
 const FAQS = [
@@ -154,7 +155,10 @@ export default function HirePage() {
                   data-track-location="hire-page"
                   aria-label={c.ext ? `${c.label}: ${c.value} (opens in a new tab)` : undefined}
                 >
-                  <span className="hc-label mono">{c.label}</span>
+                  <span className="hc-label mono">
+                    <c.Icon size={16} />
+                    {c.label}
+                  </span>
                   <span className="hc-value">{c.value}</span>
                   <span className="hc-arrow" aria-hidden="true">
                     {c.ext ? "↗" : "→"}

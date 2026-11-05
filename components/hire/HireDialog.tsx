@@ -1,16 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import ContactActions from "@/components/ContactActions";
 import ContactForm from "@/components/hire/ContactForm";
-import { external, mailto, SITE } from "@/lib/site";
+import { PHOTO, SITE, TRUST } from "@/lib/site";
 import "./hire.css";
 
-const starPath = "M24 2 C25 15 33 23 46 24 C33 25 25 33 24 46 C23 33 15 25 2 24 C15 23 23 15 24 2 Z";
-const PROOF = [
-  "Top Rated on Upwork, 100% Job Success",
-  "4+ years building AI SaaS",
-  "Clients in Africa, the US and the MENA region",
-];
 const EXIT_MS = 180;
 
 type Props = {
@@ -129,9 +125,7 @@ export default function HireDialog({ open, source, onRequestClose, onClosed }: P
           <div className="hm-scroll">
             <aside className="hm-info">
               <div className="hm-grid" aria-hidden="true"></div>
-              <svg className="hm-star" width="200" height="200" viewBox="0 0 48 48" aria-hidden="true">
-                <path d={starPath} fill="#ECEAE4" />
-              </svg>
+              <div className="hm-aura" aria-hidden="true"></div>
               <p className="hm-eyebrow mono">Start a project</p>
               <h2 id="hire-title" ref={headingRef} tabIndex={-1} className="disp hm-title">
                 Tell me what you&apos;re building.
@@ -139,46 +133,31 @@ export default function HireDialog({ open, source, onRequestClose, onClosed }: P
               <p id="hire-desc" className="hm-desc">
                 I reply within one working day with next steps and an honest estimate.
               </p>
-              <ul className="hm-proof">
-                {PROOF.map((p) => (
-                  <li key={p}>
-                    <span className="hm-tick" aria-hidden="true">
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                      </svg>
-                    </span>
-                    {p}
-                  </li>
+              <p className="hm-trust mono">
+                {TRUST.map((t, i) => (
+                  <span key={t}>
+                    {i > 0 && <span aria-hidden="true"> · </span>}
+                    {t}
+                  </span>
                 ))}
-              </ul>
+              </p>
               <div className="hm-meta">
-                <span className="hm-avail mono">
-                  <span className="live-dot" aria-hidden="true"></span>
-                  Open for new projects
-                </span>
-                <div className="hm-links">
-                  <a href={mailto} className="hm-link" data-track="email_click" data-track-location="hire-modal">
-                    {SITE.email}
-                  </a>
-                  <a
-                    href={SITE.upwork}
-                    {...external}
-                    className="hm-link"
-                    data-track="upwork_click"
-                    data-track-location="hire-modal"
-                    aria-label="Hire me on Upwork (opens in a new tab)"
-                  >
-                    Hire me on Upwork ↗
-                  </a>
+                {/* Desktop only; on phones the same row sits under the form (ContactForm talkFirst). */}
+                <div className="hm-talk">
+                  <p className="hm-talk-t mono">Prefer to talk first?</p>
+                  <ContactActions placement="hire-modal" compact />
+                </div>
+                <div className="hm-sig">
+                  <span className="hm-ph">
+                    <Image src={PHOTO.src} alt="" width={96} height={96} sizes="48px" />
+                  </span>
+                  <span className="hm-sigt">
+                    <span className="hm-name">{SITE.name}</span>
+                    <span className="hm-avail mono">
+                      <span className="live-dot" aria-hidden="true"></span>
+                      Open for new projects
+                    </span>
+                  </span>
                 </div>
               </div>
             </aside>

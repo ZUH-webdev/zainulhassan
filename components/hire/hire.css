@@ -8,6 +8,8 @@
 /* page scroll lock while the modal is open, without layout shift */
 html.hire-open{overflow:hidden;padding-right:var(--hsbw,0px)}
 html.hire-open body{overflow:hidden}
+/* the lime nav button would glow through the blurred backdrop */
+html.hire-open .nav{visibility:hidden}
 
 @keyframes hmIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes hmOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.97)}}
@@ -26,6 +28,8 @@ html.hire-open body{overflow:hidden}
 .hm[data-closing]::backdrop{animation:hmFadeOut .18s ease both}
 
 .hm-panel{position:relative;display:flex;width:100%;max-width:960px;height:min(820px,calc(100vh - 48px));height:min(820px,calc(100dvh - 48px));background:#121418;border:1px solid #23262D;border-radius:28px;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(212,255,63,.06);overflow:hidden}
+/* lime outline around the whole panel, with a soft lime glow */
+.hm-panel{border-color:var(--ac);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(212,255,63,.12),0 0 48px rgba(212,255,63,.12)}
 .hm[open] .hm-panel{animation:hmIn .32s cubic-bezier(.2,.8,.2,1) both}
 .hm[data-closing] .hm-panel{animation:hmOut .18s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 .hm-scroll{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr)}
@@ -36,22 +40,35 @@ html.hire-open body{overflow:hidden}
 .hm-x:active{transform:scale(.94)}
 
 /* ---------- info column ---------- */
-.hm-info{position:relative;overflow:hidden auto;display:flex;flex-direction:column;padding:48px 36px 36px 40px;background:#0E1013;border-right:1px solid #23262D}
-.hm-info>*:not(.hm-grid):not(.hm-star){position:relative;z-index:1}
+.hm-info{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:44px 36px 32px 40px;background:#0E1013;border-right:1px solid #23262D}
+.hm-info>*:not(.hm-grid):not(.hm-aura){position:relative;z-index:1}
 .hm-grid{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 0% 0%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 90% 70% at 0% 0%,#000 10%,transparent 75%)}
 .hm-grid::before{content:'';position:absolute;top:-48px;left:-48px;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:48px 48px;animation:gridmove 14s linear infinite}
-.hm-star{position:absolute;left:-64px;bottom:-64px;opacity:.05;pointer-events:none;animation:spin 48s linear infinite}
+/* lime aura behind the headline */
+.hm-aura{position:absolute;top:-140px;left:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(212,255,63,.16),rgba(212,255,63,.04) 45%,transparent 70%);pointer-events:none;animation:hmFade 1.2s ease .1s both}
 .hm-eyebrow{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
 .hm-title{margin:14px 0 0;font-weight:800;font-size:clamp(40px,4.4vw,46px);line-height:1.02;letter-spacing:-.035em;outline:none}
 .hm-desc{margin:18px 0 0;color:#9A9DA6;font-size:16px;line-height:1.6}
-.hm-proof{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
-.hm-proof li{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.45;color:#ECEAE4}
-.hm-tick{flex:none;width:22px;height:22px;margin-top:-1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(212,255,63,.12);color:var(--ac)}
-.hm-meta{margin-top:auto;padding-top:32px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
-.hm-avail{display:inline-flex;align-items:center;gap:10px;border:1px solid #23262D;background:#121418;border-radius:999px;padding:8px 16px 8px 14px;font-size:13px;color:#9A9DA6}
-.hm-links{display:flex;flex-direction:column;align-items:flex-start}
-.hm-link{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:#ECEAE4;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#3A3F49;text-decoration-thickness:1px;text-underline-offset:5px;transition:text-decoration-color .2s,color .2s}
-@media (hover:hover) and (pointer:fine){.hm-link:hover{color:var(--ac);text-decoration-color:var(--ac)}}
+.hm-trust{margin:16px 0 0;font-size:11px;line-height:1.7;letter-spacing:.06em;text-transform:uppercase;color:#9A9DA6}
+.hm-trust>span{white-space:nowrap}
+.hm-meta{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:12px}
+/* "Prefer to talk first?" in the info column (desktop); stacked, short booking label */
+.hm-talk{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #23262D;border-radius:18px;background:radial-gradient(120% 120% at 0% 0%,rgba(212,255,63,.08),transparent 60%),#121418}
+.hm-talk-t{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C9C7C1}
+.hm-talk .ca{flex-direction:column;gap:10px}
+.hm-talk .ca-btn{width:100%}
+@media (min-width:900px){.cf-modal .cf-talk{display:none}}
+/* signature card: who you're writing to */
+.hm-sig{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid #23262D;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hm-ph{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;border:1px solid #2E323B;background:#1A1D23;box-shadow:0 0 0 3px rgba(212,255,63,.08)}
+.hm-ph img{width:100%;height:100%;object-fit:cover}
+.hm-sigt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hm-name{font-size:15px;font-weight:600;color:#ECEAE4}
+.hm-avail{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#9A9DA6}
+/* The info column never scrolls: on shorter screens it drops the description, then the trust line, then the signature. */
+@media (min-width:900px) and (max-height:740px){.hm-desc{display:none}}
+@media (min-width:900px) and (max-height:660px){.hm-trust{display:none}}
+@media (min-width:900px) and (max-height:580px){.hm-sig{display:none}}
 
 /* ---------- form column ---------- */
 .hm-body{--hp:44px;position:relative;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:44px var(--hp) 0}
@@ -75,10 +92,11 @@ html.hire-open body{overflow:hidden}
   .hm-x{top:14px;right:14px}
   .hm-info{overflow:hidden;padding:30px 72px 4px 20px;background:transparent;border-right:0}
   .hm-grid{-webkit-mask-image:radial-gradient(ellipse 70% 100% at 0% 0%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 70% 100% at 0% 0%,#000 10%,transparent 70%)}
-  .hm-star{left:auto;right:-80px;bottom:auto;top:-90px}
+  .hm-aura{top:-180px;left:-160px}
   .hm-title{font-size:clamp(28px,7.4vw,36px);margin-top:10px}
   .hm-desc{margin-top:10px;font-size:15px}
-  .hm-proof,.hm-meta{display:none}
+  .hm-trust{display:block;margin:12px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9A9DA6}
+  .hm-meta{display:none}
   .hm-body{--hp:20px;overflow:visible;padding:24px var(--hp) 0}
 }
 
@@ -126,8 +144,8 @@ html.hire-open body{overflow:hidden}
 .cf-ts:empty{display:none}
 
 /* "Prefer to talk first?" row under the form */
-.cf-talk{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid #23262D;text-align:center}
-.cf-talk-t{margin:0;font-family:var(--font-jetbrains),"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#9A9DA6}
+.cf-talk{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:28px;padding:22px 20px;border:1px solid #23262D;border-radius:20px;background:radial-gradient(120% 140% at 0% 0%,rgba(212,255,63,.07),transparent 55%),#0E1013;text-align:center}
+.cf-talk-t{margin:0;font-family:var(--font-jetbrains),"JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#C9C7C1}
 .cf-talk .ca{justify-content:center}
 @media (max-width:479px){.cf-talk .ca{width:100%}.cf-talk .ca-btn{flex:1 1 100%}}
 
@@ -183,8 +201,8 @@ html.hire-open body{overflow:hidden}
 .cf-card .h2{margin-bottom:32px}
 
 /* ---------- focus ---------- */
-.hm-x:focus-visible,.hm-link:focus-visible,.cf-btn1:focus-visible,.cf-btn2:focus-visible,.cf-retry:focus-visible,.cf-copy summary:focus-visible,.cf-banner a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-.hm-link:focus-visible,.cf-copy summary:focus-visible,.cf-banner a:focus-visible{border-radius:6px}
+.hm-x:focus-visible,.cf-btn1:focus-visible,.cf-btn2:focus-visible,.cf-retry:focus-visible,.cf-copy summary:focus-visible,.cf-banner a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.cf-copy summary:focus-visible,.cf-banner a:focus-visible{border-radius:6px}
 .cf-submit:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:999px}
 
 @media (prefers-reduced-motion:reduce){
