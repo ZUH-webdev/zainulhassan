@@ -197,7 +197,7 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
 
-      {p.cta ? <PageCta location="blog-post" title={p.cta.title} text={p.cta.text} hire /> : <PageCta location="blog-post" />}
+      {p.cta ? <PageCta location="blog-post" title={p.cta.title} text={p.cta.text} hire booking={p.cta.booking} /> : <PageCta location="blog-post" />}
     </main>
   );
 }

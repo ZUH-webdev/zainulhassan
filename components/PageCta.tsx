@@ -1,3 +1,4 @@
+import ContactActions from "@/components/ContactActions";
 import CopyEmail from "@/components/CopyEmail";
 import HireButton from "@/components/hire/HireButton";
 import { external, mailto, SITE } from "@/lib/site";
@@ -14,11 +15,14 @@ export default function PageCta({
   text = "Tell me what you're building. I reply within one working day with next steps and an honest estimate.",
   location,
   hire = false,
+  booking = false,
 }: {
   title?: string;
   text?: string;
   location: string;
   hire?: boolean;
+  /** Adds the free-call booking button (same lime-panel button as the homepage CTA) after the primary button. */
+  booking?: boolean;
 }) {
   return (
     <section className="wrap" style={{ paddingTop: 96, paddingBottom: 96 }} aria-labelledby="cta-title">
@@ -72,6 +76,7 @@ export default function PageCta({
               Hire me
             </HireButton>
           )}
+          {booking && <ContactActions placement={`${location}-cta`} tone="lime" bare large whatsapp={false} />}
           <a
             className={hire ? "ghost-btn" : "shine"}
             href={SITE.upwork}

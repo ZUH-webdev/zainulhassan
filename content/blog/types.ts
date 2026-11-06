@@ -26,7 +26,7 @@ export type Post = {
   sections: Section[];
   /** Optional visible FAQ (rendered as the last section, plain-text answers) plus FAQPage JSON-LD. */
   faqs?: { q: string; a: string }[];
-  /** Optional closing CTA; when set, the panel's primary button opens the hire modal. */
-  cta?: { title: string; text: string };
+  /** Optional closing CTA; when set, the panel's primary button opens the hire modal; `booking` adds the free-call button. */
+  cta?: { title: string; text: string; booking?: boolean };
   sources: { label: string; href: string }[];
 };

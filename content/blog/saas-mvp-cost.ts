@@ -12,7 +12,7 @@ export const post: Post = {
   dateModified: "2026-10-30",
   service: "saas-mvp-development",
   caseStudy: "velocity",
-  related: ["what-is-mvp-in-software-development", "supabase-vs-firebase", "stripe-vs-paystack"],
+  related: ["what-is-mvp-in-software-development", "supabase-vs-firebase", "stripe-vs-paystack", "vibe-coded-app-security-checklist"],
   intro:
     "The cost of a SaaS MVP is set by scope, not by a market rate: how many user roles and core workflows it has, how many integrations sit behind them, whether it needs AI or payments on day one, and how polished the design must be. Fix the scope first and an honest estimate follows. Below are the drivers I use to quote MVPs, and the running costs founders often forget.",
   sections: [
@@ -146,6 +146,9 @@ export const post: Post = {
             "Launch with manual admin work behind the scenes where automation can wait.",
             "Keep the foundations solid: data model, security and billing. These are expensive to redo.",
           ],
+        },
+        {
+          p: "Related reading: if you built a first version quickly with AI coding tools, run through the [vibe-coded app security checklist](/blog/vibe-coded-app-security-checklist) before you pay to add features on top.",
         },
       ],
     },

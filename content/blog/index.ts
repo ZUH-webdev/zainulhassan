@@ -5,6 +5,7 @@ import { post as rag } from "./rag-chatbot";
 import { post as cost } from "./saas-mvp-cost";
 import { post as rls } from "./supabase-rls-mistakes";
 import { post as vsFirebase } from "./supabase-vs-firebase";
+import { post as vibeSecurity } from "./vibe-coded-app-security";
 import { post as stripePaystack } from "./stripe-vs-paystack";
 import type { Post } from "./types";
 import { post as whatIsMvp } from "./what-is-mvp";
@@ -12,7 +13,7 @@ import { post as whatIsMvp } from "./what-is-mvp";
 export type { Post } from "./types";
 
 /** Newest first (ties keep this order). */
-export const posts: Post[] = [aiAssistant, cost, whatIsMvp, rls, hireAi, vsFirebase, rag, stripePaystack].sort((a, b) =>
+export const posts: Post[] = [vibeSecurity, aiAssistant, cost, whatIsMvp, rls, hireAi, vsFirebase, rag, stripePaystack].sort((a, b) =>
   b.datePublished.localeCompare(a.datePublished),
 );
 

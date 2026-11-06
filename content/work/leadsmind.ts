@@ -225,7 +225,7 @@ export const leadsmind: CaseStudy = {
   notes: {
     ai: "This is the kind of work I take on as an [AI developer adding OpenAI features to SaaS products](/services/ai-developer). The retrieval behind course Q&A follows the approach in my guide to [building a RAG chatbot with OpenAI and pgvector](/blog/rag-chatbot-openai-pgvector).",
     security:
-      "Database-level tenant isolation and RLS audits are the core of my [Supabase developer and RLS audit service](/services/supabase-developer). The patterns this audit turned up are written up in [Supabase RLS mistakes that leak customer data](/blog/supabase-rls-mistakes).",
+      "Database-level tenant isolation and RLS audits are the core of my [Supabase developer and RLS audit service](/services/supabase-developer). The patterns this audit turned up are written up in [Supabase RLS mistakes that leak customer data](/blog/supabase-rls-mistakes). Related reading: [a security audit checklist for vibe-coded SaaS apps](/blog/vibe-coded-app-security-checklist).",
     "hard-problems":
       "The billing move is unpacked in [Stripe vs Paystack for SaaS in Africa](/blog/stripe-vs-paystack), and it is the kind of change my [Stripe and Paystack payments integration service](/services/payments-integration) handles.",
     "how-i-worked":

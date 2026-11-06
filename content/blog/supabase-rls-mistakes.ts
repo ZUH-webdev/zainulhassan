@@ -12,7 +12,7 @@ export const post: Post = {
   dateModified: "2026-10-17",
   service: "supabase-developer",
   caseStudy: "leadsmind",
-  related: ["supabase-vs-firebase", "rag-chatbot-openai-pgvector", "saas-mvp-cost"],
+  related: ["vibe-coded-app-security-checklist", "supabase-vs-firebase", "rag-chatbot-openai-pgvector", "saas-mvp-cost"],
   intro:
     "Supabase exposes your Postgres tables through an API that anyone with your public anon key can call, so Row Level Security (RLS) is what keeps one customer's data away from everyone else. Most leaks come from a short list of mistakes: RLS left off, policies that are too broad, missing WITH CHECK rules, and server code that bypasses RLS entirely.",
   sections: [
@@ -130,6 +130,9 @@ export const post: Post = {
         },
         {
           p: "The Supabase dashboard's security advisor also flags tables without RLS, which is a useful first pass but not a full audit.",
+        },
+        {
+          p: "Related reading: RLS is one layer. For API routes, secrets, webhooks and the rest of an app built quickly with AI tools, see my [pre-launch security checklist for vibe-coded apps](/blog/vibe-coded-app-security-checklist).",
         },
       ],
     },
