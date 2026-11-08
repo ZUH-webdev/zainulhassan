@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const HOVER_SEL = 'a, button, [role="button"], summary, label, [data-cursor="hover"]';
+const HOVER_SEL = 'a, button, [role="button"], [role="tab"], summary, label, [data-cursor="hover"]';
 const LERP = 0.22;
 
 /**

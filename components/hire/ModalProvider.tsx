@@ -15,7 +15,14 @@ type OpenOptions = {
   opener?: HTMLElement | null;
   /** Fallback focus target (CSS selector) when the opener is hidden by then, e.g. a closed mobile menu. */
   returnFocusTo?: string;
+  /** Service chip to pre-select in the form. */
+  defaultService?: string;
+  /** Hero card tab the visitor chose (sent with the lead). */
+  heroChoice?: string;
 };
+
+/** Form presets for the current opening. */
+export type HirePreset = Pick<OpenOptions, "defaultService" | "heroChoice">;
 
 type HireModalContext = {
   openHireModal: (source?: string, options?: OpenOptions) => void;
@@ -38,6 +45,7 @@ export default function ModalProvider({ children }: { children: React.ReactNode 
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState("unknown");
   const [requested, setRequested] = useState(false);
+  const [preset, setPreset] = useState<HirePreset>({});
   const openRef = useRef(false);
   const pushedHash = useRef(false);
   const focusReturn = useRef<OpenOptions>({});
@@ -57,6 +65,7 @@ export default function ModalProvider({ children }: { children: React.ReactNode 
     html.style.setProperty("--hsbw", `${window.innerWidth - html.clientWidth}px`);
     html.classList.add("hire-open");
     setSource(src);
+    setPreset({ defaultService: options.defaultService, heroChoice: options.heroChoice });
     setRequested(true);
     setOpen(true);
     track("hire_modal_open", { source: src });
@@ -140,7 +149,7 @@ export default function ModalProvider({ children }: { children: React.ReactNode 
   return (
     <Ctx.Provider value={value}>
       {children}
-      {requested && <HireDialog open={open} source={source} onRequestClose={closeHireModal} onClosed={onClosed} />}
+      {requested && <HireDialog open={open} source={source} preset={preset} onRequestClose={closeHireModal} onClosed={onClosed} />}
     </Ctx.Provider>
   );
 }

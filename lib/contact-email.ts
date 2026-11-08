@@ -26,6 +26,8 @@ const escapeMultiline = (value: string) => escapeHtml(value).replace(/\n/g, "<br
 export type LeadMeta = {
   source: string;
   page: string;
+  /** Hero card tab chosen before opening the form, when the lead came from there. */
+  heroChoice?: string;
   receivedAt: Date;
   country?: string;
   userAgent?: string;
@@ -66,6 +68,7 @@ export function inquiryHtml(d: ContactData, meta: LeadMeta) {
 ${row("Name", escapeHtml(d.name))}
 ${row("Email", `<a href="mailto:${email}" style="color:#D4FF3F;text-decoration:none">${email}</a>`)}
 ${row("Service", escapeHtml(d.service))}
+${meta.heroChoice ? row("Chose in hero", escapeHtml(meta.heroChoice)) : ""}
 ${row("Budget", escapeHtml(dash(d.budget)))}
 ${row("Timeline", escapeHtml(dash(d.timeline)))}
 ${row("Company", escapeHtml(dash(d.company)))}
@@ -87,6 +90,7 @@ export function inquiryText(d: ContactData, meta: LeadMeta) {
     `Name: ${d.name}`,
     `Email: ${d.email}`,
     `Service: ${d.service}`,
+    ...(meta.heroChoice ? [`Chose in hero: ${meta.heroChoice}`] : []),
     `Budget: ${dash(d.budget)}`,
     `Timeline: ${dash(d.timeline)}`,
     `Company: ${dash(d.company)}`,

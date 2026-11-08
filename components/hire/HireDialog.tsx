@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import ContactActions from "@/components/ContactActions";
 import ContactForm from "@/components/hire/ContactForm";
+import type { HirePreset } from "@/components/hire/ModalProvider";
 import { PHOTO, SITE, TRUST } from "@/lib/site";
 import "./hire.css";
 
@@ -12,6 +13,8 @@ const EXIT_MS = 180;
 type Props = {
   open: boolean;
   source: string;
+  /** Form presets from the button that opened the modal. */
+  preset?: HirePreset;
   onRequestClose: (options?: { navigating?: boolean }) => void;
   /** After the exit animation, once the dialog is closed. */
   onClosed: () => void;
@@ -19,7 +22,7 @@ type Props = {
 
 type Phase = "closed" | "open" | "closing";
 
-export default function HireDialog({ open, source, onRequestClose, onClosed }: Props) {
+export default function HireDialog({ open, source, preset, onRequestClose, onClosed }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -166,6 +169,8 @@ export default function HireDialog({ open, source, onRequestClose, onClosed }: P
               <ContactForm
                 variant="modal"
                 source={source}
+                defaultService={preset?.defaultService}
+                heroChoice={preset?.heroChoice}
                 onClose={close}
                 onNavigate={() => onRequestClose({ navigating: true })}
                 onDirtyChange={onDirtyChange}

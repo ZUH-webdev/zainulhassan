@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HERO_CHOICES } from "@/lib/hero-offers";
 
 /**
  * Shared contact form schema: used by the form (client) and by /api/contact (server),
@@ -106,6 +107,8 @@ export const metaSchema = z.object({
     .regex(/^[a-z0-9-]*$/)
     .optional()
     .transform((v) => v || "unknown"),
+  /** Homepage hero card tab the visitor chose before opening the form (only from that card). */
+  heroChoice: z.enum(HERO_CHOICES).optional(),
   /** Path the visitor was on. */
   page: z
     .string()
