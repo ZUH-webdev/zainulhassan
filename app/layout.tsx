@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Analytics from "@/components/Analytics";
 import CustomCursor from "@/components/CustomCursor";
 import Footer from "@/components/Footer";
@@ -26,11 +27,16 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+// Self-hosted (latin subset from Google Fonts): fetching it via next/font/google broke the
+// Vercel build with "next/font/google queries have exactly one entry".
+const jetbrainsMono = localFont({
+  src: [
+    { path: "./fonts/JetBrainsMono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/JetBrainsMono-500.woff2", weight: "500", style: "normal" },
+  ],
   display: "swap",
-  adjustFontFallback: true,
+  adjustFontFallback: false,
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
   variable: "--font-jetbrains",
 });
 
