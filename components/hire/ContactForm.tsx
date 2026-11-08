@@ -63,7 +63,9 @@ function writeDraft(d: Draft | null) {
   }
 }
 
-export const isDirty = (v: Values) => Object.values(v).some((x) => x.trim() !== "");
+/** True when the visitor changed anything from the starting values (a pre-selected service alone is not a change). */
+export const isDirty = (v: Values, start: Values = EMPTY) =>
+  (Object.keys(v) as (keyof Values)[]).some((k) => v[k].trim() !== start[k]);
 
 /* ---------------- Turnstile (optional, only when the site key is set) ---------------- */
 
@@ -196,11 +198,24 @@ type Props = {
   onDirtyChange?: (dirty: boolean) => void;
   /** Show the "Prefer to talk first?" row (free call booking / WhatsApp) under the form. */
   talkFirst?: boolean;
+  /** Pre-selects this service (ignored unless it is one of SERVICES); wins over a saved draft. */
+  defaultService?: string;
+  /** Hero card tab that opened the form; sent as a hidden field for the lead email. */
+  heroChoice?: string;
 };
 
 type Status = "idle" | "sending" | "success" | "error";
 
-export default function ContactForm({ variant, source, onClose, onNavigate, onDirtyChange, talkFirst = false }: Props) {
+export default function ContactForm({
+  variant,
+  source,
+  onClose,
+  onNavigate,
+  onDirtyChange,
+  talkFirst = false,
+  defaultService,
+  heroChoice,
+}: Props) {
   const uid = useId();
   const id = (f: string) => `${uid}-${f}`;
   const [values, setValues] = useState<Values>(EMPTY);
@@ -219,15 +234,18 @@ export default function ContactForm({ variant, source, onClose, onNavigate, onDi
   const successHeading = useRef<HTMLHeadingElement>(null);
   const turnstile = useTurnstile();
 
-  // Restore an unsent draft (after hydration, so the server-rendered /contact form matches).
+  // Restore an unsent draft (after hydration, so the server-rendered /contact form matches),
+  // then apply the service the opening button asked for: it reflects the visitor's latest choice.
+  const preset = (SERVICES as readonly string[]).includes(defaultService ?? "") ? defaultService! : "";
   useEffect(() => {
     const d = readDraft();
     openedAt.current = d?.openedAt ?? Date.now();
     restored.current = true;
-    if (d) setValues(d.values);
-  }, []);
+    const base = d?.values ?? EMPTY;
+    if (d || preset) setValues(preset ? { ...base, service: preset } : base);
+  }, [preset]);
 
-  const dirty = isDirty(values);
+  const dirty = isDirty(values, preset ? { ...EMPTY, service: preset } : EMPTY);
   useEffect(() => {
     onDirtyChange?.(dirty && status !== "success");
     if (!restored.current || status === "success") return;
@@ -285,6 +303,7 @@ export default function ContactForm({ variant, source, onClose, onNavigate, onDi
           website_url: honeypot.current?.value ?? "",
           elapsedMs: Math.max(0, Date.now() - openedAt.current),
           source,
+          ...(heroChoice ? { heroChoice } : {}),
           page: window.location.pathname,
           turnstileToken,
         }),

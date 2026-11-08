@@ -8,6 +8,10 @@ type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
   source: string;
   /** Focus fallback (CSS selector) if this button is hidden when the modal closes. */
   returnFocusTo?: string;
+  /** Service chip to pre-select in the form (one of SERVICES). */
+  defaultService?: string;
+  /** Hero card tab the visitor chose; sent with the lead as "Chose in hero". */
+  heroChoice?: string;
 };
 
 /**
@@ -18,6 +22,8 @@ type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
 export default function HireButton({
   source,
   returnFocusTo,
+  defaultService,
+  heroChoice,
   href = "/contact",
   onClick,
   onPointerEnter,
@@ -31,7 +37,7 @@ export default function HireButton({
     onClick?.(e);
     if (!modal || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    modal.openHireModal(source, { opener: e.currentTarget, returnFocusTo });
+    modal.openHireModal(source, { opener: e.currentTarget, returnFocusTo, defaultService, heroChoice });
   };
 
   return (

@@ -218,6 +218,7 @@ export async function handleContactRequest(req: Request): Promise<Response> {
   const leadMeta: LeadMeta = {
     source: meta.data.source,
     page: meta.data.page,
+    heroChoice: meta.data.heroChoice,
     receivedAt: new Date(),
     country: req.headers.get("x-vercel-ip-country") ?? req.headers.get("cf-ipcountry") ?? undefined,
     userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? undefined,
