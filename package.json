@@ -13,7 +13,7 @@
     "test:responsive": "playwright test tests/responsive.spec.ts",
     "test": "vitest run",
     "test:hire": "playwright test tests/hire-modal.spec.ts",
-    "test:hero": "playwright test tests/hero-card.spec.ts"
+    "test:hero": "playwright test tests/hero-scene.spec.ts"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.2.0",

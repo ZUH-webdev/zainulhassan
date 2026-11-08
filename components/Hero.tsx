@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import HeroValueCard from "@/components/HeroValueCard";
+import { BOOKING_LABEL } from "@/components/ContactActions";
+import HeroLaunchScene from "@/components/HeroLaunchScene";
 import HireButton from "@/components/hire/HireButton";
+import { CalendarIcon } from "@/components/icons";
+import { SITE, external } from "@/lib/site";
 
 const words = ["I", "build", "AI", "SaaS", "products", "that"];
 const slotWords = ["ship.", "scale.", "convert.", "earn.", "ship."];
@@ -74,24 +77,27 @@ export default function Hero() {
               See selected work
             </Link>
           </div>
-          <div
-            className="fx3 mono"
-            style={{ display: "flex", flexWrap: "wrap", gap: "12px 28px", marginTop: 44, fontSize: 13, color: "#9A9DA6" }}
+          <a
+            className="hero-book fx2"
+            href={SITE.booking}
+            {...external}
+            aria-label={BOOKING_LABEL}
+            data-track="hero_book_click"
+            data-track-location="hero"
           >
+            <CalendarIcon size={16} />
+            <span>{SITE.bookingLabel}</span>
+          </a>
+          <div className="hero-proof fx3 mono">
             <span>Top Rated on Upwork</span>
             <span>100% Job Success</span>
             <span>4+ years</span>
+            <Link href="/case-studies/leadsmind">Built the LeadsMind CRM + LMS platform</Link>
           </div>
         </div>
 
         <div className="cardwrap">
-          <div className="ring">
-            <i></i>
-          </div>
-          <div className="ring r2">
-            <i></i>
-          </div>
-          <HeroValueCard />
+          <HeroLaunchScene />
         </div>
       </div>
       <div className="fx4" style={{ paddingBottom: 32 }}>
