@@ -26,7 +26,9 @@ export type Post = {
   sections: Section[];
   /** Optional visible FAQ (rendered as the last section, plain-text answers) plus FAQPage JSON-LD. */
   faqs?: { q: string; a: string }[];
-  /** Optional closing CTA; when set, the panel's primary button opens the hire modal; `booking` adds the free-call button. */
-  cta?: { title: string; text: string; booking?: boolean };
+  /** Optional closing CTA; when set, the panel's primary button opens the hire modal; `booking` adds the free-call button; `whatsapp` adds "Chat on WhatsApp" next to it. */
+  cta?: { title: string; text: string; booking?: boolean; whatsapp?: boolean };
   sources: { label: string; href: string }[];
+  /** Optional ISO date shown under the sources as "Last checked: <date>" (for fast-changing facts). */
+  sourcesChecked?: string;
 };

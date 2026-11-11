@@ -204,6 +204,9 @@ $$;`,
         {
           p: "Related reading: when the chatbot also needs to look at a user's own data and take actions, retrieval is only one part. See [how to build an AI assistant inside your SaaS product](/blog/build-ai-assistant-inside-saas-product).",
         },
+        {
+          p: "Related reading: to put a retrieval-backed chatbot on WhatsApp, see [whether to use Meta Business Agent or build your own WhatsApp agent](/blog/meta-business-agent-vs-custom-whatsapp-ai-agent).",
+        },
       ],
     },
   ],

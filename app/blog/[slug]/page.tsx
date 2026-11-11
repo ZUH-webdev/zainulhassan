@@ -38,6 +38,10 @@ export async function generateMetadata({ params }: Props) {
 const fmt = (d: string) =>
   new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
+/** "11 November 2026" style, for the sources "Last checked" line. */
+const fmtChecked = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+
 export default async function PostPage({ params }: Props) {
   const p = postBySlug((await params).slug);
   if (!p) notFound();
@@ -154,6 +158,11 @@ export default async function PostPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+              {p.sourcesChecked && (
+                <p>
+                  Last checked: <time dateTime={p.sourcesChecked}>{fmtChecked(p.sourcesChecked)}</time>
+                </p>
+              )}
             </section>
           )}
 
@@ -197,7 +206,7 @@ export default async function PostPage({ params }: Props) {
         ]}
       />
 
-      {p.cta ? <PageCta location="blog-post" title={p.cta.title} text={p.cta.text} hire booking={p.cta.booking} /> : <PageCta location="blog-post" />}
+      {p.cta ? <PageCta location="blog-post" title={p.cta.title} text={p.cta.text} hire booking={p.cta.booking} whatsapp={p.cta.whatsapp} /> : <PageCta location="blog-post" />}
     </main>
   );
 }

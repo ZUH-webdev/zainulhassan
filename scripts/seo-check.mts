@@ -19,6 +19,7 @@ const SERVICE_WORDS = [700, 1100];
 const TITLE_EXCEPTIONS: Record<string, string> = {
   "/": "Home title is specified verbatim in the SEO brief (66 chars).",
   "/case-studies/leadsmind": "Title specified verbatim by the site owner (49 chars).",
+  "/blog/meta-business-agent-vs-custom-whatsapp-ai-agent": "Title specified verbatim by the site owner (49 chars).",
 };
 
 /** Non-page routes that internal links may point to. */

@@ -46,8 +46,8 @@ export type Service = {
   related: { slug: string; anchor: string; text: string }[];
   /** Guide(s) linked from the related block. */
   posts: string[];
-  /** Extra guide shown as one "Related reading" line under the related block (unique anchor per page). */
-  readingLink?: { label: string; href: string };
+  /** Extra guide(s) shown on one "Related reading" line under the related block (unique anchors per page). */
+  readingLinks?: { label: string; href: string }[];
   /** Closing call to action heading and line. */
   cta: string;
   ctaText: string;
@@ -180,7 +180,10 @@ export const services: Service[] = [
       },
     ],
     posts: ["how-to-hire-an-ai-developer"],
-    readingLink: { label: "How to build an AI assistant inside your SaaS product", href: "/blog/build-ai-assistant-inside-saas-product" },
+    readingLinks: [
+      { label: "How to build an AI assistant inside your SaaS product", href: "/blog/build-ai-assistant-inside-saas-product" },
+      { label: "When a custom WhatsApp AI agent beats Meta's built-in one", href: "/blog/meta-business-agent-vs-custom-whatsapp-ai-agent" },
+    ],
     cta: "Have an AI feature in mind? Let's scope it.",
     ctaText: "Describe the feature and the data it would use. I reply within one working day with questions or a first approach.",
     dateModified: "2026-10-30",
@@ -305,7 +308,10 @@ export const services: Service[] = [
       },
     ],
     posts: ["rag-chatbot-openai-pgvector"],
-    readingLink: { label: "Chatbot vs in-app AI assistant: when your bot needs to take actions", href: "/blog/build-ai-assistant-inside-saas-product" },
+    readingLinks: [
+      { label: "Chatbot vs in-app AI assistant: when your bot needs to take actions", href: "/blog/build-ai-assistant-inside-saas-product" },
+      { label: "Meta Business Agent or a custom WhatsApp chatbot: how to decide", href: "/blog/meta-business-agent-vs-custom-whatsapp-ai-agent" },
+    ],
     cta: "Want a chatbot that knows your content? Let's talk.",
     ctaText: "Tell me where your content lives and who will ask the questions. I will reply with how I would approach the first slice.",
     dateModified: "2026-10-30",
@@ -430,7 +436,7 @@ export const services: Service[] = [
       },
     ],
     posts: ["saas-mvp-cost"],
-    readingLink: { label: "How to security-audit an AI-built MVP before launch", href: "/blog/vibe-coded-app-security-checklist" },
+    readingLinks: [{ label: "How to security-audit an AI-built MVP before launch", href: "/blog/vibe-coded-app-security-checklist" }],
     cta: "Ready to scope your MVP? Let's talk.",
     ctaText: "Tell me who the first customer is and what the product does for them. I will reply with the questions that shape the first scope.",
     dateModified: "2026-10-30",
@@ -685,7 +691,9 @@ export const services: Service[] = [
       },
     ],
     posts: ["supabase-rls-mistakes"],
-    readingLink: { label: "A pre-launch security checklist for vibe-coded Next.js and Supabase apps", href: "/blog/vibe-coded-app-security-checklist" },
+    readingLinks: [
+      { label: "A pre-launch security checklist for vibe-coded Next.js and Supabase apps", href: "/blog/vibe-coded-app-security-checklist" },
+    ],
     cta: "Not sure your data is safe? Let's check.",
     ctaText: "Tell me roughly how many tables and roles your project has. I will reply with how I would audit it and what I need from you.",
     dateModified: "2026-10-30",

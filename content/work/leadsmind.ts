@@ -227,7 +227,7 @@ export const leadsmind: CaseStudy = {
     security:
       "Database-level tenant isolation and RLS audits are the core of my [Supabase developer and RLS audit service](/services/supabase-developer). The patterns this audit turned up are written up in [Supabase RLS mistakes that leak customer data](/blog/supabase-rls-mistakes). Related reading: [a security audit checklist for vibe-coded SaaS apps](/blog/vibe-coded-app-security-checklist).",
     "hard-problems":
-      "The billing move is unpacked in [Stripe vs Paystack for SaaS in Africa](/blog/stripe-vs-paystack), and it is the kind of change my [Stripe and Paystack payments integration service](/services/payments-integration) handles.",
+      "The billing move is unpacked in [Stripe vs Paystack for SaaS in Africa](/blog/stripe-vs-paystack), and it is the kind of change my [Stripe and Paystack payments integration service](/services/payments-integration) handles. Related reading: [why reliable webhooks matter when you pick a WhatsApp AI agent](/blog/meta-business-agent-vs-custom-whatsapp-ai-agent).",
     "how-i-worked":
       "Building a multi-tenant product in milestones, with auth, billing and tenant isolation in place from the start, is also how I run [SaaS MVP development](/services/saas-mvp-development) for founders.",
   },

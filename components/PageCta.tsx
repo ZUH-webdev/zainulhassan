@@ -16,6 +16,7 @@ export default function PageCta({
   location,
   hire = false,
   booking = false,
+  whatsapp = false,
 }: {
   title?: string;
   text?: string;
@@ -23,6 +24,8 @@ export default function PageCta({
   hire?: boolean;
   /** Adds the free-call booking button (same lime-panel button as the homepage CTA) after the primary button. */
   booking?: boolean;
+  /** With `booking`, also adds the "Chat on WhatsApp" button (same pair as the homepage CTA). */
+  whatsapp?: boolean;
 }) {
   return (
     <section className="wrap" style={{ paddingTop: 96, paddingBottom: 96 }} aria-labelledby="cta-title">
@@ -76,7 +79,7 @@ export default function PageCta({
               Hire me
             </HireButton>
           )}
-          {booking && <ContactActions placement={`${location}-cta`} tone="lime" bare large whatsapp={false} />}
+          {booking && <ContactActions placement={`${location}-cta`} tone="lime" bare large whatsapp={whatsapp} />}
           <a
             className={hire ? "ghost-btn" : "shine"}
             href={SITE.upwork}

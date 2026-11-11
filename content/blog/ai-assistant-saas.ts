@@ -139,6 +139,9 @@ export const post: Post = {
         {
           p: "If you only need answers from your content, that is [custom AI chatbot development](/services/ai-chatbot-development). Assistants that work with live product data fall under my work as an [AI developer for SaaS products](/services/ai-developer).",
         },
+        {
+          p: "Related reading: if your customers should reach the assistant on WhatsApp, see [Meta Business Agent vs a custom WhatsApp AI agent](/blog/meta-business-agent-vs-custom-whatsapp-ai-agent).",
+        },
       ],
     },
     {

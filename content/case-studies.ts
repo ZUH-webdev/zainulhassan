@@ -248,6 +248,9 @@ export const caseStudies: CaseStudy[] = [
           {
             p: "If you want something similar for your business, see my [AI developer service](/services/ai-developer) or [full stack development service](/services/full-stack-developer).",
           },
+          {
+            p: "Related reading: the same event-driven pattern applies to messaging. See [how to choose between Meta Business Agent and a custom WhatsApp AI agent](/blog/meta-business-agent-vs-custom-whatsapp-ai-agent).",
+          },
         ],
       },
     ],

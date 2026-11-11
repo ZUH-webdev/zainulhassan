@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import CtaButtons from "@/components/CtaButtons";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
@@ -145,16 +146,21 @@ export default async function ServicePage({ params }: Props) {
           }),
         ]}
       />
-      {s.readingLink && (
+      {s.readingLinks?.length ? (
         <div className="wrap">
           <p className="mono relwork rv" style={{ margin: "28px 0 0", fontSize: 13, color: "#9A9DA6" }}>
             Related reading:{" "}
-            <a className="tl" href={s.readingLink.href}>
-              {s.readingLink.label}
-            </a>
+            {s.readingLinks.map((l, i) => (
+              <Fragment key={l.href}>
+                {i > 0 && " · "}
+                <a className="tl" href={l.href}>
+                  {l.label}
+                </a>
+              </Fragment>
+            ))}
           </p>
         </div>
-      )}
+      ) : null}
 
       <PageCta location="service-page" title={s.cta} text={s.ctaText} hire />
     </main>
