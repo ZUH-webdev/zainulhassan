@@ -24,11 +24,6 @@ import { SITE, external } from "@/lib/site";
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 const d = (ms: number) => v({ "--d": `${ms}ms` });
 
-const Icon = ({ children, size = 14, sw = 2 }: { children: ReactNode; size?: number; sw?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {children}
-  </svg>
-);
 
 const Arrow = () => (
   <svg className="hero-cta-ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,12 +35,12 @@ const Arrow = () => (
 const LINE1 = ["I", "build", "AI", "SaaS", "products"];
 const word = (i: number) => v({ "--d": `${40 + i * 40}ms` });
 
-/** Floating outcome card (decorative). `p` = when its ping starts in the shared 8s cycle. */
-function Card({ n, depth, p, f, children }: { n: number; depth: number; p: number; f: number; children: ReactNode }) {
+/** Floating outcome card (decorative): parallax layer, entrance layer, float layer (`f` = float period, s). */
+function Card({ n, depth, f, children }: { n: number; depth: number; f: number; children: ReactNode }) {
   return (
     <div className={`hf-c hf-${n}`} data-depth={depth}>
       <div className="hf-e" style={v({ "--d": `${700 + n * 110}ms` })}>
-        <div className="hf-in" style={v({ "--p": `${p}s`, "--f": `${f}s` })}>
+        <div className="hf-in" style={v({ "--f": `${f}s` })}>
           {children}
         </div>
       </div>
@@ -53,19 +48,8 @@ function Card({ n, depth, p, f, children }: { n: number; depth: number; p: numbe
   );
 }
 
-const Toast = ({ icon, title, sub, tag }: { icon: ReactNode; title: string; sub: string; tag?: string }) => (
-  <>
-    <span className="hf-ic">
-      <Icon size={15}>{icon}</Icon>
-      <i className="hf-ring" />
-    </span>
-    <span className="hf-t">
-      <b>{title}</b>
-      <span>{sub}</span>
-    </span>
-    {tag && <span className="hf-tag">{tag}</span>}
-  </>
-);
+/** Sign-ups chart line (viewBox 160 x 40). The scanner's keyframes (globals.css hfScan) visit these points. */
+const SPARK = "M2 34L22 30L40 32L58 24L78 26L98 16L118 18L138 9L158 4";
 
 export default function Hero() {
   return (
@@ -160,42 +144,72 @@ export default function Hero() {
 
           {/* Floating outcome cards (>=1240px), flanking the headline. Same copy as the scene; no numbers. */}
           <div className="hf" aria-hidden="true">
-            <Card n={1} depth={16} p={0.4} f={6.4}>
+            {/* Sign-ups: a live chart. A scanner rides the line to the newest point, then a new member joins. */}
+            <Card n={1} depth={16} f={6.4}>
               <span className="hf-head">
                 <span className="hf-t">
                   <b>Sign-ups</b>
                   <span>Your product</span>
                 </span>
-                <span className="hf-up">
-                  <Icon size={13} sw={2.6}>
-                    <path d="M7 17L17 7M9 7h8v8" />
-                  </Icon>
+                <span className="hf-live">
+                  <i />
+                  Live
                 </span>
               </span>
-              <svg className="hf-sp" viewBox="0 0 160 40" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="hf-sg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#D4FF3F" stopOpacity=".28" />
-                    <stop offset="1" stopColor="#D4FF3F" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path className="hf-sp-a" d="M2 34L22 30L40 32L58 24L78 26L98 16L118 18L138 9L158 4L158 40L2 40Z" fill="url(#hf-sg)" />
-                <path className="hf-sp-l" d="M2 34L22 30L40 32L58 24L78 26L98 16L118 18L138 9L158 4" pathLength={1} />
-              </svg>
-              <i className="hf-dot" />
+              <span className="hf-plot">
+                <svg className="hf-sp" viewBox="0 0 160 40" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="hf-sg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#D4FF3F" stopOpacity=".3" />
+                      <stop offset="1" stopColor="#D4FF3F" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path className="hf-grid" d="M0 10H160M0 20H160M0 30H160" />
+                  <path className="hf-sp-a" d={`${SPARK}L158 40L2 40Z`} fill="url(#hf-sg)" />
+                  <path className="hf-sp-l" d={SPARK} pathLength={1} />
+                </svg>
+                <span className="hf-scan-x">
+                  <i />
+                </span>
+                <span className="hf-scan">
+                  <i />
+                </span>
+              </span>
+              <span className="hf-foot">
+                <span className="hf-avs">
+                  <i>A</i>
+                  <i>M</i>
+                  <i>J</i>
+                  <i className="hf-av-new">K</i>
+                </span>
+                <span className="hf-join">just joined</span>
+              </span>
             </Card>
-            <Card n={2} depth={-12} p={4.4} f={7.2}>
-              <Toast
-                icon={
-                  <>
-                    <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
-                    <path d="M3 10h18M7 14.5h3" />
-                  </>
-                }
-                title="Payment received"
-                sub="Pro plan · Monthly"
-                tag="Paid"
-              />
+            {/* Payment received: a card taps, contactless waves pulse, the check draws and Paid springs in. */}
+            <Card n={2} depth={-12} f={7.2}>
+              <span className="hf-cc">
+                <span className="hf-cc-card">
+                  <i className="hf-cc-chip" />
+                  <span className="hf-cc-num">•••• ••••</span>
+                  <span className="hf-nfc">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <i className="hf-cc-shine" />
+                </span>
+                <span className="hf-ck">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9.5" pathLength={1} />
+                    <path d="M7.6 12.4l3 3 5.8-6.2" pathLength={1} />
+                  </svg>
+                </span>
+              </span>
+              <span className="hf-t">
+                <b>Payment received</b>
+                <span>Pro plan · Monthly</span>
+              </span>
+              <span className="hf-tag">Paid</span>
             </Card>
           </div>
         </div>
