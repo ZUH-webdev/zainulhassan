@@ -129,7 +129,6 @@ test.describe("desktop", () => {
     await expect(link).toHaveAttribute("rel", "noopener noreferrer");
     await expect(link).toContainText(SITE.bookingLabel);
     await expect(scene(page).locator(`a[href="${SITE.booking}"]`)).toHaveCount(0);
-    await expect(page.locator("#top .hero-proof a")).toHaveAttribute("href", "/case-studies/leadsmind");
   });
 
   test("the stage text is not selectable and the connectors pulse", async ({ page }) => {
@@ -196,41 +195,29 @@ for (const vp of [
   { width: 1440, height: 900 },
   { width: 1536, height: 730 },
 ]) {
-  test(`the whole text block and the scene's top 220px are above the fold at ${vp.width}x${vp.height}`, async ({ page }) => {
+  test(`the whole text block and the cue are above the fold, the scene peeking in, at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1_200);
     const r = await page.evaluate(() => {
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      // The booking link and proof row keep 44px tap areas; measure their text.
-      const text = (s: string) => {
-        const rg = document.createRange();
-        rg.selectNodeContents(document.querySelector(s)!);
-        return rg.getBoundingClientRect();
-      };
       return {
         navBottom: box("nav.nav").bottom,
         badgeTop: box("#top .badge-live").top,
         bottoms: {
           h1: box("#top h1").bottom,
           sub: box("#top .hero-sub").bottom,
-          meta: box("#top .hero-meta").bottom,
           ctas: box("#top .hero-ctas").bottom,
-          book: text("#top .hero-book").bottom,
-          proof: text("#top .hero-proof").bottom,
+          book: box("#top .hero-book").bottom,
           cue: box("#top .hero-cue").bottom,
         },
         sceneTop: box(".hl-stage").top,
-        winTop: box(".hl-win").top,
-        satBottom: box(".hl-sat-0").bottom,
       };
     });
     expect(r.badgeTop).toBeGreaterThanOrEqual(r.navBottom);
     for (const [k, b] of Object.entries(r.bottoms)) expect(b, k).toBeLessThanOrEqual(vp.height);
-    expect(vp.height - r.sceneTop, "scene peek").toBeGreaterThanOrEqual(220);
-    expect(r.satBottom, "upper satellites").toBeLessThanOrEqual(vp.height);
-    expect(r.winTop, "top of the window").toBeLessThan(vp.height);
+    expect(vp.height - r.sceneTop, "scene peek").toBeGreaterThanOrEqual(60);
   });
 }
 
@@ -241,13 +228,12 @@ test.describe("text block and header", () => {
     await page.goto("/");
     const px = await page.evaluate(() => {
       const fs = (s: string) => parseFloat(getComputedStyle(document.querySelector(s)!).fontSize);
-      return { h1: fs("#top h1"), sub: fs("#top .hero-sub"), btn: fs("#top .hero-cta"), meta: fs("#top .hero-meta"), proof: fs("#top .hero-proof") };
+      return { h1: fs("#top h1"), sub: fs("#top .hero-sub"), btn: fs("#top .hero-cta"), book: fs("#top .hero-book") };
     });
     expect(px.h1).toBeGreaterThan(px.sub);
     expect(px.sub).toBeGreaterThan(px.btn);
-    expect(px.btn).toBeGreaterThan(px.meta);
-    expect(px.meta).toBeGreaterThan(px.proof);
-    expect(px).toMatchObject({ btn: 17, meta: 14, proof: 12.5 });
+    expect(px.btn).toBeGreaterThan(px.book);
+    expect(px).toMatchObject({ btn: 17, book: 14 });
   });
 
   test("the entrance stagger finishes within 800ms and starts the h1 at once", async ({ page }) => {
@@ -261,7 +247,7 @@ test.describe("text block and header", () => {
       });
       return { count: els.length, end: Math.max(...ends), h1Start: ms(getComputedStyle(document.querySelector("#top .h1-w")!).animationDelay) };
     });
-    expect(t.count).toBe(14); // badge, 7 h1 words, sub-heading, meta, buttons, booking, proof, cue
+    expect(t.count).toBe(12); // badge, 7 h1 words, sub-heading, buttons, booking, cue
     expect(t.end).toBeLessThanOrEqual(800);
     expect(t.h1Start).toBeLessThanOrEqual(65);
   });
@@ -357,7 +343,6 @@ for (const vp of [
 
       expect((await start(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect((await page.locator("#top .hero-book").boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      expect((await page.locator("#top .hero-proof a").boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
 
       // Tapping a chip switches mode and stops auto-cycling; the active chip shows its dot (not color alone).

@@ -97,15 +97,18 @@ describe("hero scene server HTML", () => {
   });
 
   it("invents no figures, brands or prices", () => {
-    expect(root.text).not.toMatch(/\d/);
-    expect(root.text).not.toMatch(/[$€£]/);
+    // Visible text only: the scene's <style> holds the stylus keyframes (percentages).
+    const visible = parse(renderToString(createElement(HeroLaunchScene)));
+    for (const s of visible.querySelectorAll("style")) s.remove();
+    expect(visible.text).not.toMatch(/\d/);
+    expect(visible.text).not.toMatch(/[$€£]/);
     expect(root.querySelectorAll("img, video, canvas, picture")).toHaveLength(0);
   });
 });
 
 describe("hero text block", () => {
-  it("keeps DOM order: badge, h1, sub-heading, meta line, buttons, booking link, proof row, cue, scene", () => {
-    const order = [".badge-live", "h1", ".hero-sub", ".hero-meta", ".hero-ctas", ".hero-book", ".hero-proof", ".hero-cue", ".hls"];
+  it("keeps DOM order: pitch (badge, h1, sub-heading), action (buttons, booking), cue, scene", () => {
+    const order = [".badge-live", "h1", ".hero-sub", ".hero-ctas", ".hero-book", ".hero-cue", ".hls"];
     const all = hero.querySelectorAll("*");
     const idx = order.map((sel) => all.indexOf(hero.querySelector(sel)!));
     expect(idx.every((i) => i >= 0), order.filter((_, k) => idx[k] < 0).join(", ")).toBe(true);
@@ -120,19 +123,16 @@ describe("hero text block", () => {
     expect(h1[0].querySelector("em")?.text).toBe("earn.");
   });
 
-  it("joins the support copy into one meta line with a middle dot", () => {
-    expect(hero.querySelector(".hero-meta")?.text.trim()).toBe(
-      "Senior full stack developer for founders and agencies · Clients across Africa, the US and the Middle East",
-    );
-    expect(hero.querySelectorAll(".hero-sup")).toHaveLength(0);
+  it("keeps the sub-heading highlights and no support, meta or proof lines", () => {
     expect(hero.querySelector(".hero-sub")?.querySelectorAll("strong").map((s) => s.text)).toEqual(["payments", "customers"]);
+    expect(hero.querySelectorAll(".hero-sup, .hero-meta, .hero-proof, .hero-cred")).toHaveLength(0);
   });
 
   it("keeps the floating outcome cards decorative, factual and free of figures", () => {
     const hf = hero.querySelector(".hf");
     expect(hf?.getAttribute("aria-hidden")).toBe("true");
     expect(hf?.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
-    expect(hf?.querySelectorAll(".hf-t b").map((b) => b.text)).toEqual(["Sign-ups", "Payment received", "Question answered", "Lead captured"]);
+    expect(hf?.querySelectorAll(".hf-t b").map((b) => b.text)).toEqual(["Sign-ups", "Payment received"]);
     expect(hf?.text).not.toMatch(/\d|[$€£]/);
   });
 
@@ -144,25 +144,13 @@ describe("hero text block", () => {
     expect(hero.querySelector("#scene")?.querySelector(".hls")).toBeTruthy();
   });
 
-  it("keeps one primary CTA and adds a quiet booking link to SITE.booking", () => {
+  it("keeps one primary CTA and adds a quiet booking button to SITE.booking", () => {
     const book = hero.querySelector(".hero-book");
     expect(book?.getAttribute("href")).toBe(SITE.booking);
     expect(book?.getAttribute("target")).toBe("_blank");
     expect(book?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(book?.text.trim()).toBe(SITE.bookingLabel);
     expect(hero.querySelectorAll(".shine").map((a) => a.text.trim())).toContain("Start a project");
-  });
-
-  it("shows the proof line once, with the LeadsMind case study linked", () => {
-    const proof = hero.querySelector(".hero-proof");
-    expect(proof?.childNodes.filter((n) => n.nodeType === 1).map((n) => n.text.trim())).toEqual([
-      "Top Rated on Upwork",
-      "100% Job Success",
-      "4+ years",
-      "Built the LeadsMind CRM + LMS platform",
-    ]);
-    expect(proof?.querySelector("a")?.getAttribute("href")).toBe("/case-studies/leadsmind");
-    expect(hero.querySelectorAll(".hero-proof")).toHaveLength(1);
   });
 });
 

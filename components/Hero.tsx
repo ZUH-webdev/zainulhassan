@@ -8,14 +8,15 @@ import { CalendarIcon } from "@/components/icons";
 import { SITE, external } from "@/lib/site";
 
 /**
- * Homepage hero: one centered column. Text block on top (badge, h1, sub-heading, meta line, CTAs, booking
- * link, proof row, scene cue), the launch scene below it. DOM order = visual order.
+ * Homepage hero: one centered column in two groups, then the launch scene. DOM order = visual order.
+ * 1. pitch: badge, h1, sub-heading. 2. action: buttons, booking button. Then the scene cue.
+ * Space inside a group is tight, space between groups is generous.
  *
  * Atmosphere (all decorative, aria-hidden, CSS transform/opacity only; globals.css "hero"):
  * - a slow lime aurora and a cursor spotlight behind the text,
  * - a light beam running around the status badge,
- * - four floating "outcome" cards around the headline on wide screens (>=1240px). They mirror the scene's four
- *   modes with the same copy (no numbers), float, ping in turn and drift with the cursor (HeroFx).
+ * - two floating "outcome" cards flanking the headline on wide screens (>=1240px), with the scene's copy (no
+ *   numbers); they float, ping in turn and drift with the cursor (HeroFx).
  * Entrance: everything in the text block rises in one stagger set by `--d` (all done by 800ms). The h1 words
  * only move (no opacity, no mask), so the whole h1 paints on the first frame and stays the LCP element.
  */
@@ -111,13 +112,8 @@ export default function Hero() {
             I turn your idea into a working product that takes <strong>payments</strong> and brings in{" "}
             <strong>customers</strong>, from first sketch to launch.
           </p>
-          {/* One line on desktop; on phones each half takes its own line and the dot is hidden. */}
-          <p className="hero-meta hx" style={d(300)}>
-            <span>Senior full stack developer for founders and agencies</span>
-            <span className="hero-meta-dot">{" · "}</span>
-            <span>Clients across Africa, the US and the Middle East</span>
-          </p>
-          <div className="hero-ctas hx" style={d(360)}>
+          {/* Group 2, the action: buttons right under the promise, the booking button as a quiet third option. */}
+          <div className="hero-ctas hx" style={d(300)}>
             {/* .mag wrappers take the magnetic pull (HeroFx) so the buttons keep their own hover transforms */}
             <span className="mag" data-magnetic="">
               <HireButton
@@ -141,52 +137,28 @@ export default function Hero() {
           </div>
           <a
             className="hero-book hx"
-            style={d(420)}
+            style={d(360)}
             href={SITE.booking}
             {...external}
             aria-label={BOOKING_LABEL}
             data-track="hero_book_click"
             data-track-location="hero"
           >
-            <CalendarIcon size={16} />
+            <span className="hero-book-ic">
+              <CalendarIcon size={15} />
+            </span>
             <span>{SITE.bookingLabel}</span>
+            <svg className="hero-book-ar" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6" />
+            </svg>
           </a>
-          <div className="hero-proof hx mono" style={d(480)}>
-            <span>
-              <Icon>
-                <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
-              </Icon>
-              Top Rated on Upwork
-            </span>
-            <span>
-              <Icon>
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M8.5 12.2l2.4 2.4 4.6-4.8" />
-              </Icon>
-              100% Job Success
-            </span>
-            <span>
-              <Icon>
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M12 7.5V12l3 2" />
-              </Icon>
-              4+ years
-            </span>
-            <Link href="/case-studies/leadsmind">
-              <Icon>
-                <rect x="4" y="4" width="16" height="16" rx="3" />
-                <path d="M4 9.5h16M9.5 9.5V20" />
-              </Icon>
-              Built the LeadsMind CRM + LMS platform
-            </Link>
-          </div>
           {/* Smooth scroll comes from html{scroll-behavior:smooth}; reduced motion turns it off (instant jump). */}
-          <a className="hero-cue hx mono" style={d(520)} href="#scene">
+          <a className="hero-cue hx mono" style={d(420)} href="#scene">
             See an idea become a product
             <i aria-hidden="true" />
           </a>
 
-          {/* Floating outcome cards (>=1240px). Same outcomes and copy as the scene's four modes; no numbers. */}
+          {/* Floating outcome cards (>=1240px), flanking the headline. Same copy as the scene; no numbers. */}
           <div className="hf" aria-hidden="true">
             <Card n={1} depth={16} p={0.4} f={6.4}>
               <span className="hf-head">
@@ -212,7 +184,7 @@ export default function Hero() {
               </svg>
               <i className="hf-dot" />
             </Card>
-            <Card n={2} depth={-12} p={2.4} f={7.2}>
+            <Card n={2} depth={-12} p={4.4} f={7.2}>
               <Toast
                 icon={
                   <>
@@ -223,31 +195,6 @@ export default function Hero() {
                 title="Payment received"
                 sub="Pro plan · Monthly"
                 tag="Paid"
-              />
-            </Card>
-            <Card n={3} depth={-20} p={4.4} f={6.8}>
-              <Toast
-                icon={
-                  <>
-                    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4A2 2 0 0 1 4 14z" />
-                    <path d="M12 7.5l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" />
-                  </>
-                }
-                title="Question answered"
-                sub="AI assistant"
-              />
-            </Card>
-            <Card n={4} depth={12} p={6.4} f={7.8}>
-              <Toast
-                icon={
-                  <>
-                    <path d="M4 19h16" />
-                    <path d="M5 15l4.5-4.5 3.5 3L19 7" />
-                    <path d="M15 7h4v4" />
-                  </>
-                }
-                title="Lead captured"
-                sub="Follow-up sent"
               />
             </Card>
           </div>

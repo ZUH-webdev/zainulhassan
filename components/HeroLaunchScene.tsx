@@ -6,7 +6,10 @@ import { BEAT_STARTS, BEATS, HERO_MODES, SCENE_SOURCE, tabKeyTarget } from "@/li
 import { track } from "@/lib/track";
 
 /**
- * Homepage hero scene: "from first sketch to live product".
+ * Homepage hero scene: "from first sketch to live product", told as a short product film per mode:
+ * Idea: a stylus draws the wireframe (PLANS / PEN_CSS keep pen and strokes in sync). Build: blocks snap into
+ * place and a floating editor (Code) types the mode's code. Launch: deploy bar, Deploying -> Live, glass sheen.
+ * Customers: presence cursors use the product. The window's camera move restarts per sequence via data-cam.
  *
  * Timing lives in CSS (globals.css, "hero launch scene"):
  * - Until the stage is at least 35% visible it shows the static "built" state of the first mode (never an empty
@@ -46,6 +49,65 @@ const LAYOUT: Record<string, Rect[]> = {
   sales: [[10, 10, 96, 262], [112, 10, 96, 262], [214, 10, 96, 262], [14, 40, 88, 48]],
   payments: [[30, 8, 260, 228], [44, 62, 232, 30], [44, 124, 232, 32], [44, 184, 232, 38]],
 };
+
+/* ---------------- Idea beat: a stylus draws the sketch, box after box ---------------- */
+
+/** Pen drawing window inside the 1.8s Idea beat (s): start, end, and the hop between boxes. */
+const PEN = { start: 0.12, end: 1.6, hop: 0.06, dur: 1.8 };
+
+/**
+ * Timing for one mode: each box draws in a time proportional to its perimeter (linear, so the stroke front
+ * and the pen tip move together), and the pen visits the same corners the wobble path passes through.
+ */
+function penPlan(rects: Rect[]) {
+  const per = rects.map(([, , w, h]) => 2 * (w + h));
+  const total = per.reduce((a, b) => a + b, 0);
+  const avail = PEN.end - PEN.start - PEN.hop * (rects.length - 1);
+  const draws: { t0: number; d: number }[] = [];
+  const pts: { t: number; x: number; y: number }[] = [];
+  let t = PEN.start;
+  rects.forEach(([x, y, w, h], k) => {
+    const d = (avail * per[k]) / total;
+    const at = (f: number) => t + d * f;
+    const P = per[k];
+    pts.push(
+      { t: at(0), x: x + 2, y },
+      { t: at(w / P), x: x + w, y: y + 1 },
+      { t: at((w + h) / P), x: x + w - 1, y: y + h },
+      { t: at((2 * w + h) / P), x, y: y + h - 1 },
+      { t: at(1), x: x + 1, y: y + 3 },
+    );
+    draws.push({ t0: t, d });
+    t += d + PEN.hop;
+  });
+  return { pts, draws };
+}
+
+const PLANS = Object.fromEntries(Object.entries(LAYOUT).map(([id, rects]) => [id, penPlan(rects)]));
+
+/** One @keyframes per mode for the pen (translate in % of the 320 x 330 content area). */
+const PEN_CSS = Object.entries(PLANS)
+  .map(([id, { pts }]) => {
+    const f = (n: number) => +n.toFixed(2);
+    const stop = (p: { x: number; y: number }) => `transform:translate(${f((p.x / 320) * 100)}%,${f((p.y / 330) * 100)}%)`;
+    const frames = pts.map((p) => `${f((p.t / PEN.dur) * 100)}%{${stop(p)}}`).join("");
+    return `@keyframes hlPen-${id}{0%{${stop(pts[0])}}${frames}100%{${stop(pts[pts.length - 1])}}}`;
+  })
+  .join("");
+
+/* ---------------- Build beat: the code behind each mode (decorative, no figures) ---------------- */
+
+const CODE: Record<string, { file: string; lines: string[] }> = {
+  saas: { file: "signup.ts", lines: ["await auth.signUp(user)", "await billing.subscribe(plan)", 'deploy({ env: "production" })'] },
+  ai: { file: "assistant.ts", lines: ["ai.reply({ question, docs })", "  .then(sendToCustomer)", 'deploy({ env: "production" })'] },
+  sales: { file: "pipeline.ts", lines: ['leads.on("new", followUp)', 'await crm.move(lead, "won")', 'deploy({ env: "production" })'] },
+  payments: { file: "checkout.ts", lines: ["checkout.create({ plan })", 'webhooks.on("paid", activate)', 'deploy({ env: "production" })'] },
+};
+
+/** Minimal highlighter: keywords, strings, calls and punctuation get their own colour. */
+const TOKEN = /("[^"]*"|\b(?:await|const|async|function|return)\b|[A-Za-z_]\w*(?=\()|[{}()[\].,:;=]|\s+|[^\s{}()[\].,:;="]+)/g;
+const tokenClass = (s: string) =>
+  s.startsWith('"') ? "hl-tk-s" : /^(await|const|async|function|return)$/.test(s) ? "hl-tk-k" : /^[{}()[\].,:;=]$/.test(s) ? "hl-tk-p" : "";
 
 const CHECK = <path d="M5 12.5l4.5 4.5L19 7.5" />;
 
@@ -323,27 +385,53 @@ type SceneProps = {
   onAnimationEnd?: (e: AnimationEvent<HTMLDivElement>) => void;
 };
 
+/** Arrow pointer used by the stylus-free presence cursors. */
+const POINTER = <path d="M3 2l15 7.2-6.4 1.8L8.6 17z" />;
+
 function Scene({ modeId, toast, run, exiting, onAnimationEnd }: SceneProps) {
   const layout = LAYOUT[modeId];
+  const { draws } = PLANS[modeId];
   const Ui = UI[modeId];
   return (
     <div className={`hl-scene${exiting ? " hl-exit" : ""}`} data-run={run ? "" : undefined} onAnimationEnd={onAnimationEnd}>
       <span className="hl-live">
+        <span className="hl-dep">
+          <i className="hl-spin" />
+          Deploying
+        </span>
         <span className="hl-live-p">
           <i className="hl-live-r" />
           <i className="hl-live-d" />
           Live
         </span>
       </span>
+      {/* Launch: deploy progress under the title bar */}
+      <i className="hl-depl" />
       <div className="hl-content">
         <div className="hl-sketch">
           <svg className="hl-sk" viewBox="0 0 320 330" preserveAspectRatio="none">
             {layout.map((r, k) => (
-              <path key={k} d={wobble(r, k)} pathLength={1} style={vars({ "--k": k })} />
+              <path
+                key={k}
+                d={wobble(r, k)}
+                pathLength={1}
+                style={vars({ "--t0": `${draws[k].t0.toFixed(3)}s`, "--dd": `${draws[k].d.toFixed(3)}s` })}
+              />
             ))}
           </svg>
           <span className="hl-skc">Your idea</span>
         </div>
+        {/* Idea: the stylus that draws the sketch (path in PEN_CSS) */}
+        <span className="hl-pen" style={vars({ "--pen": `hlPen-${modeId}` })}>
+          <span className="hl-pen-i">
+            <svg viewBox="0 0 24 24">
+              <path className="hl-pen-sh" d="M4 23l3.4-8.6L18.6 3.2l4.4 4.4L11.8 18.8z" />
+              <path className="hl-pen-b" d="M2.6 21.4l3.4-8.6L17.2 1.6l4.4 4.4L10.4 17.2z" />
+              <path className="hl-pen-n" d="M2.6 21.4l3.4-8.6 4.4 4.4z" />
+              <circle className="hl-pen-t" cx="2.6" cy="21.4" r="2.4" />
+            </svg>
+          </span>
+        </span>
         <div className="hl-skel">
           <svg viewBox="0 0 320 330" preserveAspectRatio="none">
             {layout.map(([x, y, w, h], k) => (
@@ -381,6 +469,65 @@ function Scene({ modeId, toast, run, exiting, onAnimationEnd }: SceneProps) {
           </span>
           <span className="hl-tt">{toast}</span>
         </div>
+        {/* Customers: live presence cursors moving through the product; the first one clicks */}
+        <span className="hl-cur hl-cur-a">
+          <span className="hl-cur-i">
+            <svg viewBox="0 0 20 20">{POINTER}</svg>
+            <b>Customer</b>
+            <i className="hl-click" />
+          </span>
+        </span>
+        <span className="hl-cur hl-cur-b">
+          <span className="hl-cur-i">
+            <svg viewBox="0 0 20 20">{POINTER}</svg>
+            <b>Visitor</b>
+          </span>
+        </span>
+      </div>
+      {/* Launch: a glass reflection sweeps across the window as it goes live */}
+      <i className="hl-sheen" />
+    </div>
+  );
+}
+
+/** Build beat: a floating editor that types this mode's code, then reports the build. Remounts per sequence. */
+function Code({ modeId, run }: { modeId: string; run: boolean }) {
+  const { file, lines } = CODE[modeId];
+  const cps = 0.016;
+  const starts = lines.map((_, k) => lines.slice(0, k).reduce((s, l) => s + l.length * cps + 0.06, 2.0));
+  return (
+    <div className="hl-code" data-run={run ? "" : undefined} aria-hidden="true">
+      <div className="hl-code-h">
+        <i />
+        <i />
+        <i />
+        <span className="hl-code-f">{file}</span>
+        <span className="hl-code-st">
+          <span className="hl-code-b1">
+            <i className="hl-spin" />
+            Building
+          </span>
+          <span className="hl-code-b2">
+            <Svg size="1.15em" sw={3}>
+              {CHECK}
+            </Svg>
+            Built
+          </span>
+        </span>
+      </div>
+      <div className="hl-code-body">
+        {lines.map((l, k) => {
+          const toks = l.match(TOKEN) ?? [l];
+          return (
+            <span key={l} className="hl-ty" style={vars({ "--n": l.length, "--c": `${cps}s`, "--t": `${starts[k].toFixed(2)}s` })}>
+              {toks.map((s, j) => (
+                <span key={j} className={toks[j + 1] === "(" && /^[A-Za-z_]/.test(s) ? "hl-tk-f" : tokenClass(s) || undefined}>
+                  {s}
+                </span>
+              ))}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -669,6 +816,8 @@ export default function HeroLaunchScene() {
       data-auto={auto ? "" : undefined}
       data-mode={mode.id}
     >
+      {/* per-mode stylus paths for the Idea beat, generated from LAYOUT so pen and strokes stay in sync */}
+      <style dangerouslySetInnerHTML={{ __html: PEN_CSS }} />
       <div ref={stage} className="hl-stage">
         <i className="hl-veil" aria-hidden="true" />
         <div ref={glow} className="hl-glow" aria-hidden="true">
@@ -703,7 +852,15 @@ export default function HeroLaunchScene() {
         </svg>
 
         <div ref={center} className="hl-center">
-          <div className="hl-win" role="tabpanel" id={PANEL} aria-labelledby={tabId(mode.id)} aria-describedby={outId(mode.id)}>
+          {/* data-cam alternates per sequence so the camera move (globals.css hlCamA / hlCamB) restarts with it */}
+          <div
+            className="hl-win"
+            role="tabpanel"
+            id={PANEL}
+            aria-labelledby={tabId(mode.id)}
+            aria-describedby={outId(mode.id)}
+            data-cam={cur.key % 2 ? "a" : "b"}
+          >
             <div className="hl-chrome" aria-hidden="true">
               <div className="hl-bar">
                 <i></i>
@@ -717,6 +874,7 @@ export default function HeroLaunchScene() {
               <Scene key={`s-${cur.key}`} modeId={mode.id} toast={mode.toast} run={cur.key > 0} onAnimationEnd={onSceneEnd} />
             </div>
           </div>
+          <Code key={`c-${cur.key}`} modeId={mode.id} run={cur.key > 0} />
         </div>
 
         <div ref={sats} className="hl-sats" role="tablist" aria-label="What do you want to build?">

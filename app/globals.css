@@ -91,7 +91,7 @@ a{color:inherit;text-decoration:none}
 /* ---------- hero ---------- */
 .grid{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%)}
 .grid::before{content:'';position:absolute;top:-48px;left:-48px;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:48px 48px;animation:gridmove 5s linear infinite}
-.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.035em;margin:0;text-wrap:balance}
 .live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
 .live-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--ac);animation:pulse 2s infinite}
 .ring{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;margin:0;border:1px dashed #2A2E36;border-radius:50%;translate:-50% -50%;pointer-events:none}
@@ -606,11 +606,12 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 /* ---------- hero ---------- */
 /* One centered column: the text block, then the launch scene (DOM order = visual order).
    Type tiers (--fs-*) step down strictly: h1 > sub-heading > buttons > meta / booking > proof / cue.
-   Vertical rhythm lives in --hs-* tokens (each named after the element it follows); short screens tighten the
+   Two groups (pitch / action): --hs-* tokens are tight inside a group and generous between groups,
+   each named after the element it follows; short screens scale the
    tokens and the h1 size, never the content. */
 .hero{position:relative;
-  --fs-h1:clamp(2.5rem,min(5.4vw,8.6vh),5rem);--fs-sub:clamp(1.125rem,1.5vw,1.375rem);--fs-btn:17px;--fs-meta:14px;--fs-book:14px;--fs-proof:12.5px;--fs-cue:12.5px;
-  --hs-top:56px;--hs-badge:20px;--hs-h1:20px;--hs-sub:14px;--hs-meta:28px;--hs-cta:12px;--hs-book:24px;--hs-proof:48px;--hs-bottom:96px;
+  --fs-h1:clamp(2.5rem,min(5.4vw,8.6vh),5rem);--fs-sub:clamp(1.125rem,1.5vw,1.375rem);--fs-btn:17px;--fs-book:14px;--fs-cue:12.5px;
+  --hs-top:72px;--hs-badge:28px;--hs-h1:26px;--hs-sub:40px;--hs-cta:16px;--hs-book:52px;--hs-bottom:96px;
   /* the cue sits inside the stage's empty top band (the window starts 60px down, satellites lower) */
   --hs-cue:-44px}
 .hero .grid{-webkit-mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%)}
@@ -634,11 +635,10 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 @keyframes hxFade{from{opacity:0}to{opacity:1}}
 /* dash 1, gap 2: at offset 1.05 nothing shows, so no round cap peeks out before the draw */
 @keyframes hDraw{from{stroke-dashoffset:1.05}to{stroke-dashoffset:0}}
-.hero-sub{font-size:var(--fs-sub);font-weight:400;line-height:1.45;color:rgba(236,234,228,.82);max-width:54ch;margin:var(--hs-h1) 0 0;text-wrap:balance;overflow-wrap:break-word}
+.hero-sub{font-size:var(--fs-sub);font-weight:400;line-height:1.5;color:rgba(236,234,228,.74);max-width:54ch;margin:var(--hs-h1) 0 0;text-wrap:balance;overflow-wrap:break-word}
 /* highlight: colour plus weight plus a faint underline, so it never relies on colour alone */
-.hero-sub strong{color:#D4FF3F;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(212,255,63,.45)}
-.hero-meta{font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:var(--fs-meta);line-height:1.5;color:#9A9DA6;margin:var(--hs-sub) 0 0;text-wrap:balance;overflow-wrap:break-word}
-.hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--hs-meta)}
+.hero-sub strong{color:#D4FF3F;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:rgba(212,255,63,.3)}
+.hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--hs-sub)}
 .hero-ctas>.mag{display:inline-flex}
 .hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px 0 28px;border-radius:999px;font-size:var(--fs-btn);font-weight:600;white-space:nowrap}
 .hero-cta-ar{flex:none;transition:transform var(--t-320) var(--ease-out)}
@@ -648,7 +648,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hero-cta-s .hero-cta-ar{color:#9A9DA6}
 @media (hover:hover) and (pointer:fine){.hero-cta:hover .hero-cta-ar{transform:translateX(4px)}.hero-cta-s:hover{border-color:#3A3F49}.hero-cta-s:hover .hero-cta-ar{color:var(--ac)}}
 /* scene cue: quiet link that smooth-scrolls to the scene; a lime line runs down a faint track */
-.hero-cue{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;margin-top:var(--hs-proof);padding:2px 8px 0;border-radius:6px;font-size:var(--fs-cue);line-height:1.3;color:#9A9DA6;transition:color var(--t-180)}
+.hero-cue{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;margin-top:var(--hs-book);padding:2px 8px 0;border-radius:6px;font-size:var(--fs-cue);line-height:1.3;color:#9A9DA6;transition:color var(--t-180)}
 .hero-cue>i{position:relative;display:block;width:1px;height:24px;overflow:hidden;background:rgba(212,255,63,.16)}
 .hero-cue>i::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(212,255,63,0),var(--ac));transform:translateY(-100%);animation:cueDrop 2.4s cubic-bezier(.45,0,.25,1) infinite}
 @keyframes cueDrop{0%{transform:translateY(-100%)}70%,100%{transform:translateY(100%)}}
@@ -684,8 +684,6 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hf-c{position:absolute;min-width:196px;will-change:transform}
 .hf-1{right:calc(50% + var(--hf-x));top:9%;rotate:-3deg}
 .hf-2{left:calc(50% + var(--hf-x));top:23%;rotate:2deg}
-.hf-3{right:calc(50% + var(--hf-x));top:55%;rotate:2deg}
-.hf-4{left:calc(50% + var(--hf-x));top:67%;rotate:-2deg}
 .hf-e{animation:hfIn 700ms var(--ease-spring) var(--d) both}
 .hf-in{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(rgba(30,33,40,.94),rgba(18,20,24,.94));box-shadow:0 22px 44px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.07);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;text-align:left;animation:hfFloat var(--f) ease-in-out infinite alternate}
 .hf-ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(212,255,63,.12);color:var(--ac);animation:hfBump 8s var(--ease-out) var(--p) infinite}
@@ -713,20 +711,16 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 @media (max-width:767px){.ha-2{display:none}.ha-1{left:calc(50% - 520px);width:760px;height:560px}}
 #scene{scroll-margin-top:calc(var(--nav-h) + 16px)}
 @media (min-width:768px) and (max-width:1023px){.hero-sub{max-width:48ch}}
-/* above-the-fold budget: badge to proof row plus the scene's top 220px must fit the first screen.
-   <=940px tall (1440x900): slightly tighter steps. <=820px tall (1536x730 = 1920x1080 at 125%, 1280x720):
-   compact steps, h1 and sub-heading capped by height. Content never changes. */
-@media (min-width:768px) and (max-height:940px){.hero{--hs-top:40px;--hs-meta:24px;--hs-proof:40px}}
+/* first screen: both groups and the cue fit, with the scene's top edge peeking in below. Short screens scale
+   the gaps down but keep the grouping (<=940px tall: 1440x900; <=820px tall: 1536x730 = 1920x1080 at 125%,
+   1280x720), and cap the h1 and sub-heading by height. Content never changes. */
+@media (min-width:768px) and (max-height:940px){.hero{--hs-top:56px;--hs-badge:24px;--hs-h1:24px;--hs-sub:36px;--hs-cta:14px;--hs-book:44px}}
 @media (min-width:768px) and (max-height:820px){
   .hero{--fs-h1:clamp(2.5rem,min(5.4vw,7.6vh),5rem);--fs-sub:clamp(1.125rem,min(1.5vw,2.5vh),1.375rem);
-    --hs-top:20px;--hs-badge:14px;--hs-h1:14px;--hs-sub:8px;--hs-meta:18px;--hs-cta:8px;--hs-book:12px;--hs-proof:16px}
+    --hs-top:40px;--hs-badge:22px;--hs-h1:20px;--hs-sub:32px;--hs-cta:14px;--hs-book:36px}
 }
-.hero-meta>span{display:inline}
 @media (max-width:767px){
-  .hero{--fs-sub:17px;--hs-top:40px;--hs-cue:40px;--hs-bottom:72px}
-  .hero-meta>span{display:block}
-  .hero-meta>.hero-meta-dot{display:none}
-  .hero-proof>span{min-height:28px}
+  .hero{--fs-sub:17px;--hs-top:40px;--hs-badge:22px;--hs-h1:20px;--hs-sub:28px;--hs-cue:40px;--hs-bottom:72px}
   .hero-ctas{flex-direction:column;width:100%;max-width:420px}
   .hero-ctas>.mag{width:100%}
   .hero-cta{width:100%;padding:0 20px}
@@ -734,8 +728,6 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
   .ring{display:none}
   .grid::before{animation:none}
 }
-/* 360px: each meta half must fit one line */
-@media (max-width:379px){.hero{--fs-meta:13px}}
 
 /* =====================================================================
    Hero launch scene (components/HeroLaunchScene.tsx)
@@ -822,6 +814,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 
 /* beat 1 sketch, beat 2 skeleton */
 .hl-sketch,.hl-skel{position:absolute;inset:0;opacity:0}
+.hl-sketch{background-image:radial-gradient(circle,rgba(212,255,63,.13) calc(var(--w)*.7),rgba(212,255,63,0) calc(var(--w)*1.1));background-size:calc(var(--w)*14) calc(var(--w)*14)}
 .hl-sketch svg,.hl-skel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hl-sk path{fill:none;stroke:var(--ac);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:0}
 .hl-skc{position:absolute;left:calc(var(--w)*12);bottom:calc(var(--w)*12);font-family:var(--font-jetbrains),'JetBrains Mono',monospace;font-size:calc(var(--w)*11);color:var(--ac)}
@@ -963,16 +956,16 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hls[data-play] .hl-scene.hl-exit{animation:hlExit var(--t-320) var(--ease-out) forwards}
 .hl-scene.hl-exit *{animation-play-state:paused!important}
 .hls[data-play] [data-run] .hl-sketch{animation:hlSketch 2.2s linear both}
-.hls[data-play] [data-run] .hl-sk path{animation:hlDraw var(--t-900) var(--ease-out) calc(.1s + var(--k)*.14s) both}
+.hls[data-play] [data-run] .hl-sk path{animation:hlDraw var(--dd) linear var(--t0) both}
 .hls[data-play] [data-run] .hl-skc{animation:hlFade .4s .2s both}
 .hls[data-play] [data-run] .hl-skel{animation:hlSkel 1.5s linear 1.8s both}
 .hls[data-play] [data-run] .hl-shim{animation:hlShim 1s linear 1.9s 2 both}
-.hls[data-play] [data-run] .hl-b{animation:hlIn 450ms var(--ease-out) calc(2.3s + var(--i)*80ms) both}
+.hls[data-play] [data-run] .hl-b{transform-origin:50% 100%;animation:hlSnap 560ms var(--ease-spring) calc(2.3s + var(--i)*90ms) both}
 .hls[data-play] [data-run] .hl-tsp-l{animation:hlDraw var(--t-900) var(--ease-out) 3.7s both}
 .hls[data-play] [data-run] .hl-tsp-a{animation:hlFade var(--t-600) 4.2s both}
 .hls[data-play] [data-run] .hl-grow{animation:hlGrow var(--t-600) var(--ease-out) 3.8s both}
-.hls[data-play] [data-run] .hl-live-p{animation:hlPop var(--t-320) var(--ease-spring) 3.6s both}
-.hls[data-play] [data-run] .hl-live-r{animation:hlRing var(--t-900) var(--ease-out) 3.75s both}
+.hls[data-play] [data-run] .hl-live-p{animation:hlPop var(--t-320) var(--ease-spring) 4.25s both}
+.hls[data-play] [data-run] .hl-live-r{animation:hlRing var(--t-900) var(--ease-out) 4.4s both}
 .hls[data-play] [data-run] .hl-ub{animation:hlIn var(--t-320) var(--ease-out) 3.55s both}
 .hls[data-play] [data-run] .hl-typing{animation:hlTyping .55s linear 4.05s both}
 .hls[data-play] [data-run] .hl-typing>i{animation:hlBounce .45s ease-in-out 4.05s 1}
@@ -1041,30 +1034,106 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 @keyframes hlD2{0%,69.9%{opacity:0}70.1%,100%{opacity:1}}
 @keyframes hlD3{0%,99%{opacity:0}100%{opacity:1}}
 
-/* hero text block: quiet booking link and proof row. Both keep 44px tap areas; negative margins stop those
-   areas from adding to the visual rhythm (the --hs-* gaps are measured to the text). */
-.hero-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:calc(var(--hs-cta) - 12px) 0 -12px;font-size:var(--fs-book);color:#9A9DA6;transition:color var(--t-180)}
-.hero-book span{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--t-180)}
-@media (hover:hover) and (pointer:fine){.hero-book:hover{color:#ECEAE4}.hero-book:hover span{text-decoration-color:var(--ac)}}
-.hero-book:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
-/* proof row: 20px gaps with a 6px dot centred in each gap */
-.hero-proof{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 20px;max-width:760px;margin:calc(var(--hs-book) - 14px) 0 -14px;font-size:var(--fs-proof);line-height:1.3;color:#9A9DA6}
-.hero-proof>*{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
-.hero-proof svg{flex:none}
-.hero-proof>*+*::before{content:'';position:absolute;left:-13px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(154,157,166,.32)}
-.hero-proof a{color:#9A9DA6;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color var(--t-180),text-decoration-color var(--t-180)}
-@media (hover:hover) and (pointer:fine){.hero-proof a:hover{color:#ECEAE4;text-decoration-color:var(--ac)}}
-.hero-proof a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
-/* narrower than one line: the case study link gets its own line (no leading dot) */
-@media (max-width:1023px){
-  .hero-proof::after{content:'';flex-basis:100%;order:1}
-  .hero-proof>a{order:2}
-  .hero-proof>a::before{display:none}
+/* ---------- the product film (all inside the 8s sequence; nothing shows in the static built state) ----------
+   Idea 0-1.8s: a stylus draws the sketch on dotted paper, box after box (paths and pen share PLANS timing).
+   Build 1.8-3.6s: blocks drop into place in 3D and flash a selection ring as they land; a floating editor types
+   the mode's code and reports "Built".
+   Launch 3.6-5.6s: deploy bar under the title bar, "Deploying" turns into Live, a glass reflection sweeps the
+   window and the window pops forward.
+   Customers 5.6-8s: presence cursors move through the product, one clicks; toasts and sparkline as before.
+   Camera: the window starts slightly angled, like a draft on a desk, and turns to face the viewer. */
+
+/* stylus */
+.hl-pen{position:absolute;inset:0;z-index:4;pointer-events:none}
+.hl-pen-i{position:absolute;left:calc(var(--w)*-3.25);top:calc(var(--w)*-26.75);width:calc(var(--w)*30);height:calc(var(--w)*30);opacity:0}
+.hl-pen-i svg{display:block;width:100%;height:100%;overflow:visible}
+.hl-pen-sh{fill:rgba(0,0,0,.45)}
+.hl-pen-b{fill:#ECEAE4}
+.hl-pen-n{fill:#2A2E36}
+.hl-pen-t{fill:rgba(212,255,63,.55)}
+.hls[data-play] [data-run] .hl-pen{animation:var(--pen) 1.8s linear both}
+.hls[data-play] [data-run] .hl-pen-i{animation:hlPenOn 1.8s linear both}
+@keyframes hlPenOn{0%,4%{opacity:0}9%,88%{opacity:1}96%,100%{opacity:0}}
+
+/* blocks snap into place, each flashing a selection ring on landing */
+.hl-b::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1px rgba(212,255,63,.85),0 0 calc(var(--w)*14) rgba(212,255,63,.22);opacity:0;pointer-events:none}
+.hls[data-play] [data-run] .hl-b::after{animation:hlLand 620ms ease-out calc(2.66s + var(--i)*90ms) both}
+@keyframes hlSnap{0%{opacity:0;transform:perspective(700px) rotateX(-58deg) translateY(-10px)}45%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes hlLand{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+/* floating editor (outside the window, overlapping its lower left corner) */
+.hl-center{container-type:inline-size}
+.hl-code{--w:calc(100cqw / 320);position:absolute;z-index:3;left:-16%;bottom:6%;width:66%;border-radius:calc(var(--w)*10);overflow:hidden;background:#0E1013;box-shadow:0 26px 54px -18px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.06);font-family:var(--font-jetbrains),'JetBrains Mono',monospace;font-size:calc(var(--w)*9.6);line-height:1.75;color:#C9C7C1;text-align:left;opacity:0;pointer-events:none;transform-origin:20% 100%;rotate:-2deg}
+.hl-code-h{display:flex;align-items:center;gap:calc(var(--w)*5);height:calc(var(--w)*22);padding:0 calc(var(--w)*9);border-bottom:1px solid rgba(255,255,255,.06);font-size:calc(var(--w)*9);color:#9A9DA6}
+.hl-code-h>i{width:calc(var(--w)*6);height:calc(var(--w)*6);border-radius:50%;background:#3A3F49}
+.hl-code-f{margin-left:calc(var(--w)*4)}
+.hl-code-st{display:grid;margin-left:auto}
+.hl-code-st>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:flex-end;gap:calc(var(--w)*4)}
+.hl-code-b2{color:var(--ac);opacity:0}
+.hl-code-body{--bg:#0E1013;display:flex;flex-direction:column;padding:calc(var(--w)*7) calc(var(--w)*10) calc(var(--w)*8)}
+.hl-code .hl-ty{white-space:pre}
+.hl-tk-k{color:var(--ac)}
+.hl-tk-s{color:#E4FF8A}
+.hl-tk-f{color:#ECEAE4;font-weight:600}
+.hl-tk-p{color:#6B6F78}
+.hl-spin{display:inline-block;width:calc(var(--w)*8);height:calc(var(--w)*8);border-radius:50%;border:1.5px solid rgba(154,157,166,.35);border-top-color:var(--ac)}
+.hls[data-play] .hl-code[data-run]{animation:hlCode 1.95s var(--ease-out) 1.8s both}
+.hls[data-play] .hl-code[data-run] .hl-spin{animation:spin .6s linear 1.8s 3}
+.hls[data-play] .hl-code[data-run] .hl-code-b1{animation:hlFadeOut var(--t-180) 3.28s both}
+.hls[data-play] .hl-code[data-run] .hl-code-b2{animation:hlPop var(--t-320) var(--ease-spring) 3.32s both}
+@keyframes hlCode{0%{opacity:0;transform:translateY(16px) scale(.95)}12%{opacity:1;transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px) scale(.97)}}
+
+/* launch: deploy bar, Deploying -> Live, glass sheen */
+.hl-live{display:grid;place-items:center end}
+.hl-live>*{grid-area:1/1}
+.hl-dep{display:inline-flex;align-items:center;gap:calc(var(--w)*5);padding:calc(var(--w)*3) calc(var(--w)*8);border-radius:999px;background:#1B1E24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:calc(var(--w)*10.5);font-weight:600;color:#C9C7C1;opacity:0}
+.hl-depl{position:absolute;z-index:2;left:0;right:0;top:calc(var(--w)*33);height:2px;background:linear-gradient(90deg,rgba(212,255,63,0),var(--ac));box-shadow:0 0 8px rgba(212,255,63,.55);transform:scaleX(0);transform-origin:left;opacity:0}
+.hl-sheen{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.hl-sheen::before{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.07) 45%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.07) 55%,rgba(255,255,255,0) 80%);transform:translateX(-130%) skewX(-14deg)}
+.hls[data-play] [data-run] .hl-dep{animation:hlDep 720ms var(--ease-out) 3.55s both}
+.hls[data-play] [data-run] .hl-dep .hl-spin{animation:spin .6s linear 3.55s 2}
+.hls[data-play] [data-run] .hl-depl{animation:hlDepl 700ms cubic-bezier(.55,0,.2,1) 3.55s both}
+.hls[data-play] [data-run] .hl-sheen::before{animation:hlSheen 950ms var(--ease-out) 4.28s both}
+@keyframes hlDep{0%{opacity:0;transform:translateY(4px)}14%{opacity:1;transform:none}84%{opacity:1}100%{opacity:0}}
+@keyframes hlDepl{0%{opacity:1;transform:scaleX(0)}85%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+@keyframes hlSheen{from{transform:translateX(-130%) skewX(-14deg)}to{transform:translateX(330%) skewX(-14deg)}}
+
+/* customers: presence cursors (translate in % of the content area, like the stylus) */
+.hl-cur{position:absolute;inset:0;z-index:4;pointer-events:none}
+.hl-cur-i{position:absolute;left:0;top:0;display:flex;align-items:flex-start;opacity:0}
+.hl-cur-i svg{width:calc(var(--w)*15);height:calc(var(--w)*15);overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.hl-cur-i path{stroke:#0A0B0D;stroke-width:1.2;stroke-linejoin:round}
+.hl-cur-i b{margin:calc(var(--w)*11) 0 0 calc(var(--w)*-2);padding:calc(var(--w)*2) calc(var(--w)*6);border-radius:calc(var(--w)*5);font-size:calc(var(--w)*9.5);font-weight:700;white-space:nowrap;color:#0A0B0D}
+.hl-cur-a path,.hl-cur-a b{fill:var(--ac);background:var(--ac)}
+.hl-cur-b path,.hl-cur-b b{fill:#ECEAE4;background:#ECEAE4}
+.hl-click{position:absolute;left:calc(var(--w)*-7);top:calc(var(--w)*-7);width:calc(var(--w)*20);height:calc(var(--w)*20);border-radius:50%;border:2px solid var(--ac);opacity:0}
+.hls[data-play] [data-run] .hl-cur-a{animation:hlCurA 2.4s cubic-bezier(.45,0,.2,1) 5.55s both}
+.hls[data-play] [data-run] .hl-cur-b{animation:hlCurB 2.2s cubic-bezier(.45,0,.2,1) 5.8s both}
+.hls[data-play] [data-run] .hl-cur-i{animation:hlCurOn 2.4s linear 5.55s both}
+.hls[data-play] [data-run] .hl-cur-b .hl-cur-i{animation-duration:2.2s;animation-delay:5.8s}
+.hls[data-play] [data-run] .hl-click{animation:hlRing 700ms var(--ease-out) 6.55s both}
+@keyframes hlCurA{0%{transform:translate(104%,88%)}38%,50%{transform:translate(62%,57%)}80%,100%{transform:translate(42%,76%)}}
+@keyframes hlCurB{0%{transform:translate(-8%,20%)}46%{transform:translate(22%,36%)}70%,100%{transform:translate(28%,27%)}}
+@keyframes hlCurOn{0%{opacity:0}8%,92%{opacity:1}100%{opacity:0}}
+
+/* camera: the window turns to face the viewer as the product comes alive (alternating names restart it) */
+.hls[data-play] .hl-win[data-cam="a"]{animation:hlCamA 8s ease-in-out both}
+.hls[data-play] .hl-win[data-cam="b"]{animation:hlCamB 8s ease-in-out both}
+@keyframes hlCamA{0%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1)}8%{transform:perspective(1400px) rotateX(6deg) rotateY(-8deg) scale(.985)}22%{transform:perspective(1400px) rotateX(5deg) rotateY(-6deg) scale(.988)}45%{transform:perspective(1400px) rotateX(1.5deg) rotateY(-2deg) scale(.995)}53%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1.018)}60%,100%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1)}}
+@keyframes hlCamB{0%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1)}8%{transform:perspective(1400px) rotateX(6deg) rotateY(-8deg) scale(.985)}22%{transform:perspective(1400px) rotateX(5deg) rotateY(-6deg) scale(.988)}45%{transform:perspective(1400px) rotateX(1.5deg) rotateY(-2deg) scale(.995)}53%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1.018)}60%,100%{transform:perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1)}}
+@media (min-width:768px) and (max-width:1023px){.hl-code{left:-8%;width:72%}}
+
+/* booking button: a quiet third option under the two CTAs. Hairline glass pill with a lime calendar chip and an
+   arrow; on hover the ring turns lime, the chip fills and the arrow slides. 44px tall. */
+.hero-book{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:var(--hs-cta);padding:0 16px 0 6px;border-radius:999px;font-size:var(--fs-book);font-weight:500;color:#C9C7C1;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:color var(--t-180),background-color var(--t-180),box-shadow var(--t-180)}
+.hero-book-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(212,255,63,.1);box-shadow:inset 0 0 0 1px rgba(212,255,63,.22);color:var(--ac);transition:background-color var(--t-180),color var(--t-180),box-shadow var(--t-180)}
+.hero-book-ar{flex:none;color:#6B6F78;transition:transform var(--t-320) var(--ease-out),color var(--t-180)}
+@media (hover:hover) and (pointer:fine){
+  .hero-book:hover{color:#ECEAE4;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(212,255,63,.32)}
+  .hero-book:hover .hero-book-ic{background:var(--ac);box-shadow:none;color:#0A0B0D}
+  .hero-book:hover .hero-book-ar{transform:translateX(3px);color:var(--ac)}
 }
-@media (max-width:767px){
-  .hero-proof{gap:0 16px}
-  .hero-proof>*+*::before{display:none} /* wrapped lines would start with a dot */
-}
+.hero-book:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 
 /* 768px and up are the orbit; phones and small tablets get chips above the window */
 @media (max-width:767px){
@@ -1078,6 +1147,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
   .hl-sat-ic{width:30px;height:30px;border-radius:9px}
   .hls[data-play] .hl-sat-in{animation:none}
   .hl-center{position:relative;left:auto;top:auto;width:min(100%,340px);height:auto;aspect-ratio:320/364;margin:0 auto}
+  .hl-code{left:5%;bottom:5%;width:76%}
 }
 /* end hero launch scene */
 
