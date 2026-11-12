@@ -83,19 +83,9 @@ a{color:inherit;text-decoration:none}
 /* ---------- hero ---------- */
 .grid{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%)}
 .grid::before{content:'';position:absolute;top:-48px;left:-48px;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:48px 48px;animation:gridmove 5s linear infinite}
-.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
-.w>span{display:inline-block;animation:wordUp .95s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.09s + .25s)}
-.slot{display:block;height:1.08em;overflow:hidden;color:var(--ac)}
-.slot-in{display:block;animation:slot 9s cubic-bezier(.75,0,.2,1) infinite 1.4s}
-.slot-in>span{display:block;height:1.08em;line-height:1.08}
-.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(44px,6.2vw,84px);line-height:.98;letter-spacing:-.035em;margin:28px 0 0}
-.badge-live{animation:fadeIn .8s .1s both}
+.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2.75rem,6.2vw,5.5rem);line-height:.98;letter-spacing:-.03em;margin:0;text-wrap:balance}
 .live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
 .live-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--ac);animation:pulse 2s infinite}
-.fx1{animation:rise .9s .6s cubic-bezier(.2,.75,.2,1) both}
-.fx2{animation:rise .9s .8s cubic-bezier(.2,.75,.2,1) both}
-.fx3{animation:rise .9s 1s cubic-bezier(.2,.75,.2,1) both}
-.fx4{animation:fadeIn 1.2s 1.2s both}
 .ring{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;margin:0;border:1px dashed #2A2E36;border-radius:50%;translate:-50% -50%;pointer-events:none}
 .ring>i{position:absolute;inset:0;border-radius:50%;animation:spin 22s linear infinite}
 .ring>i::before{content:'';position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ac)}
@@ -103,8 +93,6 @@ a{color:inherit;text-decoration:none}
 .ring.r2>i{animation:spinR 30s linear infinite}
 .ring.r2>i::before{width:7px;height:7px;background:#ECEAE4;margin-left:-3px;top:-3px}
 .badge{background:#15181D;border:1px solid #2E323B;border-radius:14px;padding:10px 16px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.mouse{width:24px;height:38px;border:1.5px solid #3A3F49;border-radius:14px;position:relative;margin:0 auto}
-.mouse::after{content:'';position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--ac);animation:bounceY 1.8s infinite}
 
 /* ---------- marquees ---------- */
 .mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -579,7 +567,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 
 /* ---------- shared button rows ---------- */
 @media (max-width:480px){
-  .fx2>a,.btnrow>a{flex:1 1 100%;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px}
+  .btnrow>a{flex:1 1 100%;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px}
 }
 @media (hover:none){
   .shine:active,.ghost-btn:active,.mcta:active,.navpill:active{transform:scale(.97)}
@@ -589,32 +577,53 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 }
 
 /* ---------- hero ---------- */
-.herowrap{position:relative;padding-top:32px;padding-bottom:84px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:56px}
-.herotext{flex:1 1 520px;min-width:0}
-.slot-in>span{white-space:nowrap}
-.hero-sub{font-size:20px;line-height:1.5;color:#9A9DA6;max-width:560px;margin:28px 0 0;overflow-wrap:break-word}
+/* One centered column: the text block, then the launch scene (DOM order = visual order).
+   Vertical rhythm lives in --hs-* tokens; short screens tighten the tokens and the h1 size, never the content. */
+.hero{position:relative;--hs-top:72px;--hs-badge:24px;--hs-h1:28px;--hs-sub:12px;--hs-sup:36px;--hs-cta:16px;--hs-book:28px;--hs-scene:72px;--hs-bottom:96px}
+.hero .grid{-webkit-mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%)}
+.herowrap{position:relative;padding-top:var(--hs-top);padding-bottom:var(--hs-bottom);text-align:center}
+.herotext{display:flex;flex-direction:column;align-items:center}
+.h1{margin-top:var(--hs-badge)}
+/* each h1 line slides up out of its own mask: transform only, so the text paints at once (LCP) */
+.h1-l{display:block;overflow:hidden;padding:.02em .04em .12em;margin:-.02em -.04em -.12em}
+.h1-l>span{display:block;animation:h1Up 600ms var(--ease-out) calc(var(--s)*65ms) both}
+.h1 em{font-style:normal;color:var(--ac)}
+/* text block entrance: 65ms steps (badge 0 ... proof row 7), 420ms each, all done by ~875ms */
+.hx{animation:hxIn 420ms var(--ease-out) calc(var(--s)*65ms) both}
+@keyframes h1Up{from{transform:translateY(105%)}to{transform:none}}
+@keyframes hxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-sub{font-size:clamp(1.125rem,1.7vw,1.5rem);line-height:1.5;color:rgba(236,234,228,.85);max-width:40ch;margin:var(--hs-h1) 0 0;text-wrap:balance;overflow-wrap:break-word}
 /* highlight: colour plus weight plus a faint underline, so it never relies on colour alone */
 .hero-sub strong{color:#D4FF3F;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(212,255,63,.45)}
-.hero-sup{font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;color:#9A9DA6;max-width:560px;margin:14px 0 0;overflow-wrap:break-word}
-@media (max-width:767px){.hero-sup{font-size:14px}}
-.cardwrap{flex:1 1 440px;min-width:0;position:relative;padding:24px 0}
-@media (min-width:768px){.herowrap{padding-top:40px}}
-@media (min-width:1024px){.herowrap{padding-top:48px}}
-@media (max-width:1023px){
-  .herotext{flex-basis:100%}
-  .cardwrap{max-width:560px;margin-inline:auto;width:100%}
-}
+.hero-sup{font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.55;color:#9A9DA6;max-width:56ch;margin:var(--hs-sub) 0 0;text-wrap:balance;overflow-wrap:break-word}
+.hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--hs-sup)}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:999px;font-size:16px;white-space:nowrap}
+.cardwrap{position:relative;margin-top:var(--hs-scene)}
 @media (max-width:767px){
-  .herowrap{gap:44px;padding-bottom:64px}
-  .fx3{justify-content:center;text-align:center}
+  .hero{--hs-top:48px;--hs-scene:48px;--hs-bottom:72px}
+  .hero-sup{font-size:15px}
+  .hero-ctas{width:100%;max-width:560px}
+  .hero-cta{flex:1 1 0;padding:0 20px}
   .ring{display:none}
   .grid::before{animation:none}
+}
+@media (max-width:519px){.hero-cta{flex-basis:100%}}
+/* short desktop/tablet screens (1280x720, 1920x1080 at 150% scaling = ~1265x677): tighter steps and an h1
+   capped by height, so badge to proof row fit above the fold and the scene's top edge peeks in below */
+@media (min-width:768px) and (max-height:860px){
+  .hero{--hs-top:28px;--hs-badge:16px;--hs-h1:18px;--hs-sub:8px;--hs-sup:22px;--hs-cta:8px;--hs-book:12px;--hs-scene:36px}
+  .h1{font-size:clamp(2.75rem,min(6.2vw,9vh),5.5rem)}
+  .hero-sub{font-size:clamp(1.0625rem,min(1.7vw,2.5vh),1.5rem)}
+  .hero-sup{font-size:15px}
 }
 
 /* =====================================================================
    Hero launch scene (components/HeroLaunchScene.tsx)
-   Stage: height clamp(440px, 58vh, 580px); satellites at the corners with 28px of air above/below the
-   window. Window content is a 320 x 364 design (34 title bar + 330 content) sized with --w (1/320 of
+   Wide stage (768px and up): max 1040px wide, height clamp(420px, 44vw, 540px). The window (about 370 x 420)
+   sits in the middle; two satellites on each side at 22% and 70% of the stage height, at least 32px clear of
+   the window (--g), the upper pair --off further out. Below 768px: chips 2 x 2 above the window.
+   Static "built" state until the stage is 35% visible (data-in), then entrance accents, then the loop.
+   Window content is a 320 x 364 design (34 title bar + 330 content) sized with --w (1/320 of
    the window width, container query), so its text and boxes scale together.
    Base styles = the finished "built" state. Entrance plays from first paint; the 8s sequence only runs on
    .hl-scene[data-run] under [data-play]. Keyframes use fixed values (no var()) wherever the property can
@@ -624,11 +633,31 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 :root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);--t-180:180ms;--t-320:320ms;--t-600:600ms;--t-900:900ms}
 @property --sweep{syntax:'<angle>';inherits:false;initial-value:0deg}
 #top{overflow-x:clip}
-.hls{position:relative;max-width:560px;margin:0 auto}
-.hl-stage{--H:clamp(440px,58vh,580px);--sat-w:196px;--sat-h:52px;--gap:28px;--wh:calc(var(--H) - 2*(var(--sat-h) + var(--gap)));--ww:min(calc(var(--wh)*.879),calc(100% - 96px),348px);--mx:-999px;--my:-999px;position:relative;height:var(--H);-webkit-user-select:none;user-select:none}
+.hls{position:relative;max-width:1040px;margin:0 auto;view-timeline:--hlv block}
+.hl-stage{--H:clamp(420px,44vw,540px);--sat-w:212px;--sat-h:52px;--g:96px;--off:24px;--wh:min(420px,calc(var(--H) - 120px));--ww:calc(var(--wh)*.879);--mx:-999px;--my:-999px;position:relative;height:var(--H);-webkit-user-select:none;user-select:none}
+@media (min-width:1024px) and (max-width:1279px){.hl-stage{--sat-w:200px;--g:64px;--off:16px}}
+@media (min-width:768px) and (max-width:1023px){.hls{max-width:760px}.hl-stage{--sat-w:168px;--g:40px;--off:0px}}
+
+/* scroll reveal: the stage rises 24px and fades in as it enters; while it only peeks in below the fold a
+   veil fades its top edge into the background. data-rv = IntersectionObserver fallback. */
+.hl-veil{position:absolute;z-index:5;left:-30%;right:-30%;top:-1px;height:240px;background:linear-gradient(rgba(10,11,13,0),rgba(10,11,13,.75) 45%,#0A0B0D 80%);opacity:0;pointer-events:none}
+@keyframes hlRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes hlVeil{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .hl-stage{animation:hlRise linear both;animation-timeline:--hlv;animation-range:entry 0px entry 160px}
+    .hl-veil{animation:hlVeil linear both;animation-timeline:--hlv;animation-range:entry 120px entry 300px}
+  }
+  @supports not (animation-timeline:view()){
+    .hl-veil{transition:opacity var(--t-600) var(--ease-out)}
+    .hls:not([data-in]) .hl-veil{opacity:1}
+  }
+  .hls[data-rv] .hl-stage{transition:opacity var(--t-600) var(--ease-out),transform var(--t-600) var(--ease-out)}
+  .hls[data-rv=""] .hl-stage{opacity:0;transform:translateY(24px)}
+}
 
 /* background: soft glow (no edges), dotted grid that brightens near the pointer, grain */
-.hl-glow{position:absolute;inset:0;pointer-events:none;animation:hlFade var(--t-320) var(--ease-out) backwards}
+.hl-glow{position:absolute;inset:0;pointer-events:none}
 .hl-glow::before{content:'';position:absolute;inset:-28%;background:radial-gradient(closest-side,rgba(212,255,63,.18),transparent 70%);-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent);opacity:.75}
 .hl-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(236,234,228,.06) 1px,transparent 1.6px);background-size:20px 20px;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent)}
 .hl-dots-lit{background-image:radial-gradient(circle,rgba(236,234,228,.18) 1px,transparent 1.6px);-webkit-mask-image:radial-gradient(220px circle at var(--mx) var(--my),#000,transparent);mask-image:radial-gradient(220px circle at var(--mx) var(--my),#000,transparent)}
@@ -637,24 +666,26 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 /* connectors: gradient line, active glow, comet pulse, ring node at the window */
 .hl-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .hl-link path{fill:none;stroke-linecap:round}
-.hl-l0{stroke-width:1.5;stroke-dasharray:1 2;animation:hlDraw 500ms var(--ease-out) 600ms backwards}
+.hl-l0{stroke-width:1.5}
 .hl-l1{stroke:var(--ac);stroke-width:2;opacity:0;transition:opacity var(--t-320) var(--ease-out);filter:drop-shadow(0 0 4px rgba(212,255,63,.7))}
 .hl-link[data-on] .hl-l1{opacity:.75}
 .hls[data-play] .hl-link[data-on] .hl-l1{animation:hlFlash var(--t-600) var(--ease-out)}
-.hl-cm{stroke:var(--ac);stroke-dasharray:var(--L) 3;stroke-dashoffset:calc(var(--L) + .03);animation:hlComet 2.8s linear calc(1.1s + var(--k)*.7s) infinite}
+.hl-cm{stroke:var(--ac);stroke-dasharray:var(--L) 3;stroke-dashoffset:calc(var(--L) + .03)}
+.hls[data-in] .hl-cm{animation:hlComet 2.8s linear calc(.5s + var(--k)*.7s) infinite}
 .hl-cm1{stroke-width:2;opacity:.16}
 .hl-cm2{stroke-width:2.5;opacity:.4}
 .hl-cm3{stroke-width:5;filter:drop-shadow(0 0 3px var(--ac))}
 .hl-link[data-on] .hl-cm{animation-duration:1.3s}
-.hl-nd{fill:#0A0B0D;stroke:rgba(212,255,63,.55);stroke-width:1.5;animation:hlFade var(--t-320) 1000ms backwards}
+.hl-nd{fill:#0A0B0D;stroke:rgba(212,255,63,.55);stroke-width:1.5}
 .hl-link[data-on] .hl-nd{stroke:var(--ac)}
 
 /* window */
 .hl-center{position:absolute;left:calc(50% - var(--ww)/2);top:calc(50% - var(--wh)/2);width:var(--ww);height:var(--wh);z-index:1}
-.hl-win{position:relative;width:100%;height:100%;container-type:inline-size;border-radius:24px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.04),transparent 120px),#121418;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.07);animation:hlWinIn 500ms var(--ease-out) 150ms backwards}
+.hl-win{position:relative;width:100%;height:100%;container-type:inline-size;border-radius:24px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.04),transparent 120px),#121418;box-shadow:0 40px 80px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.07)}
 .hl-win::before,.hl-win::after,.hl-sat-in::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .hl-win::before,.hl-sat-in::before{z-index:3;background:radial-gradient(240px circle at calc(var(--mx) - var(--ox,0px)) calc(var(--my) - var(--oy,0px)),rgba(212,255,63,.55),transparent 70%),linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.03))}
-.hl-win::after{z-index:3;padding:1.5px;background:conic-gradient(from var(--sweep),transparent 0 72%,rgba(212,255,63,.85) 88%,transparent 100%);opacity:0;animation:hlSweep var(--t-900) var(--ease-out) 300ms}
+.hl-win::after{z-index:3;padding:1.5px;background:conic-gradient(from var(--sweep),transparent 0 72%,rgba(212,255,63,.85) 88%,transparent 100%);opacity:0}
+.hls[data-in] .hl-win::after{animation:hlSweep var(--t-900) var(--ease-out) 100ms}
 .hl-chrome{--w:calc(100cqw / 320);position:absolute;inset:0;font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:calc(var(--w)*12);line-height:1.3;color:#ECEAE4;pointer-events:none}
 .hl-bar{display:flex;align-items:center;gap:calc(var(--w)*7);height:calc(var(--w)*34);padding:0 calc(var(--w)*14);border-bottom:1px solid rgba(255,255,255,.05)}
 .hl-bar>i{width:calc(var(--w)*9);height:calc(var(--w)*9);border-radius:50%;background:#3A3F49}
@@ -748,7 +779,12 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 /* satellites (role=tab) */
 .hl-sats{position:absolute;inset:0;z-index:2;pointer-events:none}
 .hl-sat{position:absolute;width:var(--sat-w);height:var(--sat-h);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
-.hl-sat-0{left:0;top:0}.hl-sat-1{right:0;top:0}.hl-sat-2{left:0;bottom:0}.hl-sat-3{right:0;bottom:0}
+.hl-sat-0,.hl-sat-1{top:calc(var(--H)*.22 - var(--sat-h)/2)}
+.hl-sat-2,.hl-sat-3{top:calc(var(--H)*.7 - var(--sat-h)/2)}
+.hl-sat-0{left:max(0px,calc(50% - var(--ww)/2 - var(--g) - var(--off) - var(--sat-w)))}
+.hl-sat-1{right:max(0px,calc(50% - var(--ww)/2 - var(--g) - var(--off) - var(--sat-w)))}
+.hl-sat-2{left:max(0px,calc(50% - var(--ww)/2 - var(--g) - var(--sat-w)))}
+.hl-sat-3{right:max(0px,calc(50% - var(--ww)/2 - var(--g) - var(--sat-w)))}
 .hl-sat-in{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:100%;padding:0 14px 0 9px;border-radius:15px;background:rgba(18,20,24,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:13.5px;font-weight:500;line-height:1.2;text-align:left;color:#9A9DA6;transition:color var(--t-320) var(--ease-out)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hl-sat-in,.hl-toast{background:#15181D}}
 .hl-sat-in::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at calc(var(--mx) - var(--ox,0px)) calc(var(--my) - var(--oy,0px)),rgba(212,255,63,.1),transparent 70%)}
@@ -760,14 +796,15 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hl-sat[aria-selected="true"] .hl-sat-m{opacity:1;transform:none}
 .hl-sat:focus-visible{outline:none}
 .hl-sat:focus-visible .hl-sat-in{outline:2px solid var(--ac);outline-offset:2px}
-.hl-sat{animation:hlSatIn0 var(--t-600) var(--ease-spring) 350ms backwards}
-.hl-sat-1{animation-name:hlSatIn1;animation-delay:440ms}
-.hl-sat-2{animation-name:hlSatIn2;animation-delay:530ms}
-.hl-sat-3{animation-name:hlSatIn3;animation-delay:620ms}
+/* entrance accent: the satellites are already visible, so they only settle (scale), never fade in */
+.hls[data-in] .hl-sat{animation:hlSettle var(--t-600) var(--ease-spring) 150ms}
+.hls[data-in] .hl-sat-1{animation-delay:230ms}
+.hls[data-in] .hl-sat-2{animation-delay:310ms}
+.hls[data-in] .hl-sat-3{animation-delay:390ms}
 .hls[data-play] .hl-sat-in{animation:hlFloat var(--fd) ease-in-out infinite alternate}
 
 /* progress track, outcome, caption, link */
-.hl-meta{margin-top:28px;text-align:center;animation:hlUp 400ms var(--ease-out) 1000ms backwards}
+.hl-meta{max-width:560px;margin:28px auto 0;text-align:center}
 .hl-track{position:relative;padding:0 28px}
 .hl-tl{position:relative;height:2px;margin:6px 0 0;border-radius:1px;background:#2A2E36}
 .hl-tf{position:absolute;inset:0;border-radius:inherit;background:var(--ac);box-shadow:0 0 10px rgba(212,255,63,.55);transform-origin:left}
@@ -794,12 +831,8 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hl-start:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
 
 /* entrance (once, from first paint) */
-@keyframes hlWinIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes hlSweep{0%{opacity:0;--sweep:0deg}15%{opacity:1}85%{opacity:1}100%{opacity:0;--sweep:360deg}}
-@keyframes hlSatIn0{from{opacity:0;transform:translate(70px,46px) scale(.82)}to{opacity:1;transform:none}}
-@keyframes hlSatIn1{from{opacity:0;transform:translate(-70px,46px) scale(.82)}to{opacity:1;transform:none}}
-@keyframes hlSatIn2{from{opacity:0;transform:translate(70px,-46px) scale(.82)}to{opacity:1;transform:none}}
-@keyframes hlSatIn3{from{opacity:0;transform:translate(-70px,-46px) scale(.82)}to{opacity:1;transform:none}}
+@keyframes hlSettle{0%,100%{transform:none}40%{transform:scale(1.06)}}
 @keyframes hlUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* the 8s sequence + crossfade */
@@ -848,7 +881,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hls[data-play] .hl-track[data-run] .hl-node:nth-child(3) .hl-dot-d{animation:hlD2 8s linear both}
 .hls[data-play] .hl-track[data-run] .hl-node:nth-child(4) .hl-dot-d{animation:hlD3 8s linear both}
 .hls[data-play] .hl-track[data-run] .hl-dot-r{animation:hlRing var(--t-900) var(--ease-out) var(--d) both}
-.hls[data-paused] *,.hls[data-paused] *::before,.hls[data-paused] *::after{animation-play-state:paused!important}
+.hls[data-paused] :not(.hl-stage,.hl-veil),.hls[data-paused] *::before,.hls[data-paused] *::after{animation-play-state:paused!important}
 
 @keyframes hlEnter{from{opacity:0;filter:blur(6px);transform:scale(.98)}to{opacity:1;filter:none;transform:none}}
 @keyframes hlExit{from{opacity:1;filter:none}to{opacity:0;filter:blur(6px)}}
@@ -885,35 +918,45 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 @keyframes hlD2{0%,69.9%{opacity:0}70.1%,100%{opacity:1}}
 @keyframes hlD3{0%,99%{opacity:0}100%{opacity:1}}
 
-/* hero left column: quiet booking link and proof line */
-.hero-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:14px;font-size:14px;color:#9A9DA6;transition:color var(--t-180)}
+/* hero text block: quiet booking link and proof row. Both keep 44px tap areas; negative margins stop those
+   areas from adding to the visual rhythm (the --hs-* gaps are measured to the text). */
+.hero-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:calc(var(--hs-cta) - 12px) 0 -12px;font-size:14px;color:#9A9DA6;transition:color var(--t-180)}
 .hero-book span{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--t-180)}
 @media (hover:hover) and (pointer:fine){.hero-book:hover{color:#ECEAE4}.hero-book:hover span{text-decoration-color:var(--ac)}}
 .hero-book:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
-.hero-proof{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin-top:22px;font-size:13px;color:#9A9DA6}
-.hero-proof a{display:inline-flex;align-items:center;min-height:44px;color:#C9C7C1;text-decoration:underline;text-decoration-color:#3A3F49;text-underline-offset:4px;transition:color var(--t-180),text-decoration-color var(--t-180)}
+.hero-proof{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:calc(var(--hs-book) - 12px) 0 -12px;font-size:13px;line-height:1.3;color:#9A9DA6}
+.hero-proof>*{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.hero-proof svg{flex:none;color:#6B6F78}
+.hero-proof>*+*::before{content:'';flex:none;width:3px;height:3px;margin:0 9px 0 16px;border-radius:50%;background:#3A3F49}
+.hero-proof a{color:#C9C7C1;text-decoration:underline;text-decoration-color:#3A3F49;text-underline-offset:4px;transition:color var(--t-180),text-decoration-color var(--t-180)}
 @media (hover:hover) and (pointer:fine){.hero-proof a:hover{color:#ECEAE4;text-decoration-color:var(--ac)}}
 .hero-proof a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
-@media (min-width:1024px) and (max-height:780px){.herowrap{padding-top:48px}}
-/* side by side: lift the scene so its stage sits closer to the h1 block without crowding the nav */
-@media (min-width:1100px){.herowrap{align-items:flex-start}.cardwrap{padding:0;margin-top:-40px}}
-@media (min-width:1100px) and (max-height:780px){.cardwrap{margin-top:-8px}}
+/* narrower than one line: the case study link gets its own line (no leading dot) */
+@media (max-width:1023px){
+  .hero-proof::after{content:'';flex-basis:100%;order:1}
+  .hero-proof>a{order:2}
+  .hero-proof>a::before{display:none}
+}
+@media (max-width:767px){
+  .hero-proof{gap:0 18px}
+  .hero-proof>*+*::before{display:none}
+}
 
-/* tablet and up are the orbit; phones get chips above the window */
-@media (max-width:639px){
+/* 768px and up are the orbit; phones and small tablets get chips above the window */
+@media (max-width:767px){
   .hl-stage{height:auto;display:flex;flex-direction:column;gap:14px}
   .hl-links,.hl-dots,.hl-grain{display:none}
   .hl-glow::before{inset:-10%}
-  .hl-sats{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}
-  .hl-sat{position:static;width:auto;height:auto;min-height:52px;animation:hlUp 500ms var(--ease-out) backwards}
+  .hl-veil{display:none}
+  .hl-sats{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,420px);margin:0 auto;pointer-events:auto}
+  .hl-sat{position:static;width:auto;height:auto;min-height:52px}
   .hl-sat-in{gap:8px;padding:8px 10px 8px 8px;font-size:13.5px;background:rgba(18,20,24,.92)}
   .hl-sat-ic{width:30px;height:30px;border-radius:9px}
   .hls[data-play] .hl-sat-in{animation:none}
   .hl-center{position:relative;left:auto;top:auto;width:min(100%,340px);height:auto;aspect-ratio:320/364;margin:0 auto}
 }
+/* end hero launch scene */
 
-@media (max-width:480px){.h1{font-size:clamp(40px,11vw,84px)}}
-@media (hover:none){.fx4{display:none}}
 
 /* ---------- marquees ---------- */
 @media (max-width:767px){

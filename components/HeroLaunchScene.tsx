@@ -9,13 +9,18 @@ import { track } from "@/lib/track";
  * Homepage hero scene: "from first sketch to live product".
  *
  * Timing lives in CSS (globals.css, "hero launch scene"):
- * - Entrance (~1.4s) plays from first paint, before hydration.
+ * - Until the stage is at least 35% visible it shows the static "built" state of the first mode (never an empty
+ *   box). data-in is set the first time it crosses 35%: the entrance accents play (window sweep, satellites
+ *   settle, comets start) and the 8s sequence starts once they are over.
+ * - Scroll reveal: the stage rises 24px and fades in as it enters (scroll-driven CSS; data-rv is the
+ *   IntersectionObserver fallback for browsers without view timelines). A veil fades the stage's top edge into
+ *   the background while it only peeks in below the fold.
  * - The 8s build sequence runs on .hl-scene[data-run]; its `hlClock` animation is the master clock and the
  *   progress track runs on the same 8s timeline from the same mount, so nothing drifts.
  * React swaps modes and restarts the sequence by remounting the scene (new key). The outgoing scene stays
  * mounted for its 320ms exit, so modes crossfade instead of hard swapping.
- * - data-play: set once the entrance is over, the stage is on-screen and the browser is idle (never with
- *   reduced motion). Before that the window shows the server-rendered "built" state.
+ * - data-play: set once the entrance is over and the browser is idle (never with reduced motion). Before that
+ *   the window shows the server-rendered "built" state.
  * - data-paused: off-screen or hidden tab; every animation pauses in place.
  * Pointer (fine pointers, wide layout, motion allowed): one listener + one rAF loop drives parallax
  * (translate3d) and the --mx/--my spotlight variables.
@@ -416,8 +421,12 @@ function Track({ run }: { run: boolean }) {
 const tabId = (id: string) => `hl-tab-${id}`;
 const outId = (id: string) => `hl-out-${id}`;
 const PANEL = "hl-panel";
-/** Entrance choreography length (globals.css); the sequence never starts before it ends. */
-const ENTRANCE_MS = 1400;
+/** Entrance accents length (globals.css, `[data-in]`); the sequence never starts before they end. */
+const ENTRANCE_MS = 1000;
+/** Share of the stage that must be on screen before the entrance and loop start. */
+const START_RATIO = 0.35;
+/** Wide layout (orbit with connectors); below it phones and small tablets get chips above the window. */
+const WIDE = "(min-width: 768px)";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -430,6 +439,7 @@ export default function HeroLaunchScene() {
   const [prev, setPrev] = useState<Cur | null>(null);
   const [auto, setAuto] = useState(true);
   const [play, setPlay] = useState(false);
+  const [entered, setEntered] = useState(false);
   const [geo, setGeo] = useState<Geo | null>(null);
   const curRef = useRef(cur);
   const playRef = useRef(false);
@@ -454,49 +464,57 @@ export default function HeroLaunchScene() {
     setCur(next);
   }, []);
 
-  // Start the sequence once the entrance is over, the stage is on-screen and the browser is idle.
-  // Pause everything while off-screen or in a hidden tab.
+  // Entrance + sequence start the first time the stage is at least 35% visible; the sequence waits for the
+  // entrance and an idle moment. Everything pauses while off-screen or in a hidden tab.
   useEffect(() => {
     const el = root.current;
     const st = stage.current;
     if (!el || !st) return;
     const reduce = reducedMotion();
     let inView = false;
-    let timeReady = false;
     let started = false;
+    let timer = 0;
     let idleId = 0;
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    // Scroll reveal fallback: only arm it (hide the stage) when CSS can't do it and the stage is still below.
+    const fallback = !reduce && !CSS.supports("animation-timeline: view()");
+    if (fallback && st.getBoundingClientRect().top > window.innerHeight) el.dataset.rv = "";
     const start = () => {
-      if (reduce || started || !inView || !timeReady) return;
+      if (reduce || started) return;
       started = true;
-      const run = () => {
-        playRef.current = true;
-        setPlay(true);
-        if (curRef.current.key === 0) go(curRef.current.mode);
-      };
-      idleId = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 200);
+      setEntered(true);
+      timer = window.setTimeout(() => {
+        const run = () => {
+          playRef.current = true;
+          setPlay(true);
+          if (curRef.current.key === 0) go(curRef.current.mode);
+        };
+        idleId = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 200);
+      }, ENTRANCE_MS);
     };
     const sync = () => {
       if (!inView || document.hidden) el.dataset.paused = "";
       else delete el.dataset.paused;
     };
-    const io = new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      sync();
-      start();
-    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        if (inView && el.dataset.rv === "") el.dataset.rv = "in";
+        sync();
+        // A stage taller than the viewport can never reach 35%; then start once it fills most of the screen.
+        const need = Math.min(START_RATIO, (window.innerHeight * 0.8) / Math.max(1, e.boundingClientRect.height));
+        if (inView && e.intersectionRatio >= need - 0.001) start();
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, START_RATIO, 0.5, 0.75, 1] },
+    );
     io.observe(st);
-    const t = window.setTimeout(() => {
-      timeReady = true;
-      start();
-    }, Math.max(0, ENTRANCE_MS - performance.now()));
     document.addEventListener("visibilitychange", sync);
     return () => {
       io.disconnect();
-      clearTimeout(t);
+      clearTimeout(timer);
       if (w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       else clearTimeout(idleId);
       document.removeEventListener("visibilitychange", sync);
@@ -508,7 +526,7 @@ export default function HeroLaunchScene() {
     const st = stage.current;
     const win = center.current;
     if (!st || !win) return;
-    const wide = window.matchMedia("(min-width: 640px)");
+    const wide = window.matchMedia(WIDE);
     const measure = () => {
       if (!wide.matches) return setGeo(null);
       const wx = win.offsetLeft, wy = win.offsetTop, ww = win.offsetWidth, wh = win.offsetHeight;
@@ -520,12 +538,15 @@ export default function HeroLaunchScene() {
         const sx = b.offsetLeft, sy = b.offsetTop, sw = b.offsetWidth, sh = b.offsetHeight;
         b.style.setProperty("--ox", `${sx}px`);
         b.style.setProperty("--oy", `${sy}px`);
+        // Left column: Launch a SaaS (0), Automate my sales (2). Right column: AI assistant (1), Get paid (3).
         const left = i % 2 === 0;
         const top = i < 2;
-        const p: [number, number] = [left ? sx + sw * 0.3 : sx + sw * 0.7, top ? sy + sh : sy];
-        const q: [number, number] = [left ? wx : wx + ww, top ? wy + wh * 0.24 : wy + wh * 0.76];
+        // From the satellite's inner side to the window's side: a horizontal-leaning S curve.
+        const p: [number, number] = [left ? sx + sw : sx, sy + sh / 2];
+        const q: [number, number] = [left ? wx : wx + ww, top ? wy + wh * 0.3 : wy + wh * 0.66];
         const r = (n: number) => Math.round(n * 10) / 10;
-        out.push({ p, q, d: `M${r(p[0])} ${r(p[1])}C${r(p[0])} ${r((p[1] + q[1]) / 2)} ${r((p[0] + q[0]) / 2)} ${r(q[1])} ${r(q[0])} ${r(q[1])}` });
+        const mid = (p[0] + q[0]) / 2;
+        out.push({ p, q, d: `M${r(p[0])} ${r(p[1])}C${r(mid)} ${r(p[1])} ${r(mid)} ${r(q[1])} ${r(q[0])} ${r(q[1])}` });
       });
       setGeo({ w: st.offsetWidth, h: st.offsetHeight, links: out });
     };
@@ -542,7 +563,7 @@ export default function HeroLaunchScene() {
   // Pointer: parallax (translate3d, max 14px) + spotlight (--mx/--my), one listener, one rAF loop.
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const wide = window.matchMedia("(min-width: 640px)");
+    const wide = window.matchMedia(WIDE);
     if (!fine.matches || reducedMotion()) return;
     const MAX = 14;
     const layers: [() => HTMLElement | SVGElement | null, number][] = [
@@ -640,8 +661,16 @@ export default function HeroLaunchScene() {
   const prevMode = prev ? HERO_MODES[prev.mode] : null;
 
   return (
-    <div ref={root} className="hls" data-play={play ? "" : undefined} data-auto={auto ? "" : undefined} data-mode={mode.id}>
+    <div
+      ref={root}
+      className="hls"
+      data-in={entered ? "" : undefined}
+      data-play={play ? "" : undefined}
+      data-auto={auto ? "" : undefined}
+      data-mode={mode.id}
+    >
       <div ref={stage} className="hl-stage">
+        <i className="hl-veil" aria-hidden="true" />
         <div ref={glow} className="hl-glow" aria-hidden="true">
           <i className="hl-dots" />
           <i className="hl-dots hl-dots-lit" />
