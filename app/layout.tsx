@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import Analytics from "@/components/Analytics";
 import CustomCursor from "@/components/CustomCursor";
@@ -11,24 +10,28 @@ import { BRAND } from "@/lib/seo";
 import { SITE, isIndexable } from "@/lib/site";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz"],
+// All fonts are self-hosted (latin subset downloaded from Google Fonts). Fetching them via
+// next/font/google breaks the Vercel Turbopack build with
+// "next/font/google queries have exactly one entry", and it removes a network hop from the build.
+
+// Variable font: opsz 12–96, wght 200–800.
+const bricolage = localFont({
+  src: [{ path: "./fonts/BricolageGrotesque-latin.woff2", weight: "200 800", style: "normal" }],
   display: "swap",
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
+  fallback: ["system-ui", "sans-serif"],
   variable: "--font-bricolage",
 });
 
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Variable font (wght 100–1000), clamped to the 400–600 range the site was designed with.
+const dmSans = localFont({
+  src: [{ path: "./fonts/DMSans-latin.woff2", weight: "400 600", style: "normal" }],
   display: "swap",
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
+  fallback: ["system-ui", "sans-serif"],
   variable: "--font-dm-sans",
 });
 
-// Self-hosted (latin subset from Google Fonts): fetching it via next/font/google broke the
-// Vercel build with "next/font/google queries have exactly one entry".
 const jetbrainsMono = localFont({
   src: [
     { path: "./fonts/JetBrainsMono-400.woff2", weight: "400", style: "normal" },
