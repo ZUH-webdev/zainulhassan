@@ -683,8 +683,10 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
   .hf{display:block;position:absolute;inset:0;pointer-events:none;--hf-x:calc(max(var(--fs-h1) * 5.03, 360px) + 32px)}
 }
 .hf-c{position:absolute;min-width:196px;will-change:transform}
-.hf-1{right:calc(50% + var(--hf-x));top:7%;rotate:-3deg}
-.hf-2{left:calc(50% + var(--hf-x));top:24%;rotate:2deg}
+/* beside the headline, but never past the viewport edge: 50% + 50vw is the viewport edge measured from the
+   text column's centre; the extra 40px keeps ~24px of air even with a Windows scrollbar inside 100vw */
+.hf-1{right:min(calc(50% + var(--hf-x)),calc(50% + 50vw - 228px - 40px));top:7%;rotate:-3deg}
+.hf-2{left:min(calc(50% + var(--hf-x)),calc(50% + 50vw - 280px - 40px));top:24%;rotate:2deg;width:280px}
 .hf-e{animation:hfIn 700ms var(--ease-spring) var(--d) both}
 .hf-in{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:linear-gradient(rgba(30,33,40,.95),rgba(16,18,22,.95));box-shadow:0 24px 48px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;text-align:left;animation:hfFloat var(--f) ease-in-out infinite alternate}
 .hf-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3;white-space:nowrap}
