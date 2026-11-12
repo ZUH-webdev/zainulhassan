@@ -24,6 +24,8 @@ async function expectSelected(page: Page, index: number) {
 
 /** Wait until the entrance is over and the sequence is playing. */
 async function playing(page: Page) {
+  // The scene starts once it is at least 35% visible; bring it fully into view first.
+  await page.locator(".hl-stage").scrollIntoViewIfNeeded();
   await expect(scene(page)).toHaveAttribute("data-play", "", { timeout: 10_000 });
 }
 
@@ -119,7 +121,7 @@ test.describe("desktop", () => {
     expect(body).toMatchObject({ service: "Payments and billing", source: "hero-scene", heroChoice: "Get paid online" });
   });
 
-  test("the booking link lives in the hero's left column and uses SITE.booking", async ({ page }) => {
+  test("the booking link lives in the hero text block and uses SITE.booking", async ({ page }) => {
     await page.goto("/");
     const link = page.locator("#top .hero-book");
     await expect(link).toHaveAttribute("href", SITE.booking);
@@ -189,23 +191,112 @@ test.describe("desktop", () => {
   });
 });
 
+// 1440x900 at 100% zoom, and ~1536x730: a 1920x1080 display at 125% OS scaling minus the browser chrome.
 for (const vp of [
   { width: 1440, height: 900 },
-  { width: 1280, height: 720 },
+  { width: 1536, height: 730 },
 ]) {
-  test(`hero CTAs are above the fold at ${vp.width}x${vp.height}`, async ({ page }) => {
+  test(`the whole text block and the scene's top 220px are above the fold at ${vp.width}x${vp.height}`, async ({ page }) => {
     await page.setViewportSize(vp);
     await page.goto("/");
-    await page.waitForTimeout(1_800);
-    for (const name of ["Start a project", "See selected work"]) {
-      const b = (await page.locator("#top").getByRole("link", { name, exact: true }).first().boundingBox())!;
-      expect(b.y + b.height, name).toBeLessThanOrEqual(vp.height);
-    }
-    const satTop = (await page.locator(".hl-sat-0").boundingBox())!.y;
-    const navBottom = (await page.locator("nav").first().boundingBox())!;
-    expect(satTop).toBeGreaterThanOrEqual(navBottom.y + navBottom.height);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(1_200);
+    const r = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      // The booking link and proof row keep 44px tap areas; measure their text.
+      const text = (s: string) => {
+        const rg = document.createRange();
+        rg.selectNodeContents(document.querySelector(s)!);
+        return rg.getBoundingClientRect();
+      };
+      return {
+        navBottom: box("nav.nav").bottom,
+        badgeTop: box("#top .badge-live").top,
+        bottoms: {
+          h1: box("#top h1").bottom,
+          sub: box("#top .hero-sub").bottom,
+          meta: box("#top .hero-meta").bottom,
+          ctas: box("#top .hero-ctas").bottom,
+          book: text("#top .hero-book").bottom,
+          proof: text("#top .hero-proof").bottom,
+          cue: box("#top .hero-cue").bottom,
+        },
+        sceneTop: box(".hl-stage").top,
+        winTop: box(".hl-win").top,
+        satBottom: box(".hl-sat-0").bottom,
+      };
+    });
+    expect(r.badgeTop).toBeGreaterThanOrEqual(r.navBottom);
+    for (const [k, b] of Object.entries(r.bottoms)) expect(b, k).toBeLessThanOrEqual(vp.height);
+    expect(vp.height - r.sceneTop, "scene peek").toBeGreaterThanOrEqual(220);
+    expect(r.satBottom, "upper satellites").toBeLessThanOrEqual(vp.height);
+    expect(r.winTop, "top of the window").toBeLessThan(vp.height);
   });
 }
+
+test.describe("text block and header", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("the type tiers step down strictly", async ({ page }) => {
+    await page.goto("/");
+    const px = await page.evaluate(() => {
+      const fs = (s: string) => parseFloat(getComputedStyle(document.querySelector(s)!).fontSize);
+      return { h1: fs("#top h1"), sub: fs("#top .hero-sub"), btn: fs("#top .hero-cta"), meta: fs("#top .hero-meta"), proof: fs("#top .hero-proof") };
+    });
+    expect(px.h1).toBeGreaterThan(px.sub);
+    expect(px.sub).toBeGreaterThan(px.btn);
+    expect(px.btn).toBeGreaterThan(px.meta);
+    expect(px.meta).toBeGreaterThan(px.proof);
+    expect(px).toMatchObject({ btn: 17, meta: 14, proof: 12.5 });
+  });
+
+  test("the entrance stagger finishes within 800ms and starts the h1 at once", async ({ page }) => {
+    await page.goto("/");
+    const t = await page.evaluate(() => {
+      const ms = (v: string) => (v.endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000);
+      const els = [...document.querySelectorAll<HTMLElement>("#top .hx, #top .h1-w")];
+      const ends = els.map((e) => {
+        const s = getComputedStyle(e);
+        return ms(s.animationDelay) + ms(s.animationDuration);
+      });
+      return { count: els.length, end: Math.max(...ends), h1Start: ms(getComputedStyle(document.querySelector("#top .h1-w")!).animationDelay) };
+    });
+    expect(t.count).toBe(14); // badge, 7 h1 words, sub-heading, meta, buttons, booking, proof, cue
+    expect(t.end).toBeLessThanOrEqual(800);
+    expect(t.h1Start).toBeLessThanOrEqual(65);
+  });
+
+  test("the cue scrolls to the scene, below the sticky header", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#top .hero-cue").click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 5_000 }).toBeGreaterThan(300);
+    await page.waitForTimeout(1_000); // smooth scroll settles
+    const { navBottom, sceneTop } = await page.evaluate(() => ({
+      navBottom: document.querySelector("nav.nav")!.getBoundingClientRect().bottom,
+      sceneTop: document.getElementById("scene")!.getBoundingClientRect().top,
+    }));
+    expect(sceneTop).toBeGreaterThanOrEqual(navBottom);
+    expect(sceneTop - navBottom).toBeLessThan(48);
+  });
+
+  test("the sticky header is frosted and gains its edge once scrolled", async ({ page }) => {
+    await page.goto("/");
+    const at = () =>
+      page.evaluate(() => {
+        const nav = document.querySelector("nav.nav")!;
+        const s = getComputedStyle(nav);
+        return { bg: s.backgroundColor, blur: s.backdropFilter, z: s.zIndex, edge: getComputedStyle(nav, "::after").opacity };
+      });
+    const top = await at();
+    expect(top.bg).toBe("rgba(10, 11, 13, 0.78)");
+    expect(top.blur).toContain("blur(14px)");
+    expect(top.blur).toContain("saturate(1.4)");
+    expect(Number(top.z)).toBeGreaterThan(40);
+    expect(Number(top.edge)).toBe(0);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(async () => Number((await at()).edge)).toBe(1);
+  });
+});
 
 test.describe("reduced motion", () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
@@ -273,7 +364,8 @@ for (const vp of [
       await tab(page, "Add an AI assistant").tap();
       await expect(tab(page, "Add an AI assistant")).toHaveAttribute("aria-selected", "true");
       await expect(scene(page)).not.toHaveAttribute("data-auto", "");
-      expect(await tab(page, "Add an AI assistant").locator(".hl-sat-m").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+      // The dot fades in over 320ms; wait for it to settle.
+      await expect.poll(() => tab(page, "Add an AI assistant").locator(".hl-sat-m").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     });
   });
 }

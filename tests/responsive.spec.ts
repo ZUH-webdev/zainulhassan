@@ -67,19 +67,18 @@ async function heroClipping(page: Page) {
     const problems: string[] = [];
     const hr = h1.getBoundingClientRect();
     if (hr.right > window.innerWidth + 0.5) problems.push(`h1 extends past viewport (${Math.round(hr.right)} > ${window.innerWidth})`);
-    for (const w of h1.querySelectorAll<HTMLElement>(".w")) {
-      const r = w.getBoundingClientRect();
-      const inner = w.firstElementChild as HTMLElement;
-      if (r.right > hr.right + 1) problems.push(`word "${w.textContent}" overflows the h1`);
-      if (inner.scrollWidth > w.clientWidth + 1) problems.push(`word "${w.textContent}" clipped by its mask`);
+    // The h1 sets in two line blocks; neither may overflow or stick out of the h1.
+    const lines = [...h1.querySelectorAll<HTMLElement>(".h1-l")];
+    if (lines.length !== 2) problems.push(`expected 2 h1 line masks, found ${lines.length}`);
+    for (const l of lines) {
+      const r = l.getBoundingClientRect();
+      const inner = l.firstElementChild as HTMLElement;
+      if (r.right > hr.right + 1) problems.push(`h1 line "${l.textContent}" overflows the h1`);
+      if (inner.scrollWidth > l.clientWidth + 1) problems.push(`h1 line "${l.textContent}" overflows its line`);
     }
-    const slot = h1.querySelector<HTMLElement>(".slot");
-    if (slot) {
-      for (const s of slot.querySelectorAll<HTMLElement>(".slot-in > span")) {
-        if (s.scrollWidth > slot.clientWidth + 1) problems.push(`slot word "${s.textContent}" wider than its line`);
-        if (s.getBoundingClientRect().height > slot.getBoundingClientRect().height + 1) problems.push(`slot word "${s.textContent}" wraps`);
-      }
-    }
+    const rows = Math.round(hr.height / parseFloat(getComputedStyle(h1).lineHeight)); // line-height is a px value
+    if (rows > 3) problems.push(`h1 sets in ${rows} lines (max 3)`);
+    if (window.innerWidth >= 768 && rows !== 2) problems.push(`h1 should be 2 lines at ${window.innerWidth}px, is ${rows}`);
     return problems;
   });
 }

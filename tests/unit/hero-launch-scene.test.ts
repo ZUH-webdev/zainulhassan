@@ -16,7 +16,7 @@ const tabs = root.querySelectorAll('[role="tab"]');
 const panel = root.querySelector('[role="tabpanel"]');
 const hero = parse(renderToString(createElement(Hero)));
 const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
-const sceneCss = css.slice(css.indexOf("Hero launch scene (components"), css.indexOf("@media (max-width:480px){.h1"));
+const sceneCss = css.slice(css.indexOf("Hero launch scene (components"), css.indexOf("/* end hero launch scene */"));
 
 describe("hero modes", () => {
   it("keeps the previous card's labels and service mapping", () => {
@@ -103,7 +103,47 @@ describe("hero scene server HTML", () => {
   });
 });
 
-describe("hero left column", () => {
+describe("hero text block", () => {
+  it("keeps DOM order: badge, h1, sub-heading, meta line, buttons, booking link, proof row, cue, scene", () => {
+    const order = [".badge-live", "h1", ".hero-sub", ".hero-meta", ".hero-ctas", ".hero-book", ".hero-proof", ".hero-cue", ".hls"];
+    const all = hero.querySelectorAll("*");
+    const idx = order.map((sel) => all.indexOf(hero.querySelector(sel)!));
+    expect(idx.every((i) => i >= 0), order.filter((_, k) => idx[k] < 0).join(", ")).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+  });
+
+  it("renders the h1 as static text in two lines, with earn. highlighted", () => {
+    const h1 = hero.querySelectorAll("h1");
+    expect(h1).toHaveLength(1);
+    expect(h1[0].text.replace(/\s+/g, " ").trim()).toBe("I build AI SaaS products that earn.");
+    expect(h1[0].querySelectorAll(".h1-l").map((l) => l.text.trim())).toEqual(["I build AI SaaS products", "that earn."]);
+    expect(h1[0].querySelector("em")?.text).toBe("earn.");
+  });
+
+  it("joins the support copy into one meta line with a middle dot", () => {
+    expect(hero.querySelector(".hero-meta")?.text.trim()).toBe(
+      "Senior full stack developer for founders and agencies · Clients across Africa, the US and the Middle East",
+    );
+    expect(hero.querySelectorAll(".hero-sup")).toHaveLength(0);
+    expect(hero.querySelector(".hero-sub")?.querySelectorAll("strong").map((s) => s.text)).toEqual(["payments", "customers"]);
+  });
+
+  it("keeps the floating outcome cards decorative, factual and free of figures", () => {
+    const hf = hero.querySelector(".hf");
+    expect(hf?.getAttribute("aria-hidden")).toBe("true");
+    expect(hf?.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
+    expect(hf?.querySelectorAll(".hf-t b").map((b) => b.text)).toEqual(["Sign-ups", "Payment received", "Question answered", "Lead captured"]);
+    expect(hf?.text).not.toMatch(/\d|[$€£]/);
+  });
+
+  it("has a scene cue that links to the scene", () => {
+    const cue = hero.querySelector(".hero-cue");
+    expect(cue?.tagName).toBe("A");
+    expect(cue?.text.trim()).toBe("See an idea become a product");
+    expect(cue?.getAttribute("href")).toBe("#scene");
+    expect(hero.querySelector("#scene")?.querySelector(".hls")).toBeTruthy();
+  });
+
   it("keeps one primary CTA and adds a quiet booking link to SITE.booking", () => {
     const book = hero.querySelector(".hero-book");
     expect(book?.getAttribute("href")).toBe(SITE.booking);

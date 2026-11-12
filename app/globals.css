@@ -76,14 +76,22 @@ a{color:inherit;text-decoration:none}
 .draw{animation:drawX 1.4s ease both}
 
 /* ---------- nav ---------- */
-.nav{position:sticky;top:0;z-index:50;background:rgba(10,11,13,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #1B1E24;animation:fadeIn .8s both}
-.prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--ac);transform-origin:left;transform:scaleX(0)}
+/* sticky header: frosted, never see-through (solid fallback without backdrop-filter); once the page is scrolled a
+   hairline border and a soft shadow fade in (scroll-driven opacity on ::after; always on without support) */
+:root{--nav-h:77px}
+@media (max-width:1023px){:root{--nav-h:73px}}
+.nav{position:sticky;top:0;z-index:60;background:linear-gradient(rgba(255,255,255,.025),rgba(255,255,255,0)) rgba(10,11,13,.78);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid transparent;animation:fadeIn .8s both}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav{background:rgba(10,11,13,.94)}}
+.nav::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(35,38,45,.6);box-shadow:0 10px 24px -10px rgba(0,0,0,.65);opacity:1;pointer-events:none}
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){.nav::after{animation:navEdge linear both;animation-timeline:scroll(root);animation-range:0px 24px}}}
+@keyframes navEdge{from{opacity:0}to{opacity:1}}
+.prog{position:absolute;z-index:1;left:0;bottom:-1px;height:2px;width:100%;background:var(--ac);transform-origin:left;transform:scaleX(0)}
 .logo-dot{display:inline-block;color:var(--ac);animation:twinkle 2.4s infinite}
 
 /* ---------- hero ---------- */
 .grid{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 50% 35%,#000 20%,transparent 75%)}
 .grid::before{content:'';position:absolute;top:-48px;left:-48px;right:0;bottom:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:48px 48px;animation:gridmove 5s linear infinite}
-.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2.75rem,6.2vw,5.5rem);line-height:.98;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.h1{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em;margin:0;text-wrap:balance}
 .live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
 .live-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--ac);animation:pulse 2s infinite}
 .ring{position:absolute;left:50%;top:50%;width:118%;aspect-ratio:1;margin:0;border:1px dashed #2A2E36;border-radius:50%;translate:-50% -50%;pointer-events:none}
@@ -477,7 +485,7 @@ a{color:inherit;text-decoration:none}
 
 /* global touch + text hygiene */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-[id]{scroll-margin-top:84px}
+[id]{scroll-margin-top:calc(var(--nav-h) + 8px)}
 a,button,summary,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 img,video,iframe,svg:not([width]){max-width:100%}
 img,video{height:auto}
@@ -486,33 +494,52 @@ input,select,textarea{font-size:16px}
 
 /* ---------- nav (classes carry the former inline styles) ---------- */
 .navbar{padding-top:16px;padding-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
-.navlogo{font-weight:800;font-size:24px;letter-spacing:-.02em;padding:3px 0;margin:-3px 0}
-.navlinks{display:flex;flex-wrap:wrap;align-items:center;gap:28px;font-size:15px;color:#9A9DA6}
-/* Hit area of at least 44x44 (padding offset by negative margin, so the visible layout does not move) */
-.navlinks .lnk{padding:10px 8px;margin:-10px -8px}
+/* >=1024px: three zones, the link rail truly centred between logo and CTA */
+@media (min-width:1024px){.navbar{display:grid;grid-template-columns:1fr auto 1fr;flex-wrap:nowrap}.navcta{justify-self:end}}
+.navlogo{justify-self:start;font-weight:800;font-size:24px;letter-spacing:-.02em;padding:3px 0;margin:-3px 0}
+.navlogo .logo-dot{transition:transform var(--t-320) var(--ease-spring)}
+@media (hover:hover) and (pointer:fine){.navlogo:hover .logo-dot{transform:translateY(-3px) scale(1.25)}}
+.navlinks{display:flex;align-items:center;font-size:14.5px;color:#9A9DA6}
+/* glass link rail: 44px tall items (tap targets), a lime-tinted pill glides behind the hovered / current one */
+.nr{position:relative;display:flex;align-items:center;padding:0 4px;border-radius:999px;background:linear-gradient(rgba(255,255,255,.045),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px -18px rgba(0,0,0,.8)}
+.nr-pill{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:linear-gradient(rgba(212,255,63,.13),rgba(212,255,63,.06));box-shadow:inset 0 0 0 1px rgba(212,255,63,.24),0 6px 18px -8px rgba(212,255,63,.35);opacity:0;pointer-events:none;transition:transform .42s var(--ease-out),width .42s var(--ease-out),opacity .2s ease}
+.nr>.lnk,.nr>.navdd>.lnk{position:relative;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 15px;white-space:nowrap;color:#9A9DA6;transition:color .2s}
+.nr>.lnk:hover,.nr>.navdd:hover>.lnk,.nr>.navdd:focus-within>.lnk,.nr>[data-active]>.lnk,.nr>.lnk[data-active]{color:#ECEAE4}
+/* current section: a small lime dot under the label */
+.nr>.lnk[data-active]::after,.nr>.navdd[data-active]>.lnk::after{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac)}
+.navlogo:focus-visible,.nr .lnk:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:999px}
+/* CTA: lime capsule with a dark arrow chip and a soft halo */
+.navcta-b{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 5px 0 20px;border-radius:999px;background:var(--ac);color:#0A0B0D;font-weight:600;font-size:15px;box-shadow:0 10px 28px -12px rgba(212,255,63,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+.navcta-ar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0A0B0D;color:var(--ac);transition:transform var(--t-320) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.navcta-b:hover .navcta-ar{transform:rotate(-45deg)}}
 .navm{display:none;align-items:center;gap:10px}
-.navpill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ac);color:#0A0B0D;font-weight:600;font-size:14px}
-.navlogo:focus-visible,.navlinks .lnk:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:4px}
-/* Services dropdown: CSS only (hover or keyboard focus), so every service link is a plain server-rendered <a href>.
-   Hidden with opacity, not visibility, so its links stay focusable and :focus-within can reveal it. */
-.navdd{position:relative;display:flex;align-items:center}
-.navdd>.lnk{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.navpill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ac);color:#0A0B0D;font-weight:600;font-size:14px;box-shadow:0 10px 24px -12px rgba(212,255,63,.6),inset 0 1px 0 rgba(255,255,255,.45)}
+/* Services mega-menu: CSS only (hover or keyboard focus), so every link is a plain server-rendered <a href>.
+   Hidden with opacity, not visibility, so its links stay focusable and :focus-within can reveal it.
+   Anchored to the rail (not the trigger) so it stays centred and on-screen. */
+.navdd{position:static;display:flex;align-items:center}
 .navdd-c{flex:none;transition:transform .18s}
-.navdd-menu{position:absolute;top:100%;left:-14px;margin-top:16px;min-width:250px;padding:8px;display:flex;flex-direction:column;background:#111318;border:1px solid #1B1E24;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .18s,transform .18s}
-.navdd-menu::before{content:"";position:absolute;left:0;right:0;top:-18px;height:18px}
-.navdd:hover .navdd-menu,.navdd:focus-within .navdd-menu{opacity:1;pointer-events:auto;transform:none}
+.navdd-menu{position:absolute;top:100%;left:50%;z-index:2;margin-top:14px;width:min(620px,calc(100vw - 48px));padding:10px;font-size:14px;border-radius:22px;background:linear-gradient(#1A1D22,#0F1115);box-shadow:0 34px 80px -24px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.06);opacity:0;pointer-events:none;transform:translate(-50%,-8px) scale(.985);transform-origin:50% 0;transition:opacity .2s ease,transform .3s var(--ease-out)}
+.navdd-menu::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+.navdd:hover .navdd-menu,.navdd:focus-within .navdd-menu{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .navdd:hover .navdd-c,.navdd:focus-within .navdd-c{transform:rotate(180deg)}
-.navdd-menu a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:10px;white-space:nowrap;transition:color .15s,background .15s}
-.navdd-menu a:hover,.navdd-menu a:focus-visible{color:var(--ac);background:#1B1E24;outline:none}
-/* Header nav text turns lime on hover (and while the Services menu is open). */
-@media (hover:hover) and (pointer:fine){.navlinks .lnk:hover,.navdd:hover>.lnk{color:var(--ac)}}
-.navdd:focus-within>.lnk{color:var(--ac)}
-.navdd-menu .navdd-all{margin-top:6px;border-top:1px solid #1B1E24;border-radius:0 0 10px 10px;color:var(--ac)}
-.navdd-h{margin-top:6px;padding:10px 12px 2px;border-top:1px solid #1B1E24;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6B6F78}
-@media (prefers-reduced-motion:reduce){.navdd-menu,.navdd-c{transition:none}}
+.ndm-main{display:flex;flex-direction:column}
+.ndm-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.ndm-item{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:11px 12px;border-radius:14px;color:#ECEAE4;opacity:0;transform:translateY(4px);transition:background-color .18s,opacity .25s ease,transform .3s var(--ease-out)}
+.navdd:hover .ndm-item,.navdd:focus-within .ndm-item{opacity:1;transform:none;transition-delay:0s,calc(var(--i) * 25ms + 40ms),calc(var(--i) * 25ms + 40ms)}
+.ndm-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#C9C7C1;transition:color .18s,background-color .18s,box-shadow .18s}
+.ndm-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ndm-t b{font-size:14px;font-weight:600;line-height:1.3}
+.ndm-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.45;color:#9A9DA6}
+.ndm-item:hover,.ndm-item:focus-visible{background:rgba(255,255,255,.04);outline:none}
+.ndm-item:hover .ndm-ic,.ndm-item:focus-visible .ndm-ic{color:var(--ac);background:rgba(212,255,63,.1);box-shadow:inset 0 0 0 1px rgba(212,255,63,.25)}
+.ndm-item:focus-visible{box-shadow:inset 0 0 0 2px var(--ac)}
+.navdd-menu .navdd-all{display:flex;align-items:center;min-height:44px;margin-top:6px;padding:0 12px;border-top:1px solid rgba(255,255,255,.06);font-weight:600;color:var(--ac)}
+.navdd-menu .navdd-all:hover,.navdd-menu .navdd-all:focus-visible{text-decoration:underline;text-underline-offset:4px;outline:none}
+@media (prefers-reduced-motion:reduce){.navdd-menu,.navdd-c,.nr-pill,.ndm-item{transition:none}}
 @media (max-width:1023px){
   .navbar{flex-wrap:nowrap;padding-top:14px;padding-bottom:14px}
-  .navlinks{display:none}
+  .navlinks,.navcta{display:none}
   .navm{display:flex}
 }
 
@@ -578,44 +605,137 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 
 /* ---------- hero ---------- */
 /* One centered column: the text block, then the launch scene (DOM order = visual order).
-   Vertical rhythm lives in --hs-* tokens; short screens tighten the tokens and the h1 size, never the content. */
-.hero{position:relative;--hs-top:72px;--hs-badge:24px;--hs-h1:28px;--hs-sub:12px;--hs-sup:36px;--hs-cta:16px;--hs-book:28px;--hs-scene:72px;--hs-bottom:96px}
+   Type tiers (--fs-*) step down strictly: h1 > sub-heading > buttons > meta / booking > proof / cue.
+   Vertical rhythm lives in --hs-* tokens (each named after the element it follows); short screens tighten the
+   tokens and the h1 size, never the content. */
+.hero{position:relative;
+  --fs-h1:clamp(2.5rem,min(5.4vw,8.6vh),5rem);--fs-sub:clamp(1.125rem,1.5vw,1.375rem);--fs-btn:17px;--fs-meta:14px;--fs-book:14px;--fs-proof:12.5px;--fs-cue:12.5px;
+  --hs-top:56px;--hs-badge:20px;--hs-h1:20px;--hs-sub:14px;--hs-meta:28px;--hs-cta:12px;--hs-book:24px;--hs-proof:48px;--hs-bottom:96px;
+  /* the cue sits inside the stage's empty top band (the window starts 60px down, satellites lower) */
+  --hs-cue:-44px}
 .hero .grid{-webkit-mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 60% 520px at 50% 300px,#000 20%,transparent 75%)}
 .herowrap{position:relative;padding-top:var(--hs-top);padding-bottom:var(--hs-bottom);text-align:center}
-.herotext{display:flex;flex-direction:column;align-items:center}
-.h1{margin-top:var(--hs-badge)}
-/* each h1 line slides up out of its own mask: transform only, so the text paints at once (LCP) */
-.h1-l{display:block;overflow:hidden;padding:.02em .04em .12em;margin:-.02em -.04em -.12em}
-.h1-l>span{display:block;animation:h1Up 600ms var(--ease-out) calc(var(--s)*65ms) both}
+.herotext{position:relative;display:flex;flex-direction:column;align-items:center}
+.h1{font-size:var(--fs-h1);line-height:1;margin-top:var(--hs-badge)}
+/* h1 words settle into place one by one: transform only, no opacity and no clipping mask, so the whole h1 is
+   painted on the first frame and stays the LCP element */
+.h1-l{display:block}
+.h1-w{display:inline-block;animation:h1Up 480ms var(--ease-out) var(--d) both}
 .h1 em{font-style:normal;color:var(--ac)}
-/* text block entrance: 65ms steps (badge 0 ... proof row 7), 420ms each, all done by ~875ms */
-.hx{animation:hxIn 420ms var(--ease-out) calc(var(--s)*65ms) both}
-@keyframes h1Up{from{transform:translateY(105%)}to{transform:none}}
-@keyframes hxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.hero-sub{font-size:clamp(1.125rem,1.7vw,1.5rem);line-height:1.5;color:rgba(236,234,228,.85);max-width:40ch;margin:var(--hs-h1) 0 0;text-wrap:balance;overflow-wrap:break-word}
+/* "earn.": soft glow behind it and a hand-drawn underline that draws in once the words have landed */
+.h1-earn{position:relative;isolation:isolate}
+.h1-earn::before{content:'';position:absolute;z-index:-1;inset:-35% -30%;background:radial-gradient(closest-side,rgba(212,255,63,.2),rgba(212,255,63,0));animation:hxFade 900ms ease 500ms both}
+.h1-swoosh{position:absolute;left:-1%;bottom:-.12em;width:102%;height:.2em;overflow:visible;pointer-events:none}
+.h1-swoosh path{fill:none;stroke:var(--ac);stroke-width:.075em;stroke-linecap:round;stroke-dasharray:1 2;stroke-dashoffset:0;animation:hDraw 650ms var(--ease-out) 620ms both}
+/* text block entrance: one stagger via --d (badge 0ms ... cue 520ms), 260ms each, all done by 780ms */
+.hx{animation:hxIn 260ms var(--ease-out) var(--d) both}
+@keyframes h1Up{from{transform:translateY(.24em)}to{transform:none}}
+@keyframes hxIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes hxFade{from{opacity:0}to{opacity:1}}
+/* dash 1, gap 2: at offset 1.05 nothing shows, so no round cap peeks out before the draw */
+@keyframes hDraw{from{stroke-dashoffset:1.05}to{stroke-dashoffset:0}}
+.hero-sub{font-size:var(--fs-sub);font-weight:400;line-height:1.45;color:rgba(236,234,228,.82);max-width:54ch;margin:var(--hs-h1) 0 0;text-wrap:balance;overflow-wrap:break-word}
 /* highlight: colour plus weight plus a faint underline, so it never relies on colour alone */
 .hero-sub strong{color:#D4FF3F;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(212,255,63,.45)}
-.hero-sup{font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:16px;line-height:1.55;color:#9A9DA6;max-width:56ch;margin:var(--hs-sub) 0 0;text-wrap:balance;overflow-wrap:break-word}
-.hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--hs-sup)}
-.hero-cta{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;border-radius:999px;font-size:16px;white-space:nowrap}
-.cardwrap{position:relative;margin-top:var(--hs-scene)}
+.hero-meta{font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:var(--fs-meta);line-height:1.5;color:#9A9DA6;margin:var(--hs-sub) 0 0;text-wrap:balance;overflow-wrap:break-word}
+.hero-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:var(--hs-meta)}
+.hero-ctas>.mag{display:inline-flex}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px 0 28px;border-radius:999px;font-size:var(--fs-btn);font-weight:600;white-space:nowrap}
+.hero-cta-ar{flex:none;transition:transform var(--t-320) var(--ease-out)}
+/* primary: lime with a soft halo (no hard edge) */
+.hero-cta-p{box-shadow:0 14px 36px -12px rgba(212,255,63,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.hero-cta-s{border:1px solid #2E323B;background:rgba(18,20,24,.6)}
+.hero-cta-s .hero-cta-ar{color:#9A9DA6}
+@media (hover:hover) and (pointer:fine){.hero-cta:hover .hero-cta-ar{transform:translateX(4px)}.hero-cta-s:hover{border-color:#3A3F49}.hero-cta-s:hover .hero-cta-ar{color:var(--ac)}}
+/* scene cue: quiet link that smooth-scrolls to the scene; a lime line runs down a faint track */
+.hero-cue{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;margin-top:var(--hs-proof);padding:2px 8px 0;border-radius:6px;font-size:var(--fs-cue);line-height:1.3;color:#9A9DA6;transition:color var(--t-180)}
+.hero-cue>i{position:relative;display:block;width:1px;height:24px;overflow:hidden;background:rgba(212,255,63,.16)}
+.hero-cue>i::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(212,255,63,0),var(--ac));transform:translateY(-100%);animation:cueDrop 2.4s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes cueDrop{0%{transform:translateY(-100%)}70%,100%{transform:translateY(100%)}}
+@media (hover:hover) and (pointer:fine){.hero-cue:hover{color:#ECEAE4}}
+.hero-cue:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.cardwrap{position:relative;margin-top:var(--hs-cue)}
+#scene{scroll-margin-top:calc(var(--nav-h) + 16px)}
+/* ---------- hero atmosphere (decorative, aria-hidden; transform/opacity loops; paused off-screen) ---------- */
+.hero-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+/* aurora: wide soft radial blobs (no edges) drifting slowly */
+.ha{position:absolute;border-radius:50%}
+.ha-1{left:calc(50% - 760px);top:-260px;width:980px;height:700px;background:radial-gradient(closest-side,rgba(212,255,63,.13),rgba(212,255,63,0));animation:ha1 24s ease-in-out infinite alternate}
+.ha-2{left:calc(50% - 120px);top:-200px;width:900px;height:640px;background:radial-gradient(closest-side,rgba(236,234,228,.06),rgba(236,234,228,0));animation:ha2 30s ease-in-out infinite alternate}
+.ha-3{left:calc(50% - 600px);top:min(64vh,640px);width:1200px;height:520px;background:radial-gradient(closest-side,rgba(212,255,63,.09),rgba(212,255,63,0));animation:ha3 20s ease-in-out infinite alternate}
+@keyframes ha1{to{transform:translate3d(140px,60px,0) scale(1.08)}}
+@keyframes ha2{to{transform:translate3d(-160px,90px,0) scale(.92)}}
+@keyframes ha3{to{transform:translate3d(0,-40px,0) scale(1.1)}}
+/* cursor spotlight (HeroFx moves it; fades in on first move) */
+.hero-spot{position:absolute;left:-360px;top:-360px;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(212,255,63,.075),rgba(212,255,63,0));opacity:0;transition:opacity .6s ease}
+.hero-spot[data-on]{opacity:1}
+
+/* status badge with a light beam running around its edge */
+.badge-live{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:12px;padding:9px 19px 9px 15px;border-radius:999px;background:#23262D;font-size:13px;color:#9A9DA6}
+.badge-live::after{content:'';position:absolute;z-index:-1;inset:1px;border-radius:inherit;background:#0E1013}
+.badge-beam{position:absolute;z-index:-2;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;background:conic-gradient(from 0deg,rgba(212,255,63,0) 0 70%,rgba(212,255,63,.9) 86%,rgba(212,255,63,0) 100%);animation:spin 5s linear infinite}
+
+/* floating outcome cards around the headline (>=1240px). Layers: .hf-c parallax (HeroFx) + tilt,
+   .hf-e entrance, .hf-in float loop; the icon pings in turn on a shared 8s cycle (--p). */
+.hf{display:none}
+@media (min-width:1240px){
+  .hf{display:block;position:absolute;inset:0;pointer-events:none;--hf-x:calc(max(var(--fs-h1) * 5.03, 360px) + 32px)}
+}
+.hf-c{position:absolute;min-width:196px;will-change:transform}
+.hf-1{right:calc(50% + var(--hf-x));top:9%;rotate:-3deg}
+.hf-2{left:calc(50% + var(--hf-x));top:23%;rotate:2deg}
+.hf-3{right:calc(50% + var(--hf-x));top:55%;rotate:2deg}
+.hf-4{left:calc(50% + var(--hf-x));top:67%;rotate:-2deg}
+.hf-e{animation:hfIn 700ms var(--ease-spring) var(--d) both}
+.hf-in{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(rgba(30,33,40,.94),rgba(18,20,24,.94));box-shadow:0 22px 44px -18px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.07);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;text-align:left;animation:hfFloat var(--f) ease-in-out infinite alternate}
+.hf-ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(212,255,63,.12);color:var(--ac);animation:hfBump 8s var(--ease-out) var(--p) infinite}
+.hf-ring{position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--ac);opacity:0;animation:hfPing 8s var(--ease-out) var(--p) infinite}
+.hf-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3;white-space:nowrap}
+.hf-t b{font-size:13px;font-weight:600;color:#ECEAE4}
+.hf-t span{font-size:12px;color:#9A9DA6}
+.hf-tag{flex:none;padding:3px 8px;border-radius:999px;background:rgba(212,255,63,.12);color:#E4FF8A;font-size:12px;font-weight:600}
+/* sign-ups card: sparkline draws in, its end dot pulses */
+.hf-1{width:204px}
+.hf-1 .hf-in{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px 10px}
+.hf-head{display:flex;align-items:center;justify-content:space-between}
+.hf-up{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(212,255,63,.12);color:var(--ac)}
+.hf-sp{display:block;width:100%;height:40px;overflow:visible}
+.hf-sp-l{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1 2;stroke-dashoffset:0;animation:hDraw 1.1s var(--ease-out) 1000ms both}
+.hf-sp-a{animation:hxFade .8s ease 1500ms both}
+.hf-dot{position:absolute;right:11px;top:52px;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(212,255,63,.16);animation:hfBeat 2.4s ease-in-out 2s infinite}
+@keyframes hfIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes hfFloat{from{transform:none}to{transform:translateY(-9px)}}
+@keyframes hfPing{0%,100%{opacity:0;transform:none}2%{opacity:.8}16%{opacity:0;transform:scale(1.9)}}
+@keyframes hfBump{0%,10%,100%{transform:none}3%{transform:scale(1.14)}}
+@keyframes hfBeat{0%,100%{transform:none}50%{transform:scale(1.35)}}
+/* ambient loops rest while the hero is off-screen (data-off from HeroFx) */
+.hero[data-off] :is(.ha,.badge-beam,.hf-in,.hf-ic,.hf-ring,.hf-dot),.hero[data-off] .hero-cue>i::after{animation-play-state:paused}
+@media (max-width:767px){.ha-2{display:none}.ha-1{left:calc(50% - 520px);width:760px;height:560px}}
+#scene{scroll-margin-top:calc(var(--nav-h) + 16px)}
+@media (min-width:768px) and (max-width:1023px){.hero-sub{max-width:48ch}}
+/* above-the-fold budget: badge to proof row plus the scene's top 220px must fit the first screen.
+   <=940px tall (1440x900): slightly tighter steps. <=820px tall (1536x730 = 1920x1080 at 125%, 1280x720):
+   compact steps, h1 and sub-heading capped by height. Content never changes. */
+@media (min-width:768px) and (max-height:940px){.hero{--hs-top:40px;--hs-meta:24px;--hs-proof:40px}}
+@media (min-width:768px) and (max-height:820px){
+  .hero{--fs-h1:clamp(2.5rem,min(5.4vw,7.6vh),5rem);--fs-sub:clamp(1.125rem,min(1.5vw,2.5vh),1.375rem);
+    --hs-top:20px;--hs-badge:14px;--hs-h1:14px;--hs-sub:8px;--hs-meta:18px;--hs-cta:8px;--hs-book:12px;--hs-proof:16px}
+}
+.hero-meta>span{display:inline}
 @media (max-width:767px){
-  .hero{--hs-top:48px;--hs-scene:48px;--hs-bottom:72px}
-  .hero-sup{font-size:15px}
-  .hero-ctas{width:100%;max-width:560px}
-  .hero-cta{flex:1 1 0;padding:0 20px}
+  .hero{--fs-sub:17px;--hs-top:40px;--hs-cue:40px;--hs-bottom:72px}
+  .hero-meta>span{display:block}
+  .hero-meta>.hero-meta-dot{display:none}
+  .hero-proof>span{min-height:28px}
+  .hero-ctas{flex-direction:column;width:100%;max-width:420px}
+  .hero-ctas>.mag{width:100%}
+  .hero-cta{width:100%;padding:0 20px}
+  .hero-cue{display:none}
   .ring{display:none}
   .grid::before{animation:none}
 }
-@media (max-width:519px){.hero-cta{flex-basis:100%}}
-/* short desktop/tablet screens (1280x720, 1920x1080 at 150% scaling = ~1265x677): tighter steps and an h1
-   capped by height, so badge to proof row fit above the fold and the scene's top edge peeks in below */
-@media (min-width:768px) and (max-height:860px){
-  .hero{--hs-top:28px;--hs-badge:16px;--hs-h1:18px;--hs-sub:8px;--hs-sup:22px;--hs-cta:8px;--hs-book:12px;--hs-scene:36px}
-  .h1{font-size:clamp(2.75rem,min(6.2vw,9vh),5.5rem)}
-  .hero-sub{font-size:clamp(1.0625rem,min(1.7vw,2.5vh),1.5rem)}
-  .hero-sup{font-size:15px}
-}
+/* 360px: each meta half must fit one line */
+@media (max-width:379px){.hero{--fs-meta:13px}}
 
 /* =====================================================================
    Hero launch scene (components/HeroLaunchScene.tsx)
@@ -640,13 +760,16 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 
 /* scroll reveal: the stage rises 24px and fades in as it enters; while it only peeks in below the fold a
    veil fades its top edge into the background. data-rv = IntersectionObserver fallback. */
-.hl-veil{position:absolute;z-index:5;left:-30%;right:-30%;top:-1px;height:240px;background:linear-gradient(rgba(10,11,13,0),rgba(10,11,13,.75) 45%,#0A0B0D 80%);opacity:0;pointer-events:none}
+.hl-veil{position:absolute;z-index:5;left:-30%;right:-30%;top:-1px;height:330px;background:linear-gradient(rgba(10,11,13,0) 150px,rgba(10,11,13,.8) 245px,#0A0B0D 300px);opacity:0;pointer-events:none}
 @keyframes hlRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes hlTilt{0%{opacity:0;transform:perspective(1600px) rotateX(30deg) scale(.9)}25%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes hlVeil{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .hl-stage{animation:hlRise linear both;animation-timeline:--hlv;animation-range:entry 0px entry 160px}
-    .hl-veil{animation:hlVeil linear both;animation-timeline:--hlv;animation-range:entry 120px entry 300px}
+    /* wide: the stage leans back in perspective while it peeks in, and straightens as it is scrolled to */
+    @media (min-width:768px){.hl-stage{transform-origin:50% 0;animation-name:hlTilt;animation-range:entry 0px entry 620px}}
+    .hl-veil{animation:hlVeil linear both;animation-timeline:--hlv;animation-range:entry 250px entry 430px}
   }
   @supports not (animation-timeline:view()){
     .hl-veil{transition:opacity var(--t-600) var(--ease-out)}
@@ -661,7 +784,7 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 .hl-glow::before{content:'';position:absolute;inset:-28%;background:radial-gradient(closest-side,rgba(212,255,63,.18),transparent 70%);-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent);opacity:.75}
 .hl-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(236,234,228,.06) 1px,transparent 1.6px);background-size:20px 20px;-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent);mask-image:radial-gradient(closest-side,#000 35%,transparent)}
 .hl-dots-lit{background-image:radial-gradient(circle,rgba(236,234,228,.18) 1px,transparent 1.6px);-webkit-mask-image:radial-gradient(220px circle at var(--mx) var(--my),#000,transparent);mask-image:radial-gradient(220px circle at var(--mx) var(--my),#000,transparent)}
-.hl-grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hl-grain{position:absolute;inset:0;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent);opacity:.035;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* connectors: gradient line, active glow, comet pulse, ring node at the window */
 .hl-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -920,15 +1043,16 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
 
 /* hero text block: quiet booking link and proof row. Both keep 44px tap areas; negative margins stop those
    areas from adding to the visual rhythm (the --hs-* gaps are measured to the text). */
-.hero-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:calc(var(--hs-cta) - 12px) 0 -12px;font-size:14px;color:#9A9DA6;transition:color var(--t-180)}
+.hero-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:calc(var(--hs-cta) - 12px) 0 -12px;font-size:var(--fs-book);color:#9A9DA6;transition:color var(--t-180)}
 .hero-book span{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color var(--t-180)}
 @media (hover:hover) and (pointer:fine){.hero-book:hover{color:#ECEAE4}.hero-book:hover span{text-decoration-color:var(--ac)}}
 .hero-book:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:6px}
-.hero-proof{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:calc(var(--hs-book) - 12px) 0 -12px;font-size:13px;line-height:1.3;color:#9A9DA6}
-.hero-proof>*{display:inline-flex;align-items:center;gap:7px;min-height:44px}
-.hero-proof svg{flex:none;color:#6B6F78}
-.hero-proof>*+*::before{content:'';flex:none;width:3px;height:3px;margin:0 9px 0 16px;border-radius:50%;background:#3A3F49}
-.hero-proof a{color:#C9C7C1;text-decoration:underline;text-decoration-color:#3A3F49;text-underline-offset:4px;transition:color var(--t-180),text-decoration-color var(--t-180)}
+/* proof row: 20px gaps with a 6px dot centred in each gap */
+.hero-proof{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 20px;max-width:760px;margin:calc(var(--hs-book) - 14px) 0 -14px;font-size:var(--fs-proof);line-height:1.3;color:#9A9DA6}
+.hero-proof>*{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap}
+.hero-proof svg{flex:none}
+.hero-proof>*+*::before{content:'';position:absolute;left:-13px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:rgba(154,157,166,.32)}
+.hero-proof a{color:#9A9DA6;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:color var(--t-180),text-decoration-color var(--t-180)}
 @media (hover:hover) and (pointer:fine){.hero-proof a:hover{color:#ECEAE4;text-decoration-color:var(--ac)}}
 .hero-proof a:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
 /* narrower than one line: the case study link gets its own line (no leading dot) */
@@ -938,8 +1062,8 @@ html.menu-open{overflow:hidden;overscroll-behavior:contain;padding-right:var(--s
   .hero-proof>a::before{display:none}
 }
 @media (max-width:767px){
-  .hero-proof{gap:0 18px}
-  .hero-proof>*+*::before{display:none}
+  .hero-proof{gap:0 16px}
+  .hero-proof>*+*::before{display:none} /* wrapped lines would start with a dot */
 }
 
 /* 768px and up are the orbit; phones and small tablets get chips above the window */

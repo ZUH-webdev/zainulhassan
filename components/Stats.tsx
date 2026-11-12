@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 const stats = [
   { cls: "c4", label: "years building AI-powered SaaS" },
@@ -9,35 +9,34 @@ const stats = [
   { cls: "c3", label: "regions served: Africa, US, MENA" },
 ];
 
-type Phase = "idle" | "armed" | "in";
-
 export default function Stats() {
   const ref = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
 
   // Without JS, IntersectionObserver or with reduced motion, the counters keep their
   // default behaviour (CSS animation on load, or final values under reduced motion).
+  // The classes are toggled on the element directly: nothing else depends on them, so no re-render is needed.
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setPhase("armed");
+    el.classList.add("stats-armed");
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
-        setPhase("in");
+        el.classList.replace("stats-armed", "stats-in");
         io.disconnect();
       },
       { threshold: 0.35 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      el.classList.remove("stats-armed", "stats-in");
+    };
   }, []);
 
-  const cls = phase === "armed" ? " stats-armed" : phase === "in" ? " stats-in" : "";
-
   return (
-    <div ref={ref} className={`wrap stats${cls}`}>
+    <div ref={ref} className="wrap stats">
       {stats.map((s, i) => {
         const delay = { animationDelay: `${i * 140}ms` };
         return (
