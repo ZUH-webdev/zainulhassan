@@ -6,16 +6,24 @@ import { BEAT_STARTS, BEATS, HERO_MODES, SCENE_SOURCE, tabKeyTarget } from "@/li
 import { track } from "@/lib/track";
 
 /**
- * Homepage hero scene: "from first sketch to live product".
+ * Homepage hero scene: "from first sketch to live product", told as a short product film per mode:
+ * Idea: a stylus draws the wireframe (PLANS / PEN_CSS keep pen and strokes in sync). Build: blocks snap into
+ * place and a floating editor (Code) types the mode's code. Launch: deploy bar, Deploying -> Live, glass sheen.
+ * Customers: presence cursors use the product. The window's camera move restarts per sequence via data-cam.
  *
  * Timing lives in CSS (globals.css, "hero launch scene"):
- * - Entrance (~1.4s) plays from first paint, before hydration.
+ * - Until the stage is at least 35% visible it shows the static "built" state of the first mode (never an empty
+ *   box). data-in is set the first time it crosses 35%: the entrance accents play (window sweep, satellites
+ *   settle, comets start) and the 8s sequence starts once they are over.
+ * - Scroll reveal: the stage rises 24px and fades in as it enters (scroll-driven CSS; data-rv is the
+ *   IntersectionObserver fallback for browsers without view timelines). A veil fades the stage's top edge into
+ *   the background while it only peeks in below the fold.
  * - The 8s build sequence runs on .hl-scene[data-run]; its `hlClock` animation is the master clock and the
  *   progress track runs on the same 8s timeline from the same mount, so nothing drifts.
  * React swaps modes and restarts the sequence by remounting the scene (new key). The outgoing scene stays
  * mounted for its 320ms exit, so modes crossfade instead of hard swapping.
- * - data-play: set once the entrance is over, the stage is on-screen and the browser is idle (never with
- *   reduced motion). Before that the window shows the server-rendered "built" state.
+ * - data-play: set once the entrance is over and the browser is idle (never with reduced motion). Before that
+ *   the window shows the server-rendered "built" state.
  * - data-paused: off-screen or hidden tab; every animation pauses in place.
  * Pointer (fine pointers, wide layout, motion allowed): one listener + one rAF loop drives parallax
  * (translate3d) and the --mx/--my spotlight variables.
@@ -41,6 +49,65 @@ const LAYOUT: Record<string, Rect[]> = {
   sales: [[10, 10, 96, 262], [112, 10, 96, 262], [214, 10, 96, 262], [14, 40, 88, 48]],
   payments: [[30, 8, 260, 228], [44, 62, 232, 30], [44, 124, 232, 32], [44, 184, 232, 38]],
 };
+
+/* ---------------- Idea beat: a stylus draws the sketch, box after box ---------------- */
+
+/** Pen drawing window inside the 1.8s Idea beat (s): start, end, and the hop between boxes. */
+const PEN = { start: 0.12, end: 1.6, hop: 0.06, dur: 1.8 };
+
+/**
+ * Timing for one mode: each box draws in a time proportional to its perimeter (linear, so the stroke front
+ * and the pen tip move together), and the pen visits the same corners the wobble path passes through.
+ */
+function penPlan(rects: Rect[]) {
+  const per = rects.map(([, , w, h]) => 2 * (w + h));
+  const total = per.reduce((a, b) => a + b, 0);
+  const avail = PEN.end - PEN.start - PEN.hop * (rects.length - 1);
+  const draws: { t0: number; d: number }[] = [];
+  const pts: { t: number; x: number; y: number }[] = [];
+  let t = PEN.start;
+  rects.forEach(([x, y, w, h], k) => {
+    const d = (avail * per[k]) / total;
+    const at = (f: number) => t + d * f;
+    const P = per[k];
+    pts.push(
+      { t: at(0), x: x + 2, y },
+      { t: at(w / P), x: x + w, y: y + 1 },
+      { t: at((w + h) / P), x: x + w - 1, y: y + h },
+      { t: at((2 * w + h) / P), x, y: y + h - 1 },
+      { t: at(1), x: x + 1, y: y + 3 },
+    );
+    draws.push({ t0: t, d });
+    t += d + PEN.hop;
+  });
+  return { pts, draws };
+}
+
+const PLANS = Object.fromEntries(Object.entries(LAYOUT).map(([id, rects]) => [id, penPlan(rects)]));
+
+/** One @keyframes per mode for the pen (translate in % of the 320 x 330 content area). */
+const PEN_CSS = Object.entries(PLANS)
+  .map(([id, { pts }]) => {
+    const f = (n: number) => +n.toFixed(2);
+    const stop = (p: { x: number; y: number }) => `transform:translate(${f((p.x / 320) * 100)}%,${f((p.y / 330) * 100)}%)`;
+    const frames = pts.map((p) => `${f((p.t / PEN.dur) * 100)}%{${stop(p)}}`).join("");
+    return `@keyframes hlPen-${id}{0%{${stop(pts[0])}}${frames}100%{${stop(pts[pts.length - 1])}}}`;
+  })
+  .join("");
+
+/* ---------------- Build beat: the code behind each mode (decorative, no figures) ---------------- */
+
+const CODE: Record<string, { file: string; lines: string[] }> = {
+  saas: { file: "signup.ts", lines: ["await auth.signUp(user)", "await billing.subscribe(plan)", 'deploy({ env: "production" })'] },
+  ai: { file: "assistant.ts", lines: ["ai.reply({ question, docs })", "  .then(sendToCustomer)", 'deploy({ env: "production" })'] },
+  sales: { file: "pipeline.ts", lines: ['leads.on("new", followUp)', 'await crm.move(lead, "won")', 'deploy({ env: "production" })'] },
+  payments: { file: "checkout.ts", lines: ["checkout.create({ plan })", 'webhooks.on("paid", activate)', 'deploy({ env: "production" })'] },
+};
+
+/** Minimal highlighter: keywords, strings, calls and punctuation get their own colour. */
+const TOKEN = /("[^"]*"|\b(?:await|const|async|function|return)\b|[A-Za-z_]\w*(?=\()|[{}()[\].,:;=]|\s+|[^\s{}()[\].,:;="]+)/g;
+const tokenClass = (s: string) =>
+  s.startsWith('"') ? "hl-tk-s" : /^(await|const|async|function|return)$/.test(s) ? "hl-tk-k" : /^[{}()[\].,:;=]$/.test(s) ? "hl-tk-p" : "";
 
 const CHECK = <path d="M5 12.5l4.5 4.5L19 7.5" />;
 
@@ -318,27 +385,53 @@ type SceneProps = {
   onAnimationEnd?: (e: AnimationEvent<HTMLDivElement>) => void;
 };
 
+/** Arrow pointer used by the stylus-free presence cursors. */
+const POINTER = <path d="M3 2l15 7.2-6.4 1.8L8.6 17z" />;
+
 function Scene({ modeId, toast, run, exiting, onAnimationEnd }: SceneProps) {
   const layout = LAYOUT[modeId];
+  const { draws } = PLANS[modeId];
   const Ui = UI[modeId];
   return (
     <div className={`hl-scene${exiting ? " hl-exit" : ""}`} data-run={run ? "" : undefined} onAnimationEnd={onAnimationEnd}>
       <span className="hl-live">
+        <span className="hl-dep">
+          <i className="hl-spin" />
+          Deploying
+        </span>
         <span className="hl-live-p">
           <i className="hl-live-r" />
           <i className="hl-live-d" />
           Live
         </span>
       </span>
+      {/* Launch: deploy progress under the title bar */}
+      <i className="hl-depl" />
       <div className="hl-content">
         <div className="hl-sketch">
           <svg className="hl-sk" viewBox="0 0 320 330" preserveAspectRatio="none">
             {layout.map((r, k) => (
-              <path key={k} d={wobble(r, k)} pathLength={1} style={vars({ "--k": k })} />
+              <path
+                key={k}
+                d={wobble(r, k)}
+                pathLength={1}
+                style={vars({ "--t0": `${draws[k].t0.toFixed(3)}s`, "--dd": `${draws[k].d.toFixed(3)}s` })}
+              />
             ))}
           </svg>
           <span className="hl-skc">Your idea</span>
         </div>
+        {/* Idea: the stylus that draws the sketch (path in PEN_CSS) */}
+        <span className="hl-pen" style={vars({ "--pen": `hlPen-${modeId}` })}>
+          <span className="hl-pen-i">
+            <svg viewBox="0 0 24 24">
+              <path className="hl-pen-sh" d="M4 23l3.4-8.6L18.6 3.2l4.4 4.4L11.8 18.8z" />
+              <path className="hl-pen-b" d="M2.6 21.4l3.4-8.6L17.2 1.6l4.4 4.4L10.4 17.2z" />
+              <path className="hl-pen-n" d="M2.6 21.4l3.4-8.6 4.4 4.4z" />
+              <circle className="hl-pen-t" cx="2.6" cy="21.4" r="2.4" />
+            </svg>
+          </span>
+        </span>
         <div className="hl-skel">
           <svg viewBox="0 0 320 330" preserveAspectRatio="none">
             {layout.map(([x, y, w, h], k) => (
@@ -376,6 +469,65 @@ function Scene({ modeId, toast, run, exiting, onAnimationEnd }: SceneProps) {
           </span>
           <span className="hl-tt">{toast}</span>
         </div>
+        {/* Customers: live presence cursors moving through the product; the first one clicks */}
+        <span className="hl-cur hl-cur-a">
+          <span className="hl-cur-i">
+            <svg viewBox="0 0 20 20">{POINTER}</svg>
+            <b>Customer</b>
+            <i className="hl-click" />
+          </span>
+        </span>
+        <span className="hl-cur hl-cur-b">
+          <span className="hl-cur-i">
+            <svg viewBox="0 0 20 20">{POINTER}</svg>
+            <b>Visitor</b>
+          </span>
+        </span>
+      </div>
+      {/* Launch: a glass reflection sweeps across the window as it goes live */}
+      <i className="hl-sheen" />
+    </div>
+  );
+}
+
+/** Build beat: a floating editor that types this mode's code, then reports the build. Remounts per sequence. */
+function Code({ modeId, run }: { modeId: string; run: boolean }) {
+  const { file, lines } = CODE[modeId];
+  const cps = 0.016;
+  const starts = lines.map((_, k) => lines.slice(0, k).reduce((s, l) => s + l.length * cps + 0.06, 2.0));
+  return (
+    <div className="hl-code" data-run={run ? "" : undefined} aria-hidden="true">
+      <div className="hl-code-h">
+        <i />
+        <i />
+        <i />
+        <span className="hl-code-f">{file}</span>
+        <span className="hl-code-st">
+          <span className="hl-code-b1">
+            <i className="hl-spin" />
+            Building
+          </span>
+          <span className="hl-code-b2">
+            <Svg size="1.15em" sw={3}>
+              {CHECK}
+            </Svg>
+            Built
+          </span>
+        </span>
+      </div>
+      <div className="hl-code-body">
+        {lines.map((l, k) => {
+          const toks = l.match(TOKEN) ?? [l];
+          return (
+            <span key={l} className="hl-ty" style={vars({ "--n": l.length, "--c": `${cps}s`, "--t": `${starts[k].toFixed(2)}s` })}>
+              {toks.map((s, j) => (
+                <span key={j} className={toks[j + 1] === "(" && /^[A-Za-z_]/.test(s) ? "hl-tk-f" : tokenClass(s) || undefined}>
+                  {s}
+                </span>
+              ))}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -416,8 +568,12 @@ function Track({ run }: { run: boolean }) {
 const tabId = (id: string) => `hl-tab-${id}`;
 const outId = (id: string) => `hl-out-${id}`;
 const PANEL = "hl-panel";
-/** Entrance choreography length (globals.css); the sequence never starts before it ends. */
-const ENTRANCE_MS = 1400;
+/** Entrance accents length (globals.css, `[data-in]`); the sequence never starts before they end. */
+const ENTRANCE_MS = 1000;
+/** Share of the stage that must be on screen before the entrance and loop start. */
+const START_RATIO = 0.35;
+/** Wide layout (orbit with connectors); below it phones and small tablets get chips above the window. */
+const WIDE = "(min-width: 768px)";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -430,6 +586,7 @@ export default function HeroLaunchScene() {
   const [prev, setPrev] = useState<Cur | null>(null);
   const [auto, setAuto] = useState(true);
   const [play, setPlay] = useState(false);
+  const [entered, setEntered] = useState(false);
   const [geo, setGeo] = useState<Geo | null>(null);
   const curRef = useRef(cur);
   const playRef = useRef(false);
@@ -454,49 +611,57 @@ export default function HeroLaunchScene() {
     setCur(next);
   }, []);
 
-  // Start the sequence once the entrance is over, the stage is on-screen and the browser is idle.
-  // Pause everything while off-screen or in a hidden tab.
+  // Entrance + sequence start the first time the stage is at least 35% visible; the sequence waits for the
+  // entrance and an idle moment. Everything pauses while off-screen or in a hidden tab.
   useEffect(() => {
     const el = root.current;
     const st = stage.current;
     if (!el || !st) return;
     const reduce = reducedMotion();
     let inView = false;
-    let timeReady = false;
     let started = false;
+    let timer = 0;
     let idleId = 0;
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
+    // Scroll reveal fallback: only arm it (hide the stage) when CSS can't do it and the stage is still below.
+    const fallback = !reduce && !CSS.supports("animation-timeline: view()");
+    if (fallback && st.getBoundingClientRect().top > window.innerHeight) el.dataset.rv = "";
     const start = () => {
-      if (reduce || started || !inView || !timeReady) return;
+      if (reduce || started) return;
       started = true;
-      const run = () => {
-        playRef.current = true;
-        setPlay(true);
-        if (curRef.current.key === 0) go(curRef.current.mode);
-      };
-      idleId = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 200);
+      setEntered(true);
+      timer = window.setTimeout(() => {
+        const run = () => {
+          playRef.current = true;
+          setPlay(true);
+          if (curRef.current.key === 0) go(curRef.current.mode);
+        };
+        idleId = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 200);
+      }, ENTRANCE_MS);
     };
     const sync = () => {
       if (!inView || document.hidden) el.dataset.paused = "";
       else delete el.dataset.paused;
     };
-    const io = new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
-      sync();
-      start();
-    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        if (inView && el.dataset.rv === "") el.dataset.rv = "in";
+        sync();
+        // A stage taller than the viewport can never reach 35%; then start once it fills most of the screen.
+        const need = Math.min(START_RATIO, (window.innerHeight * 0.8) / Math.max(1, e.boundingClientRect.height));
+        if (inView && e.intersectionRatio >= need - 0.001) start();
+      },
+      { threshold: [0, 0.1, 0.2, 0.3, START_RATIO, 0.5, 0.75, 1] },
+    );
     io.observe(st);
-    const t = window.setTimeout(() => {
-      timeReady = true;
-      start();
-    }, Math.max(0, ENTRANCE_MS - performance.now()));
     document.addEventListener("visibilitychange", sync);
     return () => {
       io.disconnect();
-      clearTimeout(t);
+      clearTimeout(timer);
       if (w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       else clearTimeout(idleId);
       document.removeEventListener("visibilitychange", sync);
@@ -508,7 +673,7 @@ export default function HeroLaunchScene() {
     const st = stage.current;
     const win = center.current;
     if (!st || !win) return;
-    const wide = window.matchMedia("(min-width: 640px)");
+    const wide = window.matchMedia(WIDE);
     const measure = () => {
       if (!wide.matches) return setGeo(null);
       const wx = win.offsetLeft, wy = win.offsetTop, ww = win.offsetWidth, wh = win.offsetHeight;
@@ -520,12 +685,15 @@ export default function HeroLaunchScene() {
         const sx = b.offsetLeft, sy = b.offsetTop, sw = b.offsetWidth, sh = b.offsetHeight;
         b.style.setProperty("--ox", `${sx}px`);
         b.style.setProperty("--oy", `${sy}px`);
+        // Left column: Launch a SaaS (0), Automate my sales (2). Right column: AI assistant (1), Get paid (3).
         const left = i % 2 === 0;
         const top = i < 2;
-        const p: [number, number] = [left ? sx + sw * 0.3 : sx + sw * 0.7, top ? sy + sh : sy];
-        const q: [number, number] = [left ? wx : wx + ww, top ? wy + wh * 0.24 : wy + wh * 0.76];
+        // From the satellite's inner side to the window's side: a horizontal-leaning S curve.
+        const p: [number, number] = [left ? sx + sw : sx, sy + sh / 2];
+        const q: [number, number] = [left ? wx : wx + ww, top ? wy + wh * 0.3 : wy + wh * 0.66];
         const r = (n: number) => Math.round(n * 10) / 10;
-        out.push({ p, q, d: `M${r(p[0])} ${r(p[1])}C${r(p[0])} ${r((p[1] + q[1]) / 2)} ${r((p[0] + q[0]) / 2)} ${r(q[1])} ${r(q[0])} ${r(q[1])}` });
+        const mid = (p[0] + q[0]) / 2;
+        out.push({ p, q, d: `M${r(p[0])} ${r(p[1])}C${r(mid)} ${r(p[1])} ${r(mid)} ${r(q[1])} ${r(q[0])} ${r(q[1])}` });
       });
       setGeo({ w: st.offsetWidth, h: st.offsetHeight, links: out });
     };
@@ -542,7 +710,7 @@ export default function HeroLaunchScene() {
   // Pointer: parallax (translate3d, max 14px) + spotlight (--mx/--my), one listener, one rAF loop.
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const wide = window.matchMedia("(min-width: 640px)");
+    const wide = window.matchMedia(WIDE);
     if (!fine.matches || reducedMotion()) return;
     const MAX = 14;
     const layers: [() => HTMLElement | SVGElement | null, number][] = [
@@ -640,8 +808,18 @@ export default function HeroLaunchScene() {
   const prevMode = prev ? HERO_MODES[prev.mode] : null;
 
   return (
-    <div ref={root} className="hls" data-play={play ? "" : undefined} data-auto={auto ? "" : undefined} data-mode={mode.id}>
+    <div
+      ref={root}
+      className="hls"
+      data-in={entered ? "" : undefined}
+      data-play={play ? "" : undefined}
+      data-auto={auto ? "" : undefined}
+      data-mode={mode.id}
+    >
+      {/* per-mode stylus paths for the Idea beat, generated from LAYOUT so pen and strokes stay in sync */}
+      <style dangerouslySetInnerHTML={{ __html: PEN_CSS }} />
       <div ref={stage} className="hl-stage">
+        <i className="hl-veil" aria-hidden="true" />
         <div ref={glow} className="hl-glow" aria-hidden="true">
           <i className="hl-dots" />
           <i className="hl-dots hl-dots-lit" />
@@ -674,7 +852,15 @@ export default function HeroLaunchScene() {
         </svg>
 
         <div ref={center} className="hl-center">
-          <div className="hl-win" role="tabpanel" id={PANEL} aria-labelledby={tabId(mode.id)} aria-describedby={outId(mode.id)}>
+          {/* data-cam alternates per sequence so the camera move (globals.css hlCamA / hlCamB) restarts with it */}
+          <div
+            className="hl-win"
+            role="tabpanel"
+            id={PANEL}
+            aria-labelledby={tabId(mode.id)}
+            aria-describedby={outId(mode.id)}
+            data-cam={cur.key % 2 ? "a" : "b"}
+          >
             <div className="hl-chrome" aria-hidden="true">
               <div className="hl-bar">
                 <i></i>
@@ -688,6 +874,7 @@ export default function HeroLaunchScene() {
               <Scene key={`s-${cur.key}`} modeId={mode.id} toast={mode.toast} run={cur.key > 0} onAnimationEnd={onSceneEnd} />
             </div>
           </div>
+          <Code key={`c-${cur.key}`} modeId={mode.id} run={cur.key > 0} />
         </div>
 
         <div ref={sats} className="hl-sats" role="tablist" aria-label="What do you want to build?">

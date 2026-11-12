@@ -16,7 +16,7 @@ const tabs = root.querySelectorAll('[role="tab"]');
 const panel = root.querySelector('[role="tabpanel"]');
 const hero = parse(renderToString(createElement(Hero)));
 const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
-const sceneCss = css.slice(css.indexOf("Hero launch scene (components"), css.indexOf("@media (max-width:480px){.h1"));
+const sceneCss = css.slice(css.indexOf("Hero launch scene (components"), css.indexOf("/* end hero launch scene */"));
 
 describe("hero modes", () => {
   it("keeps the previous card's labels and service mapping", () => {
@@ -97,32 +97,60 @@ describe("hero scene server HTML", () => {
   });
 
   it("invents no figures, brands or prices", () => {
-    expect(root.text).not.toMatch(/\d/);
-    expect(root.text).not.toMatch(/[$€£]/);
+    // Visible text only: the scene's <style> holds the stylus keyframes (percentages).
+    const visible = parse(renderToString(createElement(HeroLaunchScene)));
+    for (const s of visible.querySelectorAll("style")) s.remove();
+    expect(visible.text).not.toMatch(/\d/);
+    expect(visible.text).not.toMatch(/[$€£]/);
     expect(root.querySelectorAll("img, video, canvas, picture")).toHaveLength(0);
   });
 });
 
-describe("hero left column", () => {
-  it("keeps one primary CTA and adds a quiet booking link to SITE.booking", () => {
+describe("hero text block", () => {
+  it("keeps DOM order: pitch (badge, h1, sub-heading), action (buttons, booking), cue, scene", () => {
+    const order = [".badge-live", "h1", ".hero-sub", ".hero-ctas", ".hero-book", ".hero-cue", ".hls"];
+    const all = hero.querySelectorAll("*");
+    const idx = order.map((sel) => all.indexOf(hero.querySelector(sel)!));
+    expect(idx.every((i) => i >= 0), order.filter((_, k) => idx[k] < 0).join(", ")).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+  });
+
+  it("renders the h1 as static text in two lines, with earn. highlighted", () => {
+    const h1 = hero.querySelectorAll("h1");
+    expect(h1).toHaveLength(1);
+    expect(h1[0].text.replace(/\s+/g, " ").trim()).toBe("I build AI SaaS products that earn.");
+    expect(h1[0].querySelectorAll(".h1-l").map((l) => l.text.trim())).toEqual(["I build AI SaaS products", "that earn."]);
+    expect(h1[0].querySelector("em")?.text).toBe("earn.");
+  });
+
+  it("keeps the sub-heading highlights and no support, meta or proof lines", () => {
+    expect(hero.querySelector(".hero-sub")?.querySelectorAll("strong").map((s) => s.text)).toEqual(["payments", "customers"]);
+    expect(hero.querySelectorAll(".hero-sup, .hero-meta, .hero-proof, .hero-cred")).toHaveLength(0);
+  });
+
+  it("keeps the floating outcome cards decorative, factual and free of figures", () => {
+    const hf = hero.querySelector(".hf");
+    expect(hf?.getAttribute("aria-hidden")).toBe("true");
+    expect(hf?.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
+    expect(hf?.querySelectorAll(".hf-t b").map((b) => b.text)).toEqual(["Sign-ups", "Payment received"]);
+    expect(hf?.text).not.toMatch(/\d|[$€£]/);
+  });
+
+  it("has a scene cue that links to the scene", () => {
+    const cue = hero.querySelector(".hero-cue");
+    expect(cue?.tagName).toBe("A");
+    expect(cue?.text.trim()).toBe("See an idea become a product");
+    expect(cue?.getAttribute("href")).toBe("#scene");
+    expect(hero.querySelector("#scene")?.querySelector(".hls")).toBeTruthy();
+  });
+
+  it("keeps one primary CTA and adds a quiet booking button to SITE.booking", () => {
     const book = hero.querySelector(".hero-book");
     expect(book?.getAttribute("href")).toBe(SITE.booking);
     expect(book?.getAttribute("target")).toBe("_blank");
     expect(book?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(book?.text.trim()).toBe(SITE.bookingLabel);
     expect(hero.querySelectorAll(".shine").map((a) => a.text.trim())).toContain("Start a project");
-  });
-
-  it("shows the proof line once, with the LeadsMind case study linked", () => {
-    const proof = hero.querySelector(".hero-proof");
-    expect(proof?.childNodes.filter((n) => n.nodeType === 1).map((n) => n.text.trim())).toEqual([
-      "Top Rated on Upwork",
-      "100% Job Success",
-      "4+ years",
-      "Built the LeadsMind CRM + LMS platform",
-    ]);
-    expect(proof?.querySelector("a")?.getAttribute("href")).toBe("/case-studies/leadsmind");
-    expect(hero.querySelectorAll(".hero-proof")).toHaveLength(1);
   });
 });
 
