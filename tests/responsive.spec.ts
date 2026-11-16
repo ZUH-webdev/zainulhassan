@@ -76,9 +76,18 @@ async function heroClipping(page: Page) {
       if (r.right > hr.right + 1) problems.push(`h1 line "${l.textContent}" overflows the h1`);
       if (inner.scrollWidth > l.clientWidth + 1) problems.push(`h1 line "${l.textContent}" overflows its line`);
     }
-    const rows = Math.round(hr.height / parseFloat(getComputedStyle(h1).lineHeight)); // line-height is a px value
-    if (rows > 3) problems.push(`h1 sets in ${rows} lines (max 3)`);
-    if (window.innerWidth >= 768 && rows !== 2) problems.push(`h1 should be 2 lines at ${window.innerWidth}px, is ${rows}`);
+    // Line 1 ("From idea to revenue.") sets in at most 2 rows; line 2 in at most 2 (1 from 768px).
+    const rowsOf = (el: HTMLElement) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    if (lines.length === 2) {
+      const [a, b] = lines.map(rowsOf);
+      if (a > 2) problems.push(`h1 line 1 should be at most 2 rows at ${window.innerWidth}px, is ${a}`);
+      const maxB = window.innerWidth >= 768 ? 1 : 2;
+      if (b > maxB) problems.push(`h1 line 2 should be at most ${maxB} row(s) at ${window.innerWidth}px, is ${b}`);
+    }
+    // The console never pushes the page wider than the viewport.
+    const vis = document.querySelector<HTMLElement>(".hero-visual");
+    if (!vis) problems.push("hero visual missing");
+    else if (vis.getBoundingClientRect().right > window.innerWidth + 0.5) problems.push("hero visual extends past viewport");
     return problems;
   });
 }
@@ -101,7 +110,7 @@ for (const vp of viewports) {
         const res = await page.goto(route, { waitUntil: "networkidle" });
         expect(res?.status(), "status").toBe(route.startsWith("/this-page") ? 404 : 200);
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(route === "/" ? 1800 : 300); // hero word reveal finishes at ~1.65s
+        await page.waitForTimeout(route === "/" ? 1800 : 300); // hero copy entrance finishes by ~1.1s
 
         const { sw, iw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
         if (sw > iw) failures.push(`horizontal scroll: scrollWidth ${sw} > ${iw}`);
@@ -156,7 +165,8 @@ for (const vp of viewports) {
         await page.mouse.wheel(0, 900);
         await page.waitForTimeout(300);
         expect(await page.evaluate(() => window.scrollY), "page must not scroll while menu is open").toBe(y0);
-        await expect(menu.locator(".mlink")).toHaveCount(6);
+        await expect(menu.locator(".mlink")).toHaveCount(5);
+        await expect(menu.locator(".mserv-l a")).toHaveCount(7);
         await expect(menu.locator(".mcta")).toBeVisible();
         await expect(menu.locator(".msocl")).toHaveCount(4);
 
@@ -181,16 +191,17 @@ for (const vp of viewports) {
         // Backdrop tap closes
         await burger.click();
         await expect(menu).toBeVisible();
+        await page.waitForTimeout(700); // let the entrance finish so the corner is no longer clipped
         const box = await menu.boundingBox();
         await page.mouse.click(box!.x + box!.width - 4, box!.y + box!.height - 4);
         expect(await isOpen()).toBe("false");
 
-        // Same-page anchor link: closes, unlocks and scrolls to the section
+        // Services link: navigates to the services page and closes
         await burger.click();
         await expect(menu).toBeVisible();
-        await menu.getByRole("link", { name: /Services/ }).click();
+        await menu.getByRole("link", { name: /^Services$/ }).first().click();
+        await page.waitForURL("**/services");
         expect(await isOpen()).toBe("false");
-        await page.waitForFunction(() => window.scrollY > 200, undefined, { timeout: 5000 });
 
         // Route change link: navigates and closes
         await burger.click();
@@ -228,39 +239,46 @@ for (const vp of viewports) {
 /* Layout rules spot-checks                                            */
 /* ------------------------------------------------------------------ */
 test.describe("layout rules", () => {
-  test("phone: testimonials carousel, vertical process, 2x2 stats, stacked hero", async ({ browser }) => {
+  test("phone: credibility layout, vertical process, 2x2 stats, stacked hero", async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto("/", { waitUntil: "networkidle" });
     const r = await page.evaluate(() => {
-      const tg = document.querySelector<HTMLElement>(".tgrid")!;
-      const cs = getComputedStyle(tg);
+      const tg = document.querySelector<HTMLElement>(".tgrid");
+      const cs = tg ? getComputedStyle(tg) : null;
+      const proof = document.querySelector<HTMLElement>("#track-record");
       const items = [...document.querySelectorAll<HTMLElement>(".titem")].map((e) => e.getBoundingClientRect());
       const steps = [...document.querySelectorAll<HTMLElement>(".pstep")].map((e) => e.getBoundingClientRect());
       const stats = [...document.querySelectorAll<HTMLElement>(".stat")].map((e) => e.getBoundingClientRect());
-      const ht = document.querySelector(".herotext")!.getBoundingClientRect();
-      const cw = document.querySelector(".cardwrap")!.getBoundingClientRect();
+      const ht = document.querySelector(".hero-copy")!.getBoundingClientRect();
+      const cw = document.querySelector(".hero-visual")!.getBoundingClientRect();
       return {
-        snap: cs.scrollSnapType,
-        overflowX: cs.overflowX,
-        cardRatio: items[0].width / window.innerWidth,
-        carouselScrolls: tg.scrollWidth > tg.clientWidth,
+        testimonials: !!tg,
+        snap: cs?.scrollSnapType,
+        overflowX: cs?.overflowX,
+        cardRatio: items[0]?.width / window.innerWidth,
+        carouselScrolls: tg ? tg.scrollWidth > tg.clientWidth : false,
+        proofFits: proof ? proof.scrollWidth <= proof.clientWidth && proof.querySelectorAll("article").length === 4 : false,
         processVertical: steps.every((s, i) => i === 0 || s.top > steps[i - 1].top),
         statsTwoByTwo: Math.abs(stats[0].top - stats[1].top) < 2 && stats[2].top > stats[0].top + 10,
         heroStacked: cw.top >= ht.bottom,
       };
     });
-    expect(r.snap).toContain("x");
-    expect(r.overflowX).toBe("auto");
-    expect(r.cardRatio).toBeGreaterThan(0.8);
-    expect(r.carouselScrolls).toBe(true);
+    if (r.testimonials) {
+      expect(r.snap).toContain("x");
+      expect(r.overflowX).toBe("auto");
+      expect(r.cardRatio).toBeGreaterThan(0.8);
+      expect(r.carouselScrolls).toBe(true);
+    } else {
+      expect(r.proofFits).toBe(true);
+    }
     expect(r.processVertical).toBe(true);
     expect(r.statsTwoByTwo).toBe(true);
     expect(r.heroStacked).toBe(true);
     await ctx.close();
   });
 
-  test("columns: services 1/2/3, testimonials 2 on tablet", async ({ browser }) => {
+  test("columns: capabilities and credibility adapt", async ({ browser }) => {
     const cols = async (width: number, sel: string) => {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await ctx.newPage();
@@ -272,17 +290,22 @@ test.describe("layout rules", () => {
       await ctx.close();
       return n;
     };
-    expect(await cols(600, ".sgrid > .card")).toBe(1);
-    expect(await cols(700, ".sgrid > .card")).toBe(2);
-    expect(await cols(1024, ".sgrid > .card")).toBe(3);
-    expect(await cols(1440, ".sgrid > .card")).toBe(3);
-    expect(await cols(800, ".titem")).toBe(2);
-    // Testimonials run 3 across on desktop; the 4-card Track record (shown while SHOW_TESTIMONIALS is false) is 2x2.
+    expect(await cols(600, ".ec-grid > .ec-card")).toBe(1);
+    expect(await cols(700, ".ec-grid > .ec-card")).toBe(1);
+    expect(await cols(820, ".ec-grid > .ec-card")).toBe(2);
+    expect(await cols(1440, ".ec-grid > .ec-card")).toBe(2);
+    // Retain the testimonial checks if that optional content is enabled later.
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     const page = await ctx.newPage();
     await page.goto("/", { waitUntil: "networkidle" });
-    const trackRecord = (await page.locator(".tgrid.t4").count()) > 0;
+    const trackRecord = (await page.locator("#track-record").count()) > 0;
     await ctx.close();
-    expect(await cols(1100, ".titem")).toBe(trackRecord ? 2 : 3);
+    if (trackRecord) {
+      expect(await cols(800, ".pr-composition > *")).toBe(2);
+      expect(await cols(1100, ".pr-composition > *")).toBe(2);
+    } else {
+      expect(await cols(800, ".titem")).toBe(2);
+      expect(await cols(1100, ".titem")).toBe(3);
+    }
   });
 });

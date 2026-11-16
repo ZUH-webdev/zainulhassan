@@ -1,297 +1,85 @@
-import type { ReactNode } from "react";
-import type { CaseStudy } from "@/content/work";
-import { flutron } from "@/content/work/flutron";
-import { leadsmind } from "@/content/work/leadsmind";
-import { pulse } from "@/content/work/pulse";
-import { sentinel } from "@/content/work/sentinel";
+import Image from "next/image";
+import Link from "next/link";
+import ShowcaseReveal from "@/components/work/ShowcaseReveal";
+import ProjectViewer from "@/components/work/ProjectViewer";
+import { ownershipLabel, showcase, type ShowcaseProject } from "@/content/work/showcase";
+import { external } from "@/lib/site";
+import "./work/work.css";
 
-const barHeights = ["35%", "50%", "42%", "68%", "60%", "82%", "100%"];
-const jobs = ["Maths Teacher", "Primary Teacher", "ESL Teacher", "Science Teacher"];
+const number = (i: number) => String(i + 1).padStart(2, "0");
 
-const LeadsMindViz = () => (
-  <div className="viz">
-    <div
-      className="mono"
-      style={{
-        position: "absolute",
-        left: 20,
-        top: 14,
-        fontSize: 12,
-        color: "#9A9DA6",
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-      }}
-    >
-      <span className="live-dot"></span>AI revenue forecast
-    </div>
-    <div className="bars">
-      {barHeights.map((h, k) => (
-        <i key={k} style={{ "--k": k, height: h } as React.CSSProperties}></i>
-      ))}
-    </div>
-  </div>
-);
+function Arrow() {
+  return <svg className="sw-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>;
+}
 
-const WtaViz = () => (
-  <div className="viz">
-    <div className="vs">
-      <div className="vs-in">
-        {[...jobs, ...jobs].map((j, i) => (
-          <div key={i} className="job">
-            <span>{j}</span>
-            <span className="mono" style={{ fontSize: 12, color: "var(--ac)" }}>
-              Apply
+function ProjectLinks({ project }: { project: ShowcaseProject }) {
+  return <div className="sw-links">
+    <Link href={project.href} className="sw-cta" data-track="cta_click" data-track-location="home-work"><span>Explore the case study<span className="sr-only">: {project.anchor}</span></span><Arrow /></Link>
+    {project.live && <a className="sw-live" href={project.live.href} {...external} data-track="case_study_site_click" data-track-location="home-work">{project.live.label}<Arrow /><span className="sr-only"> (opens in a new tab)</span></a>}
+  </div>;
+}
+
+/** Only editorial annotations surround the supplied images; no invented product UI. */
+function VisualAnnotation({ project }: { project: ShowcaseProject }) {
+  if (project.layout === "split") return <div className="sw-call-note" aria-hidden="true"><span className="sw-wave">{[6, 13, 22, 30, 17, 27, 11, 20, 8].map((height, i) => <i key={i} style={{ height }} />)}</span><span>Missed call<span>↓ AI follow-up ↓ Appointment</span></span></div>;
+  if (project.layout === "scan") return <div className="sw-scan-caption" aria-hidden="true"><span>ACCESS / POLICIES / ENDPOINTS</span><span>SECURITY CONCEPT — INTERFACE STUDY</span></div>;
+  if (project.layout === "signal") return <div className="sw-signal-caption" aria-hidden="true"><span>Feedback</span><i /><span>Understanding</span><i /><span>Product direction</span></div>;
+  if (project.layout === "editorial") return <div className="sw-language-caption" aria-hidden="true"><span>One experience. Three languages.</span><span>SQ / EN / DE</span></div>;
+  return null;
+}
+
+function Project({ project: p, index }: { project: ShowcaseProject; index: number }) {
+  const isWide = ["stage", "editorial", "scan"].includes(p.layout);
+  const sizes = isWide
+    ? "(max-width: 1359px) calc(100vw - 48px), 1312px"
+    : p.layout === "overlay"
+      ? "(max-width: 1023px) calc(100vw - 48px), (max-width: 1359px) 83vw, 1094px"
+      : "(max-width: 1023px) calc(100vw - 48px), (max-width: 1359px) 74vw, 976px";
+  return (
+    <article id={`work-${p.slug}`} className={`sw-project sw-${p.layout}`} aria-labelledby={`work-${p.slug}-title`}>
+      <header className="sw-project-head sw-reveal">
+        <div className="sw-meta"><span className="sw-number">{number(index)} /</span><span>{p.category}</span><span className={`sw-own sw-own-${p.ownership}`}>{ownershipLabel(p.ownership)}</span></div>
+        <h3 id={`work-${p.slug}-title`} className="sw-title"><Link href={p.href}>{p.title}</Link><span className="sw-title-period" aria-hidden="true">.</span></h3>
+        <div className="sw-role"><span>MY ROLE</span><p>{p.role}</p></div>
+      </header>
+
+      <div className="sw-visual sw-reveal">
+        <VisualAnnotation project={p} />
+        <figure className="sw-shot">
+          <ProjectViewer image={p.image} title={p.title}>
+            <span className="sw-img" style={{ aspectRatio: `${p.image.width} / ${p.image.height}` }}>
+              <Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes={sizes} quality={85} />
             </span>
-          </div>
-        ))}
+            <span className="sw-inspect" aria-hidden="true">Inspect the image <Arrow /></span>
+          </ProjectViewer>
+          <figcaption><span>{number(index)} / {p.title}</span><span>View image in full <span aria-hidden="true">↗</span></span></figcaption>
+        </figure>
       </div>
-    </div>
-  </div>
-);
 
-const VelocityViz = () => (
-  <div className="viz">
-    <div className="pr"></div>
-    <div className="pr" style={{ animationDelay: "1.3s" }}></div>
-    <div className="ph">
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="#0A0B0D"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-      </svg>
-    </div>
-    <div className="wv">
-      {Array.from({ length: 12 }, (_, k) => (
-        <i key={k} style={{ "--k": k } as React.CSSProperties}></i>
-      ))}
-    </div>
-    <div className="cap" style={{ animationDelay: "0s" }}>
-      Missed call detected
-    </div>
-    <div className="cap" style={{ animationDelay: "2s", color: "var(--ac)" }}>
-      AI follows up
-    </div>
-    <div className="cap" style={{ animationDelay: "4s" }}>
-      Appointment booked ✓
-    </div>
-  </div>
-);
-
-const heart = [".XX...XX.", "XXXX.XXXX", "XXXXXXXXX", ".XXXXXXX.", "..XXXXX..", "...XXX...", "....X...."];
-
-const FlutronViz = () => (
-  <div className="viz">
-    <div
-      className="mono"
-      style={{
-        position: "absolute",
-        left: 20,
-        top: 14,
-        fontSize: 12,
-        color: "#9A9DA6",
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-      }}
-    >
-      <span className="live-dot"></span>Drone formation
-    </div>
-    <div className="drones">
-      {heart.flatMap((row, y) =>
-        [...row].map((c, x) => (
-          <i key={`${x}-${y}`} className={c === "X" ? "on" : undefined} style={{ "--k": x + y } as React.CSSProperties}></i>
-        )),
-      )}
-    </div>
-  </div>
-);
-
-const themeHeights = ["100%", "78%", "64%", "52%", "40%", "31%", "24%"];
-
-const PulseViz = () => (
-  <div className="viz">
-    <div
-      className="mono"
-      style={{
-        position: "absolute",
-        left: 20,
-        top: 14,
-        fontSize: 12,
-        color: "#9A9DA6",
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-      }}
-    >
-      <span className="live-dot"></span>Feedback themes, ranked
-    </div>
-    <div className="bars">
-      {themeHeights.map((h, k) => (
-        <i key={k} style={{ "--k": k, height: h } as React.CSSProperties}></i>
-      ))}
-    </div>
-  </div>
-);
-
-const findings = [
-  ["RLS disabled on table", "Critical"],
-  ["Policy allows any user", "High"],
-  ["Route skips auth check", "High"],
-  ["Missing ownership check", "Medium"],
-];
-
-const SentinelViz = () => (
-  <div className="viz">
-    <div className="vs">
-      <div className="vs-in">
-        {[...findings, ...findings].map(([title, severity], i) => (
-          <div key={i} className="job">
-            <span>{title}</span>
-            <span className="mono" style={{ fontSize: 12, color: "var(--ac)" }}>
-              {severity}
-            </span>
-          </div>
-        ))}
+      <div className="sw-details sw-reveal">
+        <div className="sw-summary"><p className="sw-desc">{p.description}</p><ProjectLinks project={p} /></div>
+        <div className="sw-build"><span className="sw-detail-label">{p.layout === "editorial" ? "Experience" : "Built with"}</span><ul className="sw-tags">{p.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>
+        <div className="sw-highlights"><span className="sw-detail-label">In the build</span><ul className="sw-facts">{p.facts.map(fact => <li key={fact}>{fact}</li>)}</ul></div>
       </div>
-    </div>
-  </div>
-);
-
-/** Card for a concept case study: kicker from badge and type, bullets from the first features. */
-const workCard = (w: CaseStudy, reveal: Project["reveal"], viz: ReactNode, tags: string[]): Project => ({
-  reveal,
-  slug: w.slug,
-  kicker: `${w.badge} · ${w.type}`.toUpperCase(),
-  title: w.title,
-  body: w.pitch,
-  tags,
-  viz,
-  bullets: w.features.slice(0, 4).map((f) => f.title),
-});
-
-type Project = {
-  reveal: "rvl" | "rvr";
-  slug: string;
-  kicker: string;
-  title: string;
-  body: string;
-  tags: string[];
-  viz: ReactNode;
-  bullets: string[];
-  /** Descriptive name for the case study link; defaults to "<title> case study". */
-  anchor?: string;
-};
-
-const projects: Project[] = [
-  {
-    reveal: "rvl",
-    slug: leadsmind.slug,
-    kicker: `${leadsmind.badge} · ${leadsmind.type}`.toUpperCase(),
-    title: "LeadsMind",
-    anchor: "LeadsMind CRM and LMS case study",
-    body: "An all-in-one CRM, LMS and marketing-automation platform for African businesses, with LENA, a built-in AI assistant, replacing a stack of separate tools with one workspace.",
-    tags: ["Next.js", "Supabase", "Paystack", "pgvector"],
-    viz: <LeadsMindViz />,
-    bullets: [
-      "157 API routes audited and hardened, with RLS fixes across the platform",
-      "AI suite: forecasting, ad and landing copy, course Q&A with RAG",
-      "Real OAuth publishing to LinkedIn, TikTok, YouTube, Facebook and Instagram",
-      "Billing migrated from Stripe to Paystack",
-    ],
-  },
-  {
-    reveal: "rvr",
-    slug: "velocity",
-    kicker: "OWN PRODUCT · AI CALL RECOVERY",
-    title: "Velocity",
-    body: "AI missed-call recovery and appointment booking for local businesses. I co-founded it and built the dashboard, auth and messaging integrations.",
-    tags: ["Next.js", "Node.js", "Twilio", "Resend"],
-    viz: <VelocityViz />,
-    bullets: ["Dashboard and auth for business owners", "Twilio and Resend integrations", "Live at velocity-ai.site"],
-  },
-  workCard(sentinel, "rvl", <SentinelViz />, ["Next.js", "Supabase", "Edge Functions", "OpenAI"]),
-  {
-    reveal: "rvr",
-    slug: flutron.slug,
-    kicker: flutron.kicker,
-    title: flutron.client,
-    body: flutron.cardBody,
-    tags: ["Multilingual", "Booking flow", "Pricing pages"],
-    viz: <FlutronViz />,
-    bullets: flutron.cardBullets,
-  },
-  workCard(pulse, "rvl", <PulseViz />, ["Next.js", "Supabase", "pgvector", "OpenAI"]),
-  {
-    reveal: "rvr",
-    slug: "world-teachers-academy",
-    kicker: "EDTECH · JOB PORTAL",
-    title: "World Teachers Academy",
-    body: "A Next.js and Supabase site for a South African teacher certification and placement business, with a job portal that captures each candidate as a lead before they apply.",
-    tags: ["Next.js", "Supabase", "Vercel", "Resend"],
-    viz: <WtaViz />,
-    bullets: [
-      "Nightly job ingestion from Adzuna and Reed into Supabase",
-      "Lead capture built into the apply flow",
-      "Database-backed blog replacing hardcoded template content",
-    ],
-  },
-];
+    </article>
+  );
+}
 
 export default function Work() {
   return (
-    <section id="work" className="wrap" style={{ paddingTop: 96, paddingBottom: 40 }}>
-      <div className="eyebrow rv">02 / Selected work</div>
-      <h2 className="h2 rv d1">Products I&apos;ve built and shipped</h2>
+    <ShowcaseReveal>
+      <div className="wrap">
+        <header className="sw-intro sw-reveal">
+          <div className="sw-intro-top"><span className="sw-kicker">02 / Selected work</span><span className="sw-count">{String(showcase.length).padStart(2, "0")} PROJECTS / CLIENT · OWN · CONCEPT</span></div>
+          <h2 id="work-title">Products I&apos;ve imagined,<br /> engineered <em>&amp; shipped.</em></h2>
+          <div className="sw-intro-bottom"><p>From AI-powered SaaS platforms to production-ready digital experiences — here&apos;s a closer look at what I&apos;ve been building.</p><span className="sw-scroll-cue" aria-hidden="true">Explore the collection <span>↓</span></span></div>
+          <nav className="sw-index" aria-label="Selected projects"><ol>{showcase.map((p, i) => <li key={p.slug}><a href={`#work-${p.slug}`}><span>{number(i)}</span>{p.title}</a></li>)}</ol></nav>
+        </header>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 28, marginTop: 48 }}>
-        {projects.map((p) => (
-          <div key={p.title} className={`work ${p.reveal}`} style={{ display: "flex", flexWrap: "wrap", gap: 36 }}>
-            <div className="wcol">
-              <div className="mono" style={{ fontSize: 13, color: "#9A9DA6" }}>
-                {p.kicker}
-              </div>
-              <h3 className="disp wtitle">
-                <a className="tlink" href={`/case-studies/${p.slug}`}>
-                  {p.title}
-                </a>
-              </h3>
-              <p style={{ margin: 0, color: "#9A9DA6" }}>{p.body}</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 22 }}>
-                {p.tags.map((t) => (
-                  <span key={t} className="pill">
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <a
-                className="ghost-btn wcta mono"
-                href={`/case-studies/${p.slug}`}
-                data-track="cta_click"
-                data-track-location="home-work"
-              >
-                Read case study<span className="sr-only">: {p.anchor ?? `${p.title} case study`}</span> →
-              </a>
-            </div>
-            <div className="wcol wviz">
-              {p.viz}
-              {p.bullets.map((b) => (
-                <div key={b} className="bl">
-                  {b}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="sw-gallery">{showcase.map((project, index) => <Project key={project.slug} project={project} index={index} />)}</div>
+
+        <footer className="sw-outro sw-reveal"><div><span className="sw-kicker">Your next chapter</span><h3>Something worth<br />building together.</h3></div><div><p>Have a product in mind? Let&apos;s give it a place here.</p><Link className="sw-contact" href="/contact" data-track="cta_click" data-track-location="home-work-outro">Start a conversation <Arrow /></Link><Link className="sw-all" href="/case-studies">All case studies <Arrow /></Link></div></footer>
       </div>
-    </section>
+    </ShowcaseReveal>
   );
 }
