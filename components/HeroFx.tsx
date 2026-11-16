@@ -6,8 +6,8 @@ import { useEffect } from "react";
  * Pointer effects for the homepage hero (renders nothing).
  * - data-off on #top while the hero is off-screen, so its ambient CSS loops pause.
  * - Fine pointers with motion allowed: one pointermove listener and one rAF loop (lerped, stops when settled)
- *   drive the floating cards' parallax ([data-depth], px at the screen edge), the spotlight, and a small
- *   magnetic pull on [data-magnetic] (max 8px, within 90px of the button). Transforms only.
+ *   drive the floating cards' parallax ([data-depth], px at the screen edge) and a small magnetic pull on
+ *   [data-magnetic] (max 8px, within 90px of the button). Transforms only.
  */
 export default function HeroFx() {
   useEffect(() => {
@@ -26,22 +26,17 @@ export default function HeroFx() {
 
     const cards = [...hero.querySelectorAll<HTMLElement>("[data-depth]")].map((el) => ({ el, k: Number(el.dataset.depth) }));
     const mags = [...hero.querySelectorAll<HTMLElement>("[data-magnetic]")].map((el) => ({ el, tx: 0, ty: 0, x: 0, y: 0 }));
-    const spot = hero.querySelector<HTMLElement>(".hero-spot");
     const MAG = 8;
     const REACH = 90;
 
     let px = 0, py = 0, cx = 0, cy = 0; // parallax target / current, -1..1
-    let sx = 0, sy = 0, ssx = 0, ssy = 0; // spotlight target / current, px in the hero
-    let raf = 0, spotOn = false;
+    let raf = 0;
 
     const render = () => {
       cx += (px - cx) * 0.08;
       cy += (py - cy) * 0.08;
-      ssx += (sx - ssx) * 0.12;
-      ssy += (sy - ssy) * 0.12;
-      let moving = Math.abs(px - cx) > 0.001 || Math.abs(py - cy) > 0.001 || Math.abs(sx - ssx) > 0.5 || Math.abs(sy - ssy) > 0.5;
+      let moving = Math.abs(px - cx) > 0.001 || Math.abs(py - cy) > 0.001;
       for (const { el, k } of cards) el.style.transform = `translate3d(${(cx * k).toFixed(2)}px,${(cy * k).toFixed(2)}px,0)`;
-      if (spot) spot.style.transform = `translate3d(${ssx.toFixed(1)}px,${ssy.toFixed(1)}px,0)`;
       for (const m of mags) {
         m.x += (m.tx - m.x) * 0.18;
         m.y += (m.ty - m.y) * 0.18;
@@ -58,16 +53,6 @@ export default function HeroFx() {
       if (e.pointerType === "touch" || hero.dataset.off !== undefined) return;
       px = (e.clientX / window.innerWidth - 0.5) * 2;
       py = (e.clientY / window.innerHeight - 0.5) * 2;
-      const r = hero.getBoundingClientRect();
-      sx = e.clientX - r.left;
-      sy = e.clientY - r.top;
-      if (!spotOn && spot) {
-        // first move: jump there instead of sweeping in from the corner
-        ssx = sx;
-        ssy = sy;
-        spot.dataset.on = "";
-        spotOn = true;
-      }
       for (const m of mags) {
         const b = m.el.getBoundingClientRect();
         const dx = e.clientX - (b.left + b.width / 2);
@@ -81,8 +66,6 @@ export default function HeroFx() {
     const leave = () => {
       px = py = 0;
       for (const m of mags) m.tx = m.ty = 0;
-      if (spot) delete spot.dataset.on;
-      spotOn = false;
       kick();
     };
 

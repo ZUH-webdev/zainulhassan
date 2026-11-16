@@ -1,116 +1,70 @@
-import { Fragment } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { PHOTO, external, SITE } from "@/lib/site";
+import AboutReveal from "./about/AboutReveal";
+import "./about/about-feature.css";
 
-const words = ["Hi,", "I'm", "Zain."];
-const role = "Senior Full Stack Developer · AI SaaS";
-const facts = ["Pakistan", "Africa · US · MENA", "4+ years"];
+function Arrow() {
+  return <svg className="abx-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>;
+}
+
+function UpworkJourney() {
+  return (
+    <div className="abx-journey abx-reveal">
+      <div className="abx-journey-header"><h3>Built on trust.</h3><a href={SITE.upwork} {...external} className="abx-link" data-track="upwork_click" data-track-location="about" aria-label="View my Upwork journey (opens in a new tab)">The journey on Upwork <Arrow /></a></div>
+      <ol className="abx-progression" aria-label="My Upwork journey">
+        <li><span className="abx-meta">The starting point</span><strong>Rising Talent</strong></li>
+        <li><span className="abx-meta">The progression</span><strong>Top Rated</strong></li>
+        <li><span className="abx-meta">The standard I maintain</span><strong>100% <span>Job Success</span></strong></li>
+      </ol>
+    </div>
+  );
+}
 
 export default function About() {
   return (
-    <section
-      id="about"
-      className="wrap"
-      style={{ paddingTop: 96, paddingBottom: 40, display: "flex", flexWrap: "wrap", gap: 64, alignItems: "center" }}
-    >
-      <div className="awrap">
-        <div className="ab1">
-          <div className="badge abf">
-            <span className="astar">★</span> Top Rated
+    <AboutReveal>
+      <div className="wrap">
+        <header className="abx-header abx-reveal">
+          <div className="abx-topline"><span className="abx-eyebrow">06 / About</span><span className="abx-meta">The person behind the products</span></div>
+          <h2 id="about-heading">Behind every product,<br /> there&apos;s a <span>builder.</span></h2>
+        </header>
+
+        <div className="abx-editorial">
+          <figure className="abx-portrait abx-reveal">
+            <div className="abx-image-frame">
+              <Image src={PHOTO.src} alt="Zain Ul Hassan, Senior Full Stack Developer and AI SaaS Engineer" fill sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1199px) 56vw, 640px" className="abx-image" />
+            </div>
+            <figcaption><span>Zain Ul Hassan</span><span>Full stack / AI SaaS</span></figcaption>
+          </figure>
+
+          <div className="abx-identity abx-reveal">
+            <span className="abx-meta abx-hello">Hi, I&apos;m</span>
+            <h3>Zain<br />Ul Hassan<span>.</span></h3>
+            <p className="abx-role">Senior Full Stack Developer<br /><span>AI SaaS Engineer</span></p>
+            <dl className="abx-details">
+              <div><dt>Based in</dt><dd>Pakistan</dd></div>
+              <div><dt>Working with</dt><dd>Founders &amp; teams<br />Africa · US · MENA</dd></div>
+            </dl>
+            <div className="abx-principle"><span className="abx-meta">A simple promise</span><p>Say what I will deliver.<br />Then deliver it.</p></div>
           </div>
         </div>
-        <div className="ab2">
-          <div className="badge abf">
-            <span className="adot"></span> 100% Job Success
+
+        <div className="abx-story abx-reveal">
+          <div className="abx-story-lead"><span className="abx-meta">From interfaces to entire products</span><h3>I started with the front end.<br />I kept following the product.</h3></div>
+          <div className="abx-story-copy">
+            <p>What began with interfaces grew into the systems behind them: multi-tenant architecture, AI integrations and payments. Today, I build SaaS with Next.js, Supabase and the OpenAI and Claude APIs, working with founders and teams across Africa, the US and MENA.</p>
+            <p>Client work like <Link className="abx-inline" href="/case-studies/leadsmind">LeadsMind</Link> sits alongside products of my own, including <Link className="abx-inline" href="/case-studies/velocity">Velocity</Link>, which I co-founded. Both keep me close to the same question: how does this become something people can actually use?</p>
           </div>
         </div>
-        <div className="pflt">
-          <span className="tz tz1" aria-hidden="true"></span>
-          <span className="tz tz2" aria-hidden="true"></span>
-          <span className="tz tz3" aria-hidden="true"></span>
-          <span className="tz tz4" aria-hidden="true"></span>
-          <div className="ptilt">
-            <div className="photo">
-              <Image
-                src={PHOTO.src}
-                alt="Zain Ul Hassan, Senior Full Stack Developer"
-                fill
-                sizes="(max-width: 899px) 320px, 440px"
-                className="photo-img"
-              />
-            </div>
-            <div className="aring" aria-hidden="true">
-              <i></i>
-            </div>
-            <div className="aring r2" aria-hidden="true">
-              <i></i>
-            </div>
-          </div>
-        </div>
+
+        <UpworkJourney />
+
+        <footer className="abx-footer abx-reveal">
+          <div><span className="abx-meta">Still learning. Still building.</span><p>I&apos;m finishing a BS in Software Engineering<br className="abx-desktop-break" /> and sharing what I learn as I build.</p></div>
+          <div className="abx-social"><a href={SITE.linkedin} {...external} className="abx-link abx-link-lime" data-track="linkedin_click" data-track-location="about" aria-label="Follow my development journey on LinkedIn (opens in a new tab)">Follow the build on LinkedIn <Arrow /></a>{SITE.youtube && <a href={SITE.youtube} {...external} className="abx-link" aria-label="YouTube (opens in a new tab)">Watch on YouTube <Arrow /></a>}</div>
+        </footer>
       </div>
-      <div className="atext">
-        <div className="eyebrow rv">06 / About</div>
-        <h2 className="h2 ahead" style={{ marginBottom: 14 }}>
-          {words.map((w, i) => (
-            <Fragment key={w}>
-              {i > 0 && " "}
-              <span className="aw" style={{ "--i": i } as React.CSSProperties}>
-                <span>{w}</span>
-              </span>
-            </Fragment>
-          ))}
-          <svg className="hand" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 11V6a2 2 0 0 0-4 0" />
-            <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-            <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-          </svg>
-          <span className="auline"></span>
-        </h2>
-        <div className="arole mono" style={{ "--ch": role.length } as React.CSSProperties}>
-          <span className="atype">{role}</span>
-          <span className="acur" aria-hidden="true"></span>
-        </div>
-        <p className="rv d1" style={{ margin: "0 0 18px", color: "#9A9DA6" }}>
-          I&apos;m a senior full stack developer based in Pakistan, working with founders and teams across Africa,
-          the US and the MENA region.
-        </p>
-        <p className="rv d2" style={{ margin: "0 0 18px", color: "#9A9DA6" }}>
-          I started on Upwork as a Rising Talent and became <mark className="hl">Top Rated</mark> by keeping a{" "}
-          <mark className="hl">100% Job Success Score</mark>, which comes down to one habit:{" "}
-          <mark className="hl">say what I will deliver, then deliver it</mark>.
-        </p>
-        <p className="rv d3" style={{ margin: 0, color: "#9A9DA6" }}>
-          Alongside client work I build my own products and share the process on{" "}
-          <a
-            className="alnk"
-            href={SITE.linkedin}
-            {...external}
-            data-track="linkedin_click"
-            data-track-location="about"
-            aria-label="LinkedIn (opens in a new tab)"
-          >
-            LinkedIn
-          </a>
-          {SITE.youtube && (
-            <>
-              {" "}
-              and{" "}
-              <a className="alnk" href={SITE.youtube} {...external} aria-label="YouTube (opens in a new tab)">
-                YouTube
-              </a>
-            </>
-          )}
-          . I&apos;m also finishing a BS in Software Engineering.
-        </p>
-        <div className="facts">
-          {facts.map((f) => (
-            <span key={f} className="fact mono">
-              {f}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
+    </AboutReveal>
   );
 }

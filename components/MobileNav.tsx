@@ -5,28 +5,23 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import HireButton from "@/components/hire/HireButton";
+import { isUnder, NAV_CHATBOT, NAV_LINKS, NAV_SERVICES } from "@/components/nav/links";
 import { socialLinks } from "@/components/social";
 import { external, mailto, SITE } from "@/lib/site";
 
-const items = [
-  { href: "/services", label: "Services", active: (p: string) => p.startsWith("/services") },
-  { href: "/case-studies", label: "Case studies", active: (p: string) => p.startsWith("/case-studies") },
-  { href: "/blog", label: "Blog", active: (p: string) => p.startsWith("/blog") },
-  { href: "/about", label: "About", active: (p: string) => p === "/about" },
-  { href: "/contact", label: "Contact", active: (p: string) => p === "/contact" },
-];
-
-const starPath = "M24 2 C25 15 33 23 46 24 C33 25 25 33 24 46 C23 33 15 25 2 24 C15 23 23 15 24 2 Z";
 const FOCUSABLE = 'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const DESKTOP = "(min-width: 1024px)";
 
 const noopSubscribe = () => () => {};
 const useIsClient = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-/** Hamburger + full-screen menu for viewports below 1024px. */
+/**
+ * Menu trigger + full-screen overlay for viewports below 1024px. The overlay is portaled to <body>,
+ * locks page scroll, makes the page behind it inert, traps focus and closes on Escape, backdrop tap,
+ * link selection, route change, or when the viewport grows to desktop size.
+ */
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
-  const [origin, setOrigin] = useState({ x: "100%", y: "0px" });
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
   const isClient = useIsClient();
@@ -39,14 +34,6 @@ export default function MobileNav() {
     if (open) setOpen(false);
   }
 
-  const toggle = () => {
-    if (!open && btnRef.current) {
-      const r = btnRef.current.getBoundingClientRect();
-      setOrigin({ x: `${r.left + r.width / 2}px`, y: `${r.top + r.height / 2}px` });
-    }
-    setOpen((o) => !o);
-  };
-
   // Scroll lock, inert background, focus in/out.
   useEffect(() => {
     const html = document.documentElement;
@@ -55,8 +42,7 @@ export default function MobileNav() {
       html.style.setProperty("--sbw", `${window.innerWidth - html.clientWidth}px`);
       html.classList.add("menu-open");
       behind.forEach((el) => (el.inert = true));
-      const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-      first?.focus({ preventScroll: true });
+      panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
     } else {
       const wasOpen = html.classList.contains("menu-open");
       html.classList.remove("menu-open");
@@ -111,32 +97,24 @@ export default function MobileNav() {
     setOpen(false);
   };
 
+  const tab = open ? undefined : -1;
+
   const panel = (
     <div
       id="mobile-menu"
       ref={panelRef}
       className={`mm${open ? " open" : ""}`}
       aria-hidden={!open}
-      style={{ "--mx": origin.x, "--my": origin.y } as CSSProperties}
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
-      <svg className="mstar" width="220" height="220" viewBox="0 0 48 48" aria-hidden="true">
-        <path d={starPath} fill="#ECEAE4" />
-      </svg>
       <div className="minner">
         <nav aria-label="Mobile">
           <ol className="mlinks">
-            {items.map((it, i) => {
-              const active = it.active(pathname);
+            {NAV_LINKS.map((it, i) => {
+              const active = isUnder(pathname, it.href);
               return (
                 <li key={it.href} style={{ "--i": i } as CSSProperties}>
-                  <Link
-                    href={it.href}
-                    className="mlink"
-                    aria-current={active ? "page" : undefined}
-                    tabIndex={open ? undefined : -1}
-                    onClick={(e) => onLink(e, it.href)}
-                  >
+                  <Link href={it.href} className="mlink" aria-current={pathname === it.href ? "page" : undefined} tabIndex={tab} onClick={(e) => onLink(e, it.href)}>
                     <span className="midx mono" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")}
                     </span>
@@ -147,44 +125,48 @@ export default function MobileNav() {
               );
             })}
           </ol>
+          <div className="mserv" style={{ "--i": NAV_LINKS.length } as CSSProperties}>
+            <div className="mserv-h mono">Services</div>
+            <ul className="mserv-l">
+              {[...NAV_SERVICES, NAV_CHATBOT].map((s) => (
+                <li key={s.slug}>
+                  <a href={`/services/${s.slug}`} tabIndex={tab} onClick={() => setOpen(false)}>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </nav>
-        <div className="mfoot" style={{ "--i": items.length } as CSSProperties}>
+        <div className="mfoot" style={{ "--i": NAV_LINKS.length + 1 } as CSSProperties}>
           <HireButton
             source="mobile-menu"
             href="/hire"
             returnFocusTo="button.burger"
-            className="shine mcta"
-            tabIndex={open ? undefined : -1}
+            className="mcta"
+            tabIndex={tab}
             data-track="cta_click"
             data-track-location="mobile-menu"
             onClick={() => setOpen(false)}
           >
-            Start a project
+            <span>Hire me</span>
+            <span className="mcta-ar" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </span>
           </HireButton>
-          <a
-            href={mailto}
-            className="memail mono"
-            tabIndex={open ? undefined : -1}
-            data-track="email_click"
-            data-track-location="mobile-menu"
-          >
-            {SITE.email}
-          </a>
-          <div className="msoc">
-            {socialLinks.map(({ label, href, aria, external: ext, track, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={aria}
-                className="msocl"
-                tabIndex={open ? undefined : -1}
-                data-track={track}
-                data-track-location="mobile-menu"
-                {...(ext ? external : {})}
-              >
-                <Icon size={20} />
-              </a>
-            ))}
+          <div className="mmeta">
+            <a href={mailto} className="memail mono" tabIndex={tab} data-track="email_click" data-track-location="mobile-menu">
+              {SITE.email}
+            </a>
+            <div className="msoc">
+              {socialLinks.map(({ label, href, aria, external: ext, track, Icon }) => (
+                <a key={label} href={href} aria-label={aria} className="msocl" tabIndex={tab} data-track={track} data-track-location="mobile-menu" {...(ext ? external : {})}>
+                  <Icon size={18} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -200,11 +182,16 @@ export default function MobileNav() {
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        onClick={toggle}
+        onClick={() => setOpen((o) => !o)}
       >
-        <span></span>
-        <span></span>
-        <span></span>
+        <span className="burger-t" aria-hidden="true">
+          <span>Menu</span>
+          <span>Close</span>
+        </span>
+        <span className="burger-i" aria-hidden="true">
+          <i></i>
+          <i></i>
+        </span>
       </button>
       {isClient && createPortal(panel, document.body)}
     </>
