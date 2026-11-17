@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["leadsmind", "velocity", "sentinel", "flutron", "pulse", "world-teachers-academy"];
+const slugs = ["leadsmind", "velocity", "sentinel", "pulse", "world-teachers-academy", "flutron"];
 
 test("every project keeps a working case study link and a real screenshot", async ({ page, request }) => {
   const errors: string[] = [];
