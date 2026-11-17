@@ -37,7 +37,7 @@
 }
 
 /* ---------- intro ---------- */
-.sw-kicker, .sw-count, .sw-meta, .sw-category, .sw-role > span, .sw-index, .sw-scroll-cue, .sw-moon, .sw-live {
+.sw-kicker, .sw-count, .sw-meta, .sw-category, .sw-role > span, .sw-index, .sw-scroll-cue, .sw-moon {
   font-family: var(--sw-mono);
   font-weight: 400;
   letter-spacing: .065em;
@@ -113,11 +113,8 @@
 .sw-cta { position: relative; display: inline-flex; align-items: center; gap: 16px; min-height: 52px; padding: 0 22px 0 26px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 7%, #0c0e12); color: var(--sw-text); font-size: 14px; font-weight: 500; overflow: hidden; isolation: isolate; transition: color .35s, border-color .35s, box-shadow .35s; }
 .sw-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--acc); transform: translateY(101%); transition: transform .45s var(--sw-ease); }
 .sw-cta .sw-arrow { width: 18px; height: 18px; color: var(--acc); transition: transform .3s, color .35s; }
-.sw-live { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #9aa0ac; font-size: 11px; }
-.sw-live .sw-arrow { width: 13px; height: 13px; }
-.sw-live:hover { color: var(--sw-text); }
 .sw-arrow { flex-shrink: 0; transition: transform .3s; }
-.sw :is(.sw-cta,.sw-live,.sw-contact,.sw-all):hover .sw-arrow { transform: translate(3px,-3px); }
+.sw :is(.sw-cta,.sw-contact,.sw-all):hover .sw-arrow { transform: translate(3px,-3px); }
 
 /* ---------- the orbit stage ---------- */
 .sw-stage { position: relative; width: 100%; aspect-ratio: 1600 / 1040; container-type: inline-size; isolation: isolate; --tx: 0; --ty: 0; }

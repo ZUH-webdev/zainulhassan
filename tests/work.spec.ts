@@ -14,11 +14,9 @@ test("every project keeps a working case study link and a real screenshot", asyn
   // No placeholder frames: every screenshot in content/work/showcase.ts exists in /public.
   await expect(section.locator(".sw-missing")).toHaveCount(0);
   await expect(section.locator(".sw-img img")).toHaveCount(6);
-  // Live links open in a new tab safely.
-  const live = section.locator(".sw-live");
-  expect(await live.evaluateAll((nodes) => nodes.map((n) => [n.getAttribute("target"), n.getAttribute("rel")]))).toEqual(
-    Array.from({ length: await live.count() }, () => ["_blank", "noopener noreferrer"]),
-  );
+  // The homepage never sends visitors to the products' own sites; only to the case studies.
+  await expect(section.locator(".sw-live")).toHaveCount(0);
+  await expect(section.locator('a[target="_blank"]')).toHaveCount(0);
   await ctas.first().focus();
   await expect(ctas.first()).toBeFocused();
   expect(await ctas.first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");

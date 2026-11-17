@@ -5,7 +5,6 @@ import OrbitStage from "@/components/work/OrbitStage";
 import ProjectViewer from "@/components/work/ProjectViewer";
 import ShowcaseReveal from "@/components/work/ShowcaseReveal";
 import { ownershipLabel, showcase, type ShowcaseProject } from "@/content/work/showcase";
-import { external } from "@/lib/site";
 import "./work/work.css";
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
@@ -19,7 +18,6 @@ function Arrow() {
 function ProjectLinks({ project }: { project: ShowcaseProject }) {
   return <div className="sw-links">
     <Link href={project.href} className="sw-cta" data-track="cta_click" data-track-location="home-work"><span>Explore the case study<span className="sr-only">: {project.anchor}</span></span><Arrow /></Link>
-    {project.live && <a className="sw-live" href={project.live.href} {...external} data-track="case_study_site_click" data-track-location="home-work">{project.live.label}<Arrow /><span className="sr-only"> (opens in a new tab)</span></a>}
   </div>;
 }
 

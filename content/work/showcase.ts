@@ -43,8 +43,6 @@ export type ShowcaseProject = {
   focus: string;
   /** Case study (always internal, always exists). */
   href: string;
-  /** The product's own site, when it is public. */
-  live?: { label: string; href: string };
   /** Short facts shown as a mono detail strip; taken from the case-study data. */
   facts: string[];
   /** Accessible name for the case-study link. */
@@ -88,7 +86,6 @@ export const showcase: ShowcaseProject[] = [
     accent: "#9b7bff",
     focus: "88% 50%",
     href: `/case-studies/${leadsmind.slug}`,
-    live: leadsmind.officialSite,
     facts: ["Multi-tenant architecture", "LENA AI assistant", "Stripe to Paystack migration"],
     anchor: "LeadsMind CRM and LMS case study",
   },
@@ -105,7 +102,6 @@ export const showcase: ShowcaseProject[] = [
     accent: "#4fe3c1",
     focus: "50% 50%",
     href: `/case-studies/${velocity.slug}`,
-    live: { label: new URL(velocity.link!.href).host, href: velocity.link!.href },
     facts: ["Co-founder", "Missed call → AI follow-up → booked", "Live product"],
     anchor: "Velocity case study",
   },
@@ -167,7 +163,6 @@ export const showcase: ShowcaseProject[] = [
     accent: "#3fb8ff",
     focus: "55% 50%",
     href: `/case-studies/${flutron.slug}`,
-    live: { label: new URL(flutron.siteUrl).host, href: flutron.siteUrl },
     facts: flutron.cardBullets,
     anchor: "Flutron case study",
   },
