@@ -1,5 +1,3 @@
-import ProcessSteps from "./ProcessSteps";
-
 const defaultSteps = [
   {
     title: "Discovery call",
@@ -84,12 +82,11 @@ export default function Process({
             <b></b>
           </i>
         </div>
-        <ProcessSteps>
+        <div className="psteps">
           {steps.map((s, i) => (
             <div key={s.title} className="pstep">
               <div className="pdot"></div>
               <div className="pcard">
-                <span className="pglow" aria-hidden="true"></span>
                 <div className="pnum" aria-hidden="true"></div>
                 <div className="prow">
                   <svg className="pic" viewBox="0 0 24 24" aria-hidden="true">
@@ -105,7 +102,7 @@ export default function Process({
               </div>
             </div>
           ))}
-        </ProcessSteps>
+        </div>
       </div>
     </section>
   );
