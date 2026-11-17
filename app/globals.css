@@ -1183,14 +1183,25 @@ input,select,textarea{font-size:16px}
 .cc-card:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 @media (max-width:767px){.cc{grid-template-columns:minmax(0,1fr)}}
 
-/* ---------- floating WhatsApp button (components/WhatsAppFab.tsx) ---------- */
-@keyframes waIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.wa-fab{position:fixed;right:max(20px,calc(env(safe-area-inset-right) + 12px));bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));z-index:40;width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ac);color:#0A0B0D;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(10,11,13,.35);animation:waIn .5s cubic-bezier(.2,.8,.2,1) 1.2s backwards;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s}
-@media (hover:hover) and (pointer:fine){.wa-fab:hover{transform:translateY(-3px)}}
-.wa-fab:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
+/* ---------- floating "Book a 30-min call" button (components/BookCallFab.tsx) ---------- */
+@keyframes bkIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.bk-fab{position:fixed;right:max(20px,calc(env(safe-area-inset-right) + 12px));bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px));z-index:40;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:6px 6px 6px 22px;border-radius:999px;background:var(--ac);color:#0A0B0D;font-size:16px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(10,11,13,.35);animation:bkIn .5s cubic-bezier(.2,.8,.2,1) 1.2s backwards;transition:opacity .25s ease,transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s}
+.bk-fab-i{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0A0B0D;color:var(--ac);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.bk-fab-short{display:none}
+@media (max-width:479px){
+  .bk-fab{min-height:48px;padding-left:18px;gap:10px;font-size:15px}
+  .bk-fab-i{width:36px;height:36px}
+  .bk-fab-long{display:none}.bk-fab-short{display:inline}
+}
+@media (hover:hover) and (pointer:fine){
+  .bk-fab:hover{transform:translateY(-3px)}
+  .bk-fab:hover .bk-fab-i{transform:rotate(-8deg)}
+}
+.bk-fab:focus-visible{outline:2px solid var(--ac);outline-offset:4px}
 /* Out of the way while the footer is on screen, and while a modal or the menu is open. */
-.wa-fab[data-away="1"],.hire-open .wa-fab,.menu-open .wa-fab{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px)}
-@media print{.wa-fab{display:none!important}}
+.bk-fab[data-away="1"],.hire-open .bk-fab,.menu-open .bk-fab{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px)}
+@media (prefers-reduced-motion:reduce){.bk-fab{animation:none}.bk-fab:hover,.bk-fab:hover .bk-fab-i{transform:none}}
+@media print{.bk-fab{display:none!important}}
 
 /* ---------- privacy policy ---------- */
 .pp-meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:24px 0 0;font-size:13px;color:#9A9DA6}
