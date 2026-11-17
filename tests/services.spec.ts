@@ -52,7 +52,7 @@ for (const width of [320, 390, 768, 820, 1024, 1440]) {
     expect(await section.locator(".ec-chart-line").evaluate((node) => getComputedStyle(node).animationName)).toBe("none");
     expect(await section.locator(".ec-dashboard").evaluate((node) => getComputedStyle(node).transform)).toBe("none");
     await expect(section.locator('a[href="/contact"]')).toBeVisible();
-    await expect(page.locator(".wa-fab")).toBeAttached();
+    await expect(page.locator(".bk-fab")).toBeAttached();
     await expect(page.locator("#work")).toBeAttached();
   });
 }

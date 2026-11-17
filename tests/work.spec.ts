@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["leadsmind", "velocity", "sentinel", "flutron", "pulse", "world-teachers-academy"];
+const slugs = ["leadsmind", "velocity", "sentinel", "pulse", "world-teachers-academy", "flutron"];
 
 test("every project keeps a working case study link and a real screenshot", async ({ page, request }) => {
   const errors: string[] = [];
@@ -14,11 +14,9 @@ test("every project keeps a working case study link and a real screenshot", asyn
   // No placeholder frames: every screenshot in content/work/showcase.ts exists in /public.
   await expect(section.locator(".sw-missing")).toHaveCount(0);
   await expect(section.locator(".sw-img img")).toHaveCount(6);
-  // Live links open in a new tab safely.
-  const live = section.locator(".sw-live");
-  expect(await live.evaluateAll((nodes) => nodes.map((n) => [n.getAttribute("target"), n.getAttribute("rel")]))).toEqual(
-    Array.from({ length: await live.count() }, () => ["_blank", "noopener noreferrer"]),
-  );
+  // The homepage never sends visitors to the products' own sites; only to the case studies.
+  await expect(section.locator(".sw-live")).toHaveCount(0);
+  await expect(section.locator('a[target="_blank"]')).toHaveCount(0);
   await ctas.first().focus();
   await expect(ctas.first()).toBeFocused();
   expect(await ctas.first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
@@ -46,14 +44,17 @@ for (const width of [320, 390, 768, 820, 1024, 1280, 1440]) {
       // Screenshots stay large enough to read: never narrower than two thirds of a phone, 40% of a desktop.
       expect(box.width).toBeGreaterThanOrEqual(width < 768 ? width * 0.66 : width * 0.4);
     });
-    // Screenshots are never stretched: the rendered box keeps each file's own aspect ratio.
-    const ratios = await section.locator(".sw-img img").evaluateAll((nodes) =>
+    // One uniform 16:10 frame for every project, and screenshots are cropped to fit, never stretched.
+    const frames = await section.locator(".sw-img img").evaluateAll((nodes) =>
       nodes.map((node) => {
         const img = node as HTMLImageElement;
-        return Math.abs(img.clientWidth / img.clientHeight - Number(img.getAttribute("width")) / Number(img.getAttribute("height")));
+        return { ratio: img.clientWidth / img.clientHeight, fit: getComputedStyle(img).objectFit };
       }),
     );
-    ratios.forEach((r) => expect(r).toBeLessThan(0.02));
+    frames.forEach((f) => {
+      expect(Math.abs(f.ratio - 1.6)).toBeLessThan(0.02);
+      expect(f.fit).toBe("cover");
+    });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 }

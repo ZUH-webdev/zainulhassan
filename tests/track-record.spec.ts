@@ -56,7 +56,7 @@ for (const width of [320, 390, 600, 768, 820, 1024, 1440]) {
     expect(await proof.locator(".pr-digit>span").first().evaluate(node => getComputedStyle(node).animationName)).toBe("none");
     await expect(page.locator("#services .ec-service")).toHaveCount(7);
     await expect(page.locator(".nav")).toBeAttached();
-    await expect(page.locator(".wa-fab")).toBeAttached();
+    await expect(page.locator(".bk-fab")).toBeAttached();
     await expect(page.locator("#about")).toBeAttached();
   });
 }
