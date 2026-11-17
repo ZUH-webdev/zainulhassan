@@ -46,14 +46,17 @@ for (const width of [320, 390, 768, 820, 1024, 1280, 1440]) {
       // Screenshots stay large enough to read: never narrower than two thirds of a phone, 40% of a desktop.
       expect(box.width).toBeGreaterThanOrEqual(width < 768 ? width * 0.66 : width * 0.4);
     });
-    // Screenshots are never stretched: the rendered box keeps each file's own aspect ratio.
-    const ratios = await section.locator(".sw-img img").evaluateAll((nodes) =>
+    // One uniform 16:10 frame for every project, and screenshots are cropped to fit, never stretched.
+    const frames = await section.locator(".sw-img img").evaluateAll((nodes) =>
       nodes.map((node) => {
         const img = node as HTMLImageElement;
-        return Math.abs(img.clientWidth / img.clientHeight - Number(img.getAttribute("width")) / Number(img.getAttribute("height")));
+        return { ratio: img.clientWidth / img.clientHeight, fit: getComputedStyle(img).objectFit };
       }),
     );
-    ratios.forEach((r) => expect(r).toBeLessThan(0.02));
+    frames.forEach((f) => {
+      expect(Math.abs(f.ratio - 1.6)).toBeLessThan(0.02);
+      expect(f.fit).toBe("cover");
+    });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 }

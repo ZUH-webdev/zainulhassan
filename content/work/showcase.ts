@@ -23,9 +23,6 @@ export type ProjectImage = {
   alt: string;
 };
 
-/** One composition per project; the component gives each one its own layout. */
-export type Layout = "stage" | "split" | "scan" | "editorial" | "signal" | "overlay";
-
 export type ShowcaseProject = {
   slug: string;
   title: string;
@@ -36,7 +33,14 @@ export type ShowcaseProject = {
   description: string;
   tags: string[];
   image: ProjectImage;
-  layout: Layout;
+  /**
+   * Every project shares one composition: the screenshot sits in a uniform 16:10 frame inside
+   * its orbit rings. `accent` tints the rings, glow and markers; `focus` is the CSS
+   * object-position that keeps the important part of the screenshot inside the frame
+   * (the full image is always one click away in the viewer).
+   */
+  accent: string;
+  focus: string;
   /** Case study (always internal, always exists). */
   href: string;
   /** The product's own site, when it is public. */
@@ -81,7 +85,8 @@ export const showcase: ShowcaseProject[] = [
       "An all-in-one business platform bringing CRM, LMS, marketing automation and AI-powered workflows into one intelligent workspace.",
     tags: ["Next.js", "Supabase", "PostgreSQL", "Paystack", "pgvector"],
     image: projectImages.leadsmind,
-    layout: "stage",
+    accent: "#9b7bff",
+    focus: "88% 50%",
     href: `/case-studies/${leadsmind.slug}`,
     live: leadsmind.officialSite,
     facts: ["Multi-tenant architecture", "LENA AI assistant", "Stripe to Paystack migration"],
@@ -97,7 +102,8 @@ export const showcase: ShowcaseProject[] = [
       "An AI-powered missed-call recovery and appointment-booking platform designed to help businesses turn missed opportunities into booked appointments.",
     tags: ["Next.js", "Node.js", "Twilio", "Resend"],
     image: projectImages.velocity,
-    layout: "split",
+    accent: "#4fe3c1",
+    focus: "50% 50%",
     href: `/case-studies/${velocity.slug}`,
     live: { label: new URL(velocity.link!.href).host, href: velocity.link!.href },
     facts: ["Co-founder", "Missed call → AI follow-up → booked", "Live product"],
@@ -112,7 +118,8 @@ export const showcase: ShowcaseProject[] = [
     description: "A security auditing experience designed to identify exposed data, weak access policies and vulnerable endpoints in Supabase and PostgreSQL applications.",
     tags: ["Next.js", "Supabase", "Edge Functions", "OpenAI"],
     image: projectImages.sentinel,
-    layout: "scan",
+    accent: "#ff6a2b",
+    focus: "50% 0%",
     href: `/case-studies/${sentinel.slug}`,
     facts: sentinel.features.slice(0, 3).map((f) => f.title),
     anchor: "Sentinel case study",
@@ -126,7 +133,8 @@ export const showcase: ShowcaseProject[] = [
     description: "A multilingual booking experience for a drone light show company, transforming a complex, high-ticket service into an accessible customer journey.",
     tags: ["Multilingual", "Booking flow", "Pricing pages"],
     image: projectImages.flutron,
-    layout: "editorial",
+    accent: "#3fb8ff",
+    focus: "55% 50%",
     href: `/case-studies/${flutron.slug}`,
     live: { label: new URL(flutron.siteUrl).host, href: flutron.siteUrl },
     facts: flutron.cardBullets,
@@ -141,7 +149,8 @@ export const showcase: ShowcaseProject[] = [
     description: "An AI-powered feedback intelligence platform that transforms scattered customer feedback into prioritized product decisions.",
     tags: ["Next.js", "Supabase", "pgvector", "OpenAI"],
     image: projectImages.pulse,
-    layout: "signal",
+    accent: "#f5c451",
+    focus: "50% 0%",
     href: `/case-studies/${pulse.slug}`,
     facts: pulse.features.slice(0, 3).map((f) => f.title),
     anchor: "Pulse case study",
@@ -156,7 +165,8 @@ export const showcase: ShowcaseProject[] = [
       "A Next.js and Supabase-powered platform connecting teacher certification, recruitment, and job applications through an integrated digital experience.",
     tags: ["Next.js", "Supabase", "Vercel", "Resend"],
     image: projectImages["world-teachers-academy"],
-    layout: "overlay",
+    accent: "#ff3b4e",
+    focus: "50% 60%",
     href: `/case-studies/${wta.slug}`,
     facts: ["Nightly job ingestion from Adzuna and Reed", "Lead capture inside the apply flow", "Database-backed blog"],
     anchor: "World Teachers Academy case study",
