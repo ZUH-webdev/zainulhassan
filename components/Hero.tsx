@@ -1,124 +1,115 @@
-import Link from "next/link";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { BOOKING_LABEL } from "@/components/ContactActions";
-import HeroConsole from "@/components/HeroConsole";
 import HeroFx from "@/components/HeroFx";
+import HeroStage, { type StageItem } from "@/components/hero/HeroStage";
 import HireButton from "@/components/hire/HireButton";
-import { CalendarIcon } from "@/components/icons";
-import { SITE, external } from "@/lib/site";
+import { ownershipLabel, showcase } from "@/content/work/showcase";
+import { PHOTO, SITE, external } from "@/lib/site";
+import "./hero/hero.css";
 
 /**
- * Homepage hero: editorial split. Left, the pitch (status, h1, sub-heading), the action (two buttons and the
- * booking link) and a credibility strip. Right, the product console (HeroConsole). DOM order = reading order;
- * below 1100px the two stack.
+ * Homepage hero, on white. The h1 runs the full width of the page; below it, the offer and the two ways to
+ * start (left) sit beside real shipped products and what was engineered in each (HeroStage, right).
+ * DOM order = reading order; below 1100px everything stacks.
  *
- * Atmosphere (aria-hidden, static): a fine architectural grid, one radial light behind the console, and grain.
- * Entrance: the copy rises in one stagger set by `--d` (done by ~900ms). The h1 lines only move (no opacity),
- * so the h1 paints on the first frame and stays the LCP element. Styles: globals.css "hero".
+ * Entrance: the h1 lines only move (no opacity), so the h1 paints on the first frame. Styles: hero/hero.css.
  */
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-const Arrow = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12h13M13 6l6 6-6 6" />
-  </svg>
-);
+/** Shipped products only: concept projects stay in the work gallery. Order = running order. */
+const STAGE = ["leadsmind", "velocity", "world-teachers-academy", "flutron"];
 
-/** Same facts as TRUST in lib/site.ts, set as value + caption. */
-const PROOF = [
-  { v: "Top Rated", k: "on Upwork" },
-  { v: "100%", k: "Job Success" },
-  { v: "4+ years", k: "shipping products" },
-];
+const items: StageItem[] = STAGE.map((slug) => {
+  const p = showcase.find((s) => s.slug === slug)!;
+  return {
+    slug,
+    title: p.title,
+    kind: ownershipLabel(p.ownership),
+    role: p.role,
+    facts: p.facts,
+    href: p.href,
+    anchor: p.anchor,
+    src: p.image.src,
+    alt: p.image.alt,
+    focus: p.focus,
+  };
+});
 
 export default function Hero() {
   return (
     <header id="top" className="hero">
-      <div className="hero-atmo" aria-hidden="true">
-        <i className="hero-grid" />
-        <i className="hero-light" />
-        <i className="hero-grain" />
-      </div>
       <HeroFx />
-
       <div className="wrap hero-in">
-        <div className="hero-copy">
-          <p className="hero-status mono hx" style={d(0)}>
-            <span className="live-dot" />
-            Open for select projects
-          </p>
-
-          <h1 className="h1 hero-h1">
-            <span className="h1-l h1-a">
-              <span className="h1-w" style={d(60)}>
-                From idea
-              </span>{" "}
-              <span className="h1-w" style={d(120)}>
-                to <em>revenue.</em>
-              </span>
+        <h1 className="h1 hero-h1">
+          <span className="h1-l h1-a">
+            <span className="h1-w" style={d(0)}>
+              From idea
             </span>{" "}
-            <span className="h1-l h1-b">
-              <span className="h1-w" style={d(200)}>
-                I engineer the <strong>entire product.</strong>
-              </span>
+            <span className="h1-w" style={d(70)}>
+              to revenue.
             </span>
-          </h1>
+          </span>{" "}
+          <span className="h1-l h1-b">
+            <span className="h1-w" style={d(140)}>
+              I engineer the <strong>entire product.</strong>
+            </span>
+          </span>
+        </h1>
 
-          <p className="hero-sub hx" style={d(300)}>
-            I design, develop and launch AI-powered SaaS products and scalable applications, turning ambitious ideas
-            into digital products built for real business growth.
+        <div className="hero-copy">
+          <p className="hero-sub hx" style={d(220)}>
+            One senior developer for your whole SaaS: interface, database, payments, AI and launch. You talk to the
+            person writing the code, from the first call to the live product.
           </p>
 
-          <div className="hero-ctas hx" style={d(380)}>
-            {/* .mag wrappers take the magnetic pull (HeroFx) so the buttons keep their own hover transforms */}
-            <span className="mag" data-magnetic="">
-              <HireButton
-                source="hero"
-                className="shine hero-btn hero-btn-p"
-                href="/contact"
-                data-track="cta_click"
-                data-track-location="hero"
-              >
-                Let&apos;s build something
-                <span className="hero-btn-ic">
-                  <Arrow />
-                </span>
-              </HireButton>
-            </span>
-            <span className="mag" data-magnetic="">
-              <Link className="hero-btn hero-btn-s" href="/case-studies" data-track="cta_click" data-track-location="hero-work">
-                Explore my work
-              </Link>
-            </span>
+          <div className="hero-ctas hx" style={d(300)}>
+            <HireButton
+              source="hero"
+              className="hero-btn hero-btn-p"
+              href="/contact"
+              data-track="cta_click"
+              data-track-location="hero"
+            >
+              Start your project
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </HireButton>
+            <a
+              className="hero-btn hero-btn-s"
+              href={SITE.booking}
+              {...external}
+              aria-label={BOOKING_LABEL}
+              data-track="hero_book_click"
+              data-track-location="hero"
+            >
+              {SITE.bookingShortLabel}
+            </a>
           </div>
+          <p className="hero-note hx" style={d(340)}>
+            The call is 30 minutes, with no cost and no obligation.
+          </p>
 
-          <a
-            className="hero-book hx"
-            style={d(440)}
-            href={SITE.booking}
-            {...external}
-            aria-label={BOOKING_LABEL}
-            data-track="hero_book_click"
-            data-track-location="hero"
-          >
-            <CalendarIcon size={15} />
-            <span>Or {SITE.bookingLabel.charAt(0).toLowerCase() + SITE.bookingLabel.slice(1)}</span>
-            <Arrow />
-          </a>
-
-          <ul className="hero-proof hx" style={d(520)} aria-label="Track record">
-            {PROOF.map((p) => (
-              <li key={p.v}>
-                <b>{p.v}</b>
-                <span>{p.k}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="hero-who hx" style={d(420)}>
+            <Image src={PHOTO.src} alt="Zain Ul Hassan" width={128} height={128} sizes="64px" />
+            <div>
+              <p className="hero-status">
+                <span className="live-dot" aria-hidden="true" />
+                Open for select projects
+              </p>
+              <ul className="hero-proof" aria-label="Track record">
+                <li>Top Rated on Upwork</li>
+                <li>100% Job Success</li>
+                <li>4+ years shipping products</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
-        <div className="hero-visual">
-          <HeroConsole />
+        <div className="hero-visual hx" style={d(260)}>
+          <HeroStage items={items} />
         </div>
       </div>
     </header>
