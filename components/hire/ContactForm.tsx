@@ -93,7 +93,7 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
-function useTurnstile() {
+function useTurnstile(theme: "light" | "dark") {
   const ref = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const token = useRef<string | undefined>(undefined);
@@ -110,7 +110,7 @@ function useTurnstile() {
         widget.current = api.render(ref.current, {
           sitekey: TURNSTILE_KEY,
           appearance: "interaction-only",
-          theme: "dark",
+          theme,
           "refresh-expired": "auto",
           callback: (t: string) => {
             token.current = t;
@@ -127,7 +127,7 @@ function useTurnstile() {
       if (widget.current) api?.remove(widget.current);
       widget.current = null;
     };
-  }, []);
+  }, [theme]);
 
   const getToken = useCallback(async (): Promise<string | undefined> => {
     if (!TURNSTILE_KEY) return undefined;
@@ -232,7 +232,7 @@ export default function ContactForm({
   const formRef = useRef<HTMLFormElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const successHeading = useRef<HTMLHeadingElement>(null);
-  const turnstile = useTurnstile();
+  const turnstile = useTurnstile(variant === "modal" ? "light" : "dark");
 
   // Restore an unsent draft (after hydration, so the server-rendered /contact form matches),
   // then apply the service the opening button asked for: it reflects the visitor's latest choice.

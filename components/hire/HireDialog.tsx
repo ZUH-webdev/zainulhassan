@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type Pointer
 import ContactActions from "@/components/ContactActions";
 import ContactForm from "@/components/hire/ContactForm";
 import type { HirePreset } from "@/components/hire/ModalProvider";
-import { PHOTO, SITE, TRUST } from "@/lib/site";
-import "./hire.css";
+import { PHOTO, SITE } from "@/lib/site";
+import "./hire-modal.css";
 
 const EXIT_MS = 180;
 
@@ -127,41 +127,25 @@ export default function HireDialog({ open, source, preset, onRequestClose, onClo
 
           <div className="hm-scroll">
             <aside className="hm-info">
-              <div className="hm-grid" aria-hidden="true"></div>
-              <div className="hm-aura" aria-hidden="true"></div>
-              <p className="hm-eyebrow mono">Start a project</p>
+              <div className="hm-sig">
+                <Image src={PHOTO.src} alt="" width={96} height={96} sizes="48px" />
+                <p>
+                  <strong>{SITE.name}</strong>
+                  <span>Open for new projects</span>
+                </p>
+              </div>
               <h2 id="hire-title" ref={headingRef} tabIndex={-1} className="disp hm-title">
                 Tell me what you&apos;re building.
               </h2>
-              <p id="hire-desc" className="hm-desc">
-                I reply within one working day with next steps and an honest estimate.
-              </p>
-              <p className="hm-trust mono">
-                {TRUST.map((t, i) => (
-                  <span key={t}>
-                    {i > 0 && <span aria-hidden="true"> · </span>}
-                    {t}
-                  </span>
-                ))}
-              </p>
-              <div className="hm-meta">
-                {/* Desktop only; on phones the same row sits under the form (ContactForm talkFirst). */}
-                <div className="hm-talk">
-                  <p className="hm-talk-t mono">Prefer to talk first?</p>
-                  <ContactActions placement="hire-modal" compact />
-                </div>
-                <div className="hm-sig">
-                  <span className="hm-ph">
-                    <Image src={PHOTO.src} alt="" width={96} height={96} sizes="48px" />
-                  </span>
-                  <span className="hm-sigt">
-                    <span className="hm-name">{SITE.name}</span>
-                    <span className="hm-avail mono">
-                      <span className="live-dot" aria-hidden="true"></span>
-                      Open for new projects
-                    </span>
-                  </span>
-                </div>
+              <ol id="hire-desc" className="hm-next">
+                <li>I reply within one working day.</li>
+                <li>We have a short call about the product.</li>
+                <li>You get a written scope and estimate.</li>
+              </ol>
+              {/* Desktop only; on phones the same row sits under the form (ContactForm talkFirst). */}
+              <div className="hm-talk">
+                <p>Prefer to talk first?</p>
+                <ContactActions placement="hire-modal" compact />
               </div>
             </aside>
 
