@@ -9,7 +9,7 @@ import Process from "@/components/Process";
 import Services from "@/components/Services";
 import Stack from "@/components/Stack";
 import Stats from "@/components/Stats";
-import TechMarquee from "@/components/TechMarquee";
+import TechStrip from "@/components/TechStrip";
 import Testimonials from "@/components/Testimonials";
 import Work from "@/components/Work";
 import { graph, professionalServiceNode, webPageNode } from "@/lib/schema";
@@ -29,7 +29,7 @@ export default function Home() {
     <main>
       <JsonLd data={graph(professionalServiceNode(), webPageNode("/", title, description))} />
       <Hero />
-      <TechMarquee />
+      <TechStrip />
       <Stats />
       <Services />
       <Work />

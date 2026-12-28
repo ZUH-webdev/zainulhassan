@@ -249,7 +249,7 @@ test.describe("layout rules", () => {
       const proof = document.querySelector<HTMLElement>("#track-record");
       const items = [...document.querySelectorAll<HTMLElement>(".titem")].map((e) => e.getBoundingClientRect());
       const steps = [...document.querySelectorAll<HTMLElement>(".pstep")].map((e) => e.getBoundingClientRect());
-      const stats = [...document.querySelectorAll<HTMLElement>(".stat")].map((e) => e.getBoundingClientRect());
+      const stats = [...document.querySelectorAll<HTMLElement>(".pn-i")].map((e) => e.getBoundingClientRect());
       const ht = document.querySelector(".hero-copy")!.getBoundingClientRect();
       const cw = document.querySelector(".hero-visual")!.getBoundingClientRect();
       return {
