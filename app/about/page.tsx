@@ -1,13 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
-import CtaButtons from "@/components/CtaButtons";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import Cta from "@/components/Cta";
+import HireButton from "@/components/hire/HireButton";
+import { GithubIcon, LinkedinIcon, MailIcon, UpworkIcon } from "@/components/icons";
 import JsonLd from "@/components/JsonLd";
-import PageCta from "@/components/PageCta";
-import PageHeader from "@/components/PageHeader";
-import Related from "@/components/Related";
-import { listedCaseStudies } from "@/content/case-studies";
+import { ownershipLabel, showcase } from "@/content/work/showcase";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { BIO, SITE, external, mailto } from "@/lib/site";
+import { HEADSHOT, SITE, external, mailto } from "@/lib/site";
+import "@/components/page/page.css";
+import "@/components/about/about-page.css";
 
 const path = "/about";
 const title = "About Me: Senior Full Stack Developer";
@@ -20,28 +23,41 @@ const crumbs = [
 
 /** Real dates for ProfilePage: when this page was created and last changed. */
 const DATE_CREATED = "2026-10-17";
-const DATE_MODIFIED = "2026-10-17";
+const DATE_MODIFIED = "2026-12-28";
 
 export const metadata = buildMetadata({ title, description, path });
 
-const stack = [
-  "Next.js",
-  "React",
-  "TypeScript",
-  "Node.js",
-  "Supabase (PostgreSQL, Auth, RLS, Edge Functions)",
-  "OpenAI API",
-  "Claude API",
-  "pgvector",
-  "Stripe",
-  "Paystack",
-  "Tailwind CSS",
-  "shadcn/ui",
-  "Twilio",
-  "Resend",
-  "Vercel",
+const FACTS = [
+  { label: "Based in", value: "Pakistan" },
+  { label: "Working with", value: "Founders and teams across Africa, the US and the MENA region" },
+  { label: "Experience", value: "4+ years" },
+  { label: "Studying", value: "Finishing a BS in Software Engineering" },
 ];
 
+/** What I did on the projects that need more than the showcase summary. */
+const MY_PART: Record<string, string> = {
+  leadsmind: "An all-in-one CRM, LMS and marketing platform for African businesses. I audited and hardened 157 API routes, built an AI suite and migrated billing from Stripe to Paystack.",
+  velocity: "An AI assistant that recovers missed calls. I co-founded it, so I also work as a technical partner for founders who need architecture decisions and roadmap planning alongside hands-on building.",
+};
+
+const STACK = [
+  { job: "Interface", tools: "Next.js, React, TypeScript, Tailwind CSS, shadcn/ui" },
+  { job: "Backend", tools: "Node.js, Express, Supabase Edge Functions" },
+  { job: "Database", tools: "PostgreSQL, Supabase, Row Level Security, MongoDB" },
+  { job: "AI", tools: "OpenAI API, Claude API, pgvector" },
+  { job: "Payments", tools: "Stripe, Paystack" },
+  { job: "Messaging", tools: "Twilio, Resend" },
+  { job: "Deployment", tools: "Vercel, AWS, Netlify, GitHub Actions" },
+];
+
+const PROFILES = [
+  { text: "Upwork", href: SITE.upwork, track: "upwork_click", rel: external.rel, target: external.target, Icon: UpworkIcon },
+  { text: "LinkedIn", href: SITE.linkedin, track: "linkedin_click", rel: "me noopener noreferrer", target: external.target, Icon: LinkedinIcon },
+  { text: "GitHub", href: SITE.github, track: "github_click", rel: "me noopener noreferrer", target: external.target, Icon: GithubIcon },
+  { text: SITE.email, href: mailto, track: "email_click", rel: undefined, target: undefined, Icon: MailIcon },
+];
+
+/** About page, on white: name and portrait, how I work, the projects, the promise, the stack, then the closing panel. */
 export default function AboutPage() {
   return (
     <main>
@@ -57,127 +73,127 @@ export default function AboutPage() {
           breadcrumbNode(crumbs),
         )}
       />
-      <PageHeader crumbs={crumbs} eyebrow="About" title="About Zain Ul Hassan, Senior Full Stack Developer" lead={BIO}>
-        <CtaButtons location="about" />
-      </PageHeader>
-
-      <article className="wrap" style={{ paddingTop: 40 }}>
-        <div className="prose">
-          <section aria-labelledby="who">
-            <h2 id="who" className="ah2">
-              Who I am
-            </h2>
-            <p>
-              I&apos;m a senior full stack developer based in Pakistan, with 4+ years of experience. I work with
-              founders and teams across Africa, the US and the MENA region, building AI-powered SaaS applications from
-              database architecture to payments to production deploys.
-            </p>
-          </section>
-
-          <section aria-labelledby="experience">
-            <h2 id="experience" className="ah2">
-              Experience
-            </h2>
-            <p>
-              My work is full SaaS products, not isolated tickets. Recent projects include{" "}
-              <Link href="/case-studies/leadsmind">LeadsMind, an all-in-one CRM, LMS and marketing platform</Link> for African
-              businesses where I audited and hardened 157 API routes, built an AI suite and migrated billing from Stripe to
-              Paystack; <Link href="/case-studies/world-teachers-academy">World Teachers Academy</Link>, a teacher certification
-              site and job portal with nightly Adzuna and Reed ingestion; and{" "}
-              <Link href="/case-studies/velocity">Velocity</Link>, an AI assistant that recovers missed calls, which I
-              co-founded.
-            </p>
-            <p>
-              Because I co-founded Velocity, I also work as a technical partner for founders who need architecture decisions
-              and roadmap planning alongside hands-on building.
-            </p>
-          </section>
-
-          <section aria-labelledby="upwork">
-            <h2 id="upwork" className="ah2">
-              Upwork status
-            </h2>
-            <p>
-              I started on Upwork as a Rising Talent and became <strong>Top Rated</strong> by keeping a{" "}
-              <strong>100% Job Success Score</strong>, which comes down to one habit: say what I will deliver, then deliver
-              it. You can see my reviews and work history on my{" "}
-              <a href={SITE.upwork} {...external} data-track="upwork_click" data-track-location="about-page">
-                Upwork profile
-              </a>
-              .
-            </p>
-          </section>
-
-          <section aria-labelledby="stack">
-            <h2 id="stack" className="ah2">
-              Stack
-            </h2>
-            <ul className="chips">
-              {stack.map((s) => (
-                <li key={s} className="pill">
-                  {s}
-                </li>
+      <div className="pg ap">
+        <header className="wrap ap-head">
+          <Breadcrumbs items={crumbs} />
+          <h1 className="disp">
+            {SITE.name} <span>{SITE.jobTitle}</span>
+          </h1>
+          <div className="ap-me">
+            <div className="ap-lead">
+              <p>
+                I build AI-powered SaaS applications, from database architecture to payments to production deploys.
+              </p>
+              <div className="pg-btns">
+                <HireButton source="about" className="pg-main" href="/hire" data-track="cta_click" data-track-location="about">
+                  Start a project
+                </HireButton>
+              </div>
+            </div>
+            <Image src={HEADSHOT.src} alt="Zain Ul Hassan" width={HEADSHOT.width} height={HEADSHOT.height} sizes="(max-width: 767px) 80vw, 420px" priority />
+            <dl>
+              {FACTS.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
               ))}
-            </ul>
-          </section>
+            </dl>
+          </div>
+        </header>
 
-          <section aria-labelledby="education">
-            <h2 id="education" className="ah2">
-              Location and education
-            </h2>
+        <section className="wrap ap-who" aria-labelledby="who">
+          <h2 id="who" className="disp">
+            I build whole products, not isolated tickets.
+          </h2>
+          <div>
             <p>
-              I live and work in Pakistan, and work remotely with clients in Africa, the US and the MENA region.
-              I&apos;m finishing a BS in Software Engineering.
+              I started with the front end and kept following the product into the systems behind it: multi-tenant
+              architecture, AI integrations and payments. Today I build SaaS with Next.js, Supabase and the OpenAI and
+              Claude APIs.
             </p>
-          </section>
-
-          <section aria-labelledby="profiles">
-            <h2 id="profiles" className="ah2">
-              Find me online
-            </h2>
             <p>
-              Alongside client work I build my own products and share the process. These are my official profiles:
+              You work with one person who understands the interface, the data underneath it and what happens on launch
+              day. Alongside client work I build my own products and share the process.
             </p>
-            <ul>
-              <li>
-                <a href={SITE.upwork} {...external} data-track="upwork_click" data-track-location="about-page">
-                  Upwork
-                </a>
-              </li>
-              <li>
-                <a href={SITE.linkedin} rel="me noopener noreferrer" target="_blank" data-track="linkedin_click" data-track-location="about-page">
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href={SITE.github} rel="me noopener noreferrer" target="_blank" data-track="github_click" data-track-location="about-page">
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <a href={mailto} data-track="email_click" data-track-location="about-page">
-                  Email: {SITE.email}
-                </a>
-              </li>
-            </ul>
-          </section>
-        </div>
-      </article>
+          </div>
+        </section>
 
-      <Related
-        id="work"
-        eyebrow="Work"
-        title="Case studies"
-        items={listedCaseStudies.map((c) => ({
-          href: `/case-studies/${c.slug}`,
-          kicker: c.kicker,
-          title: c.name,
-          text: c.summary,
-          cta: "Read the case study",
-        }))}
-      />
+        <section className="wrap ap-work" aria-labelledby="work">
+          <h2 id="work" className="disp">
+            What I&apos;ve been building.
+          </h2>
+          <ul>
+            {showcase.map((w) => (
+              <li key={w.slug}>
+                <Link href={w.href} aria-label={`Read the ${w.anchor}`}>
+                  <span className="ap-shot">
+                    <Image src={w.image.src} alt="" width={w.image.width} height={w.image.height} sizes="(max-width: 767px) calc(100vw - 40px), 570px" style={{ objectPosition: w.focus }} />
+                  </span>
+                  <span className="ap-name">
+                    <strong className="disp">{w.title}</strong>
+                    <span>{ownershipLabel(w.ownership)}</span>
+                  </span>
+                </Link>
+                <p>{MY_PART[w.slug] ?? w.description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <PageCta location="about" />
+        <section className="ap-vow" aria-labelledby="upwork">
+          <div className="wrap">
+            <h2 id="upwork" className="disp">
+              Say what I will deliver. Then deliver it.
+            </h2>
+            <div>
+              <p>
+                That one habit took me from Rising Talent to <strong>Top Rated</strong> on Upwork, with a{" "}
+                <strong>100% Job Success Score</strong>.
+              </p>
+              <a href={SITE.upwork} {...external} data-track="upwork_click" data-track-location="about-page">
+                Read my reviews on Upwork
+                <span className="sr"> (opens in a new tab)</span>
+                <svg className="pg-ar" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17L17 7M8 7h9v9" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap ap-stack" aria-labelledby="stack">
+          <h2 id="stack" className="disp">
+            What I build with.
+          </h2>
+          <dl>
+            {STACK.map((s) => (
+              <div key={s.job}>
+                <dt>{s.job}</dt>
+                <dd className="disp">{s.tools}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="wrap ap-find" aria-labelledby="profiles">
+          <h2 id="profiles" className="disp">
+            Find me online.
+          </h2>
+          <ul className="pg-ways">
+            {PROFILES.map(({ text, href, track, rel, target, Icon }) => (
+              <li key={track}>
+                <a href={href} rel={rel} target={target} aria-label={target && `${text} (opens in a new tab)`} data-track={track} data-track-location="about-page">
+                  <Icon size={20} />
+                  {text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <Cta location="about-cta" strip={false} />
     </main>
   );
 }

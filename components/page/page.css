@@ -1,0 +1,36 @@
+/* Shared by the white inner pages (/contact, /hire, /about): ground, breadcrumb, headings, buttons. */
+.pg{--ink:#0a0a0a;--mut:#565957;--line:#e6e7e6;--soft:#f2f4f2;--green:#0b5a43;--ease:cubic-bezier(.16,1,.3,1);margin-top:calc(var(--nav-h)*-1);padding-top:var(--nav-h);background:#fff;color:var(--ink);overflow-x:clip}
+:root:has(.pg),:root:has(.pg) body{background:#fff}
+:where(.pg) :is(h1,h2,h3,p){margin:0}
+:where(.pg) :is(ul,ol){margin:0;padding:0;list-style:none}
+/* :where keeps these defaults easy to override, whatever order the stylesheets load in */
+:where(.pg) h1{margin-top:28px;font-size:clamp(3rem,9.4vw,7.25rem);font-weight:600;line-height:.92;letter-spacing:-.06em;text-wrap:balance;animation:pgUp .7s var(--ease) both}
+:where(.pg) h2{font-size:clamp(2.5rem,5.4vw,4.5rem);font-weight:600;line-height:.96;letter-spacing:-.055em;text-wrap:balance}
+.pg a:focus-visible,.pg button:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
+.pg-ar{flex:none;transition:transform .35s var(--ease)}
+.pg .crumbs{font-family:inherit;font-size:15px;letter-spacing:0;color:var(--mut)}
+.pg .crumbs li+li::before{color:#8b8e8c}
+.pg .crumbs [aria-current]{color:var(--ink)}
+@keyframes pgUp{from{transform:translateY(28px)}}
+
+/* two main buttons */
+.pg-btns{display:flex;flex-wrap:wrap;gap:10px}
+.pg-btns a{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:60px;padding:0 28px;border:1px solid #c9cbca;border-radius:99px;font-size:17px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s}
+.pg-btns .pg-main{border-color:var(--ink);background:var(--ink);color:#fff}
+
+/* a row of links as buttons */
+.pg-ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px!important}
+.pg-ways a{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:8px 24px;border:1px solid #c9cbca;border-radius:99px;font-size:17px;font-weight:600;line-height:1.3;transition:background-color .25s,border-color .25s,color .25s}
+.pg-ways svg{flex:none}
+.pg :is(.pg-btns,.pg-ways) a:focus-visible{border-radius:99px}
+@media (hover:hover) and (pointer:fine){
+  .pg-btns a:hover{border-color:var(--ink)}
+  .pg-btns .pg-main:hover{background:#2a2c2b}
+  .pg-ways a:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+}
+@media (max-width:767px){
+  .pg-btns,.pg-btns a{width:100%}
+  .pg-ways{gap:8px;margin-top:28px!important}
+  .pg-ways a{min-height:52px;padding:8px 18px;gap:10px;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.pg *{animation:none!important;transition:none!important}}

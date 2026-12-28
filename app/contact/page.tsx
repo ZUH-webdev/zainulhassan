@@ -8,6 +8,7 @@ import { services } from "@/content/services";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { SITE, external, mailto } from "@/lib/site";
+import "@/components/page/page.css";
 import "@/components/contact/contact.css";
 
 const path = "/contact";
@@ -51,7 +52,7 @@ const NEXT = [
 ];
 
 const Arrow = () => (
-  <svg className="ct-ar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg className="pg-ar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h13M13 6l6 6-6 6" />
   </svg>
 );
@@ -61,7 +62,7 @@ export const metadata = buildMetadata({ title, description, path });
 /** Contact page, on white: the offer, the brief form, every other way to get in touch, then what happens next. */
 export default function ContactPage() {
   return (
-    <main className="ct">
+    <main className="pg cp">
       <JsonLd
         data={graph(
           {
@@ -73,24 +74,24 @@ export default function ContactPage() {
         )}
       />
 
-      <header className="wrap ct-head">
+      <header className="wrap pg-head">
         <Breadcrumbs items={crumbs} />
         <h1 className="disp">Hire me for your SaaS or AI product.</h1>
-        <div className="ct-intro">
+        <div className="pg-intro">
           <p>
             Tell me what you&apos;re building. I reply within one working day with next steps and an honest estimate, and
             you talk to the person who writes the code.
           </p>
-          <div className="ct-btns">
-            <a className="ct-main" href={SITE.booking} {...external} aria-label={BOOKING_LABEL} data-track="booking_click" data-track-location="contact">
+          <div className="pg-btns">
+            <a className="pg-main" href={SITE.booking} {...external} aria-label={BOOKING_LABEL} data-track="booking_click" data-track-location="contact">
               {SITE.bookingShortLabel}
             </a>
           </div>
         </div>
       </header>
 
-      <section id="brief" className="wrap ct-brief" aria-labelledby="brief-title">
-        <div className="ct-ask">
+      <section id="brief" className="wrap pg-brief" aria-labelledby="brief-title">
+        <div className="pg-ask">
           <h2 id="brief-title" className="disp">
             Tell me what you&apos;re building.
           </h2>
@@ -107,16 +108,16 @@ export default function ContactPage() {
             ))}
           </ul>
         </div>
-        <div className="ct-form">
+        <div className="pg-form">
           <ContactForm variant="page" source="contact-page" />
         </div>
       </section>
 
-      <section className="wrap ct-reach" aria-labelledby="ways">
+      <section className="wrap pg-reach" aria-labelledby="ways">
         <h2 id="ways" className="disp">
           Or reach me directly.
         </h2>
-        <ul className="ct-ways">
+        <ul className="pg-ways">
           {WAYS.map(({ text, href, track, ext, aria, Icon }) => (
             <li key={track}>
               <a href={href} {...(ext ? external : {})} aria-label={aria} data-track={track} data-track-location="contact-list">
@@ -129,7 +130,7 @@ export default function ContactPage() {
         <p>The call is {SITE.bookingNote.charAt(0).toLowerCase() + SITE.bookingNote.slice(1)}</p>
       </section>
 
-      <section className="ct-next" aria-labelledby="next">
+      <section className="pg-next" aria-labelledby="next">
         <div className="wrap">
           <h2 id="next" className="disp">
             What happens next.
@@ -145,7 +146,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="wrap ct-serv" aria-labelledby="services">
+      <section className="wrap pg-serv" aria-labelledby="services">
         <div>
           <h2 id="services" className="disp">
             What I can help with.

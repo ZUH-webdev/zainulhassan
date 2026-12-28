@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/contact", "/hire"])
+for (const path of ["/contact", "/hire", "/about"])
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
   test(`${path} is white, readable and fits at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    const r = await page.locator("main.ct").evaluate((m) => {
+    const r = await page.locator(".pg").evaluate((m) => {
       const shown = [...m.querySelectorAll<HTMLElement>("*")].filter((n) => n.checkVisibility() && !n.closest(".sr, .cf-hp, svg"));
       const lum = (c: string) => {
         const [x, y, z] = c.match(/[\d.]+/g)!.slice(0, 3).map((v) => { const s = Number(v) / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
@@ -23,7 +23,7 @@ for (const path of ["/contact", "/hire"])
         sideways: document.documentElement.scrollWidth > innerWidth,
         outside: shown.filter((n) => { const b = n.getBoundingClientRect(); return b.left < -0.5 || b.right > innerWidth + 0.5; }).map((n) => n.className),
         spill: text.filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map((n) => n.className || n.tagName),
-        small: shown.filter((n) => n.matches("button, .cf-in, .cf-chip, .ct-btns a, .ct-ways a, .ct-serv a, summary, .ca-btn") && n.getBoundingClientRect().height < 44).map((n) => n.className),
+        small: shown.filter((n) => n.matches("button, .cf-in, .cf-chip, .pg-btns a, .pg-ways a, .pg-serv a, .ap-vow a, summary, .ca-btn") && n.getBoundingClientRect().height < 44).map((n) => n.className),
         faint: text.filter((n) => { const a = lum(getComputedStyle(n).color), b = lum(ground(n)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 4.5; }).map((n) => `${n.className}: ${n.textContent}`),
       };
     });
@@ -33,8 +33,8 @@ for (const path of ["/contact", "/hire"])
 
 test("the form comes straight after the opening, and the other ways to reach me follow it", async ({ page }) => {
   await page.goto("/contact");
-  const order = await page.locator("main.ct > :is(header, section)").evaluateAll((s) => s.map((n) => n.id || n.className.split(" ").pop()));
-  expect(order).toEqual(["ct-head", "brief", "ct-reach", "ct-next", "ct-serv"]);
+  const order = await page.locator(".pg > :is(header, section)").evaluateAll((s) => s.map((n) => n.id || n.className.split(" ").pop()));
+  expect(order).toEqual(["pg-head", "brief", "pg-reach", "pg-next", "pg-serv"]);
 });
 
 test("a brief with mistakes is explained, and a sent one thanks the visitor", async ({ page }) => {
@@ -46,7 +46,7 @@ test("a brief with mistakes is explained, and a sent one thanks the visitor", as
     return route.fulfill({ json: { ok: true } });
   });
   await page.goto("/contact", { waitUntil: "networkidle" });
-  const form = page.locator(".ct-form");
+  const form = page.locator(".pg-form");
   await form.getByRole("button", { name: "Send message" }).click();
   await expect(form.locator(".cf-err").first()).toBeVisible();
   await form.locator('[name="name"]').fill("Test Person");
@@ -101,3 +101,50 @@ for (const width of [390, 820, 1440])
     expect(Math.abs(me.y + me.height - panel.y)).toBeLessThanOrEqual(1);
     expect(me.x >= h1.x + h1.width || me.y >= h1.y + h1.height).toBe(true);
   });
+
+test("the about page sets the name on one line across the page, with the portrait on its rule", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/about");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const r = await page.locator(".ap h1").evaluate((h) => {
+      const range = document.createRange();
+      range.selectNodeContents(h.firstChild!);
+      const [name, img] = [range.getBoundingClientRect(), document.querySelector(".ap-me img")!.getBoundingClientRect()];
+      const line = innerWidth < 768 ? document.querySelector(".ap-me dl")!.getBoundingClientRect().top : document.querySelector(".ap-me")!.getBoundingClientRect().bottom - 2;
+      return { rows: range.getClientRects().length, fills: name.width / h.clientWidth, gap: Math.abs(img.bottom - line) };
+    });
+    expect(r.rows, `${width}`).toBe(1);
+    expect(r.fills, `${width}`).toBeGreaterThan(0.93);
+    expect(r.fills, `${width}`).toBeLessThanOrEqual(1.005);
+    expect(r.gap, `${width}`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("moving between pages without a reload keeps each page's own look", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const looks = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("main :is(h1, h2, section, header, .pg)")].map((n) => {
+        const s = getComputedStyle(n);
+        return [n.tagName, s.fontSize, s.lineHeight, s.marginTop, s.paddingTop, s.color, s.backgroundColor].join(" ");
+      }),
+    );
+  const paths = ["/", "/about", "/contact", "/hire"];
+  const fresh: Record<string, string[]> = {};
+  for (const p of paths) {
+    await page.goto(p, { waitUntil: "networkidle" });
+    fresh[p] = await looks();
+  }
+  // Now on /hire: go round again with the site's own router.
+  await page.evaluate(() => void ((window as unknown as { kept: boolean }).kept = true));
+  for (const p of paths) {
+    await page.evaluate((to) => (window as unknown as { next: { router: { push: (u: string) => void } } }).next.router.push(to), p);
+    await expect(page).toHaveURL(new RegExp(`${p}$`));
+    await page.waitForLoadState("networkidle");
+    await expect.poll(looks, { timeout: 15_000 }).toEqual(fresh[p]);
+  }
+  expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
+});

@@ -1,9 +1,9 @@
-/* /hire (app/hire/page.tsx). Ground, breadcrumb, headline and button styles come from contact/contact.css (.ct). */
+/* /hire (app/hire/page.tsx). Ground, breadcrumb, headline and button styles come from page/page.css (.pg). */
 
 /* opening: the portrait stands on the form panel below, so nothing separates the two */
 .hi-head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);column-gap:56px;padding-top:28px}
 .hi-head .crumbs{grid-column:1/-1}
-.ct.hi h1{font-size:clamp(3rem,8.6vw,6.75rem)}
+.pg.hi h1{font-size:clamp(3rem,8.6vw,6.75rem)}
 .hi-say{grid-column:1;padding-bottom:64px}
 .hi-say p{max-width:46ch;margin-top:32px;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.5;color:#2e302f;text-wrap:pretty}
 .hi-say ul{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-size:17px;font-weight:600;line-height:1.4}
@@ -30,8 +30,8 @@
 
 /* other channels */
 .hi-other{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px;padding-top:112px;padding-bottom:112px}
-.ct .hi-other h2{font-size:clamp(2rem,3.8vw,3.125rem)}
-.hi-other .ct-ways{margin-top:0!important}
+.pg .hi-other h2{font-size:clamp(2rem,3.8vw,3.125rem)}
+.hi-other .pg-ways{margin-top:0!important}
 
 /* questions */
 .hi-faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,6vw,88px);align-items:start;padding-bottom:128px}

@@ -6,7 +6,7 @@ import JsonLd from "@/components/JsonLd";
 import { breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { HEADSHOT, SITE, TRUST, external, mailto } from "@/lib/site";
-import "@/components/contact/contact.css";
+import "@/components/page/page.css";
 import "@/components/hire/hire-page.css";
 
 const path = "/hire";
@@ -49,10 +49,10 @@ const FAQS = [
 
 export const metadata = buildMetadata({ title, description, path });
 
-/** Hire page, on white: the portrait stands on the panel that holds the brief form. Shared page styles: contact.css. */
+/** Hire page, on white: the portrait stands on the panel that holds the brief form. Shared page styles: page.css. */
 export default function HirePage() {
   return (
-    <main className="ct hi">
+    <main className="pg hi">
       <JsonLd
         data={graph(
           {
@@ -95,7 +95,7 @@ export default function HirePage() {
         <h2 id="hc-title" className="disp">
           Prefer another way?
         </h2>
-        <ul className="ct-ways">
+        <ul className="pg-ways">
           {CHANNELS.map(({ text, href, ext, track, aria, Icon }) => (
             <li key={track}>
               <a href={href} {...(ext ? external : {})} aria-label={aria} data-track={track} data-track-location="hire-page">
