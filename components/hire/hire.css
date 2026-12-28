@@ -1,5 +1,5 @@
 /* =====================================================================
-   CONTACT FORM (dark on /hire; form-light.css turns it white in the modal and on /contact), plus the modal's scroll lock and keyframes.
+   CONTACT FORM base rules (form-light.css, loaded after it, sets the white look), plus the modal's scroll lock and keyframes.
    The modal itself is in hire-modal.css.
    Motion uses transform + opacity only; the global reduced-motion rule
    in globals.css turns every animation/transition off.

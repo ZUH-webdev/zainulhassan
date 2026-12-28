@@ -82,12 +82,6 @@ test("an unsent message asks before closing, and a sent one thanks the visitor",
   await expect(modal).toBeHidden();
 });
 
-test("the hire page keeps its dark form", async ({ page }) => {
-  await page.goto("/hire");
-  await expect(page.locator('.cf-page [name="name"]')).toHaveCSS("background-color", "rgb(14, 16, 19)");
-  await expect(page.locator(".cf-page .cf-submit")).toHaveCSS("background-color", "rgb(212, 255, 63)");
-});
-
 test("each answer in the hero opens the form with that service chosen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });

@@ -107,8 +107,8 @@ export default function ContactPage() {
             ))}
           </ul>
         </div>
-        <div className="lt ct-form">
-          <ContactForm variant="page" light source="contact-page" />
+        <div className="ct-form">
+          <ContactForm variant="page" source="contact-page" />
         </div>
       </section>
 
