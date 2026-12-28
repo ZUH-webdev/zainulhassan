@@ -258,3 +258,14 @@ test("the services page lists every service once", async ({ page }) => {
   // Projects are listed on /case-studies, not here.
   await expect(page.locator(".wi")).toHaveCount(0);
 });
+
+test("an unknown address gets a real 404 page in the site's own look", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect((await page.goto("/no-such-page"))!.status()).toBe(404);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 390, 820, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await problems(page), `${width}`).toEqual(FINE);
+  }
+  for (const href of ["/", "/case-studies", "/blog", "/contact"]) await expect(page.locator(`.lo-head a[href="${href}"]`)).toBeVisible();
+});

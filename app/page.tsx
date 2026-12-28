@@ -1,4 +1,3 @@
-import type { Viewport } from "next";
 import About from "@/components/About";
 import Cta from "@/components/Cta";
 import GitHub from "@/components/github/GitHub";
@@ -19,9 +18,6 @@ const description =
   "AI SaaS developer and senior full stack developer for hire. I build Next.js, Supabase and OpenAI products from database to deploy. Top Rated on Upwork.";
 
 export const metadata = buildMetadata({ title, absoluteTitle: title, description, path: "/" });
-
-/** White browser chrome to match the landing page header. */
-export const viewport: Viewport = { themeColor: "#ffffff" };
 
 /**
  * Order: promise, quick credibility, proof (work, then clients), the offer, how it runs, technical depth, the person, the ask.
