@@ -59,6 +59,17 @@ export const projectImages = {
   pulse: { src: "/projects/pulse.webp", width: 1536, height: 1024, alt: "Pulse customer feedback widget shown on desktop and mobile storefront interfaces" },
 } satisfies Record<string, ProjectImage>;
 
+/** Screenshots for case studies that stay online but are left out of every listing. */
+export const unlistedImages = {
+  flutron: { src: "/projects/flutron.webp", width: 1672, height: 941, alt: "Flutron drone light show artwork: an eagle drawn in lights above a city skyline at night" },
+  "world-teachers-academy": {
+    src: "/projects/world-teachers-academy.webp",
+    width: 1448,
+    height: 1086,
+    alt: "World Teachers Academy website and job portal shown on laptops and a phone",
+  },
+} satisfies Record<string, ProjectImage>;
+
 const velocity = caseStudyBySlug("velocity")!;
 
 export const showcase: ShowcaseProject[] = [
@@ -94,7 +105,7 @@ export const showcase: ShowcaseProject[] = [
   },
   {
     slug: leadsmind.slug,
-    title: "Leadsmind",
+    title: "LeadsMind",
     category: `${leadsmind.badge} · ${leadsmind.type}`.toUpperCase(),
     ownership: "client",
     role: leadsmind.role,
@@ -125,3 +136,6 @@ export const showcase: ShowcaseProject[] = [
     anchor: "Velocity case study",
   },
 ];
+
+/** The project after this one, in the order above. Case studies outside the list lead back to its start. */
+export const nextProject = (slug: string) => showcase[(showcase.findIndex((p) => p.slug === slug) + 1) % showcase.length];

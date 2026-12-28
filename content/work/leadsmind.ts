@@ -217,7 +217,6 @@ export const leadsmind: CaseStudy = {
   ],
   results: [], // FILL: real, verifiable outcomes only
   cta: "Need a platform like this built?",
-  next: null, // previous/next links come from CaseStudyPager
   whatIs:
     "LeadsMind is an all-in-one CRM, LMS and marketing-automation platform for small and mid-sized businesses across Africa. It brings sales, marketing, social publishing, finance, learning, HR and communication into one multi-tenant workspace with AI built in, so a business stops juggling a separate tool for each job. It runs on Next.js and Supabase, with Paystack for billing.",
   builtBy: "Built by [Zain Ul Hassan](/about), lead full-stack developer, working solo across a 12-milestone engagement.",

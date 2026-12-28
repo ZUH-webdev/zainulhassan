@@ -5,6 +5,12 @@ import { useRef, useState } from "react";
 
 type Shot = { src: string; alt: string };
 
+const Icon = ({ d }: { d: string }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
 /** Scroll-snap screenshot strip; each shot opens a native <dialog> lightbox (Esc, backdrop click and arrow keys work). */
 export default function Gallery({ shots }: { shots: Shot[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -18,11 +24,11 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
   const current = open === null ? null : shots[open];
 
   return (
-    <>
-      <ul className="lm-gal" aria-label="Screenshots">
+    <div className="sy-gal">
+      <ul aria-label="Screenshots">
         {shots.map((s, i) => (
           <li key={s.src}>
-            <button type="button" className="lm-shot" onClick={() => show(i)} aria-label={`Enlarge: ${s.alt}`}>
+            <button type="button" onClick={() => show(i)} aria-label={`Enlarge: ${s.alt}`}>
               <Image src={s.src} alt={s.alt} fill sizes="(max-width: 767px) 85vw, 560px" />
             </button>
           </li>
@@ -31,7 +37,7 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
 
       <dialog
         ref={dialog}
-        className="lm-lb"
+        className="sy-view"
         aria-label="Screenshot viewer"
         onClose={() => setOpen(null)}
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
@@ -42,16 +48,16 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
       >
         {current && (
           <figure>
-            <div className="lm-lb-img">
+            <div>
               <Image src={current.src} alt={current.alt} fill sizes="100vw" />
             </div>
             <figcaption>{current.alt}</figcaption>
           </figure>
         )}
-        <div className="lm-lb-bar mono">
+        <div className="sy-bar">
           {shots.length > 1 && (
             <button type="button" onClick={() => step(-1)} aria-label="Previous screenshot">
-              ←
+              <Icon d="M19 12H6M11 6l-6 6 6 6" />
             </button>
           )}
           {open !== null && shots.length > 1 && (
@@ -61,14 +67,14 @@ export default function Gallery({ shots }: { shots: Shot[] }) {
           )}
           {shots.length > 1 && (
             <button type="button" onClick={() => step(1)} aria-label="Next screenshot">
-              →
+              <Icon d="M5 12h13M13 6l6 6-6 6" />
             </button>
           )}
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" autoFocus>
-            ✕
+            <Icon d="M6 6l12 12M18 6L6 18" />
           </button>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

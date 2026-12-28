@@ -1,16 +1,16 @@
-import CtaButtons from "@/components/CtaButtons";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import Cta from "@/components/Cta";
 import JsonLd from "@/components/JsonLd";
-import PageCta from "@/components/PageCta";
-import PageHeader from "@/components/PageHeader";
-import Related from "@/components/Related";
-import { allCaseStudies } from "@/content/case-studies";
+import ProjectRow from "@/components/work/ProjectRow";
+import { showcase } from "@/content/work/showcase";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import "@/components/page/page.css";
 
 const path = "/case-studies";
 const title = "Case Studies: SaaS and AI Projects Shipped";
 const description =
-  "SaaS and AI case studies: a CRM and LMS platform for African businesses, a teacher job portal, an AI missed-call assistant and a drone show site.";
+  "SaaS and AI case studies: a CRM and LMS platform for African businesses, an AI missed-call assistant, and two concept products for security and feedback.";
 const crumbs = [
   { name: "Home", path: "/" },
   { name: "Case studies", path },
@@ -28,36 +28,28 @@ export default function CaseStudiesPage() {
           {
             "@type": "ItemList",
             "@id": `${absoluteUrl(path)}#case-studies`,
-            itemListElement: allCaseStudies.map((c, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: c.name,
-              url: absoluteUrl(`/case-studies/${c.slug}`),
-            })),
+            itemListElement: showcase.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: absoluteUrl(p.href) })),
           },
         )}
       />
-      <PageHeader
-        crumbs={crumbs}
-        eyebrow="Case studies"
-        title="Case Studies: SaaS and AI Products I Built and Shipped"
-        lead="These are real products I built and shipped, with the problems, the technical decisions and the results, plus two concept projects that show how I approach a product from scratch. Each one links to the service it demonstrates, so you can see the work behind the claim before you hire me."
-      >
-        <CtaButtons location="case-study" />
-      </PageHeader>
-      <Related
-        id="all-case-studies"
-        eyebrow="Selected work"
-        title="Projects"
-        items={allCaseStudies.map((c) => ({
-          href: `/case-studies/${c.slug}`,
-          kicker: c.kicker,
-          title: c.name,
-          text: c.summary,
-          cta: `Read the ${c.name} case study`,
-        }))}
-      />
-      <PageCta location="case-study" />
+      <div className="pg">
+        <header className="wrap wp-head">
+          <Breadcrumbs items={crumbs} />
+          <h1 className="disp">Case Studies: SaaS and AI Products I Built and Shipped</h1>
+          <p>
+            LeadsMind and Velocity are real products I built and shipped. Sentinel and Pulse are concept projects that show how I approach a product from
+            scratch. Each case study covers the problem, the features and the technical decisions.
+          </p>
+        </header>
+        <ul className="wrap wp-list">
+          {showcase.map((p, i) => (
+            <li key={p.slug}>
+              <ProjectRow project={p} priority={i === 0} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Cta location="case-study-cta" strip={false} />
     </main>
   );
 }

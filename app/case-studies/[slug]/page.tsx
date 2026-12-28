@@ -1,19 +1,16 @@
 import { notFound } from "next/navigation";
-import CaseStudyPager from "@/components/CaseStudyPager";
-import CtaButtons from "@/components/CtaButtons";
+import Cta from "@/components/Cta";
 import JsonLd from "@/components/JsonLd";
-import PageCta from "@/components/PageCta";
-import PageHeader from "@/components/PageHeader";
-import Related from "@/components/Related";
 import { Blocks } from "@/components/Rich";
 import ConceptCaseStudy from "@/components/work/ConceptCaseStudy";
+import Study from "@/components/work/Study";
 import { caseStudies, caseStudyBySlug } from "@/content/case-studies";
-import { serviceBySlug } from "@/content/services";
 import { testimonialForCaseStudy } from "@/content/testimonials";
 import { work, workBySlug } from "@/content/work";
+import { projectImages, showcase, unlistedImages } from "@/content/work/showcase";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { SHOW_TESTIMONIALS, external } from "@/lib/site";
+import { SHOW_TESTIMONIALS } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -39,22 +36,6 @@ export async function generateMetadata({ params }: Props) {
     });
   const w = workBySlug(slug);
   return w ? buildMetadata({ title: w.metaTitle, description: w.metaDescription, path }) : {};
-}
-
-/** "The services this project proves" cards. */
-function ServiceLinks({ slugs }: { slugs: string[] }) {
-  if (slugs.length === 0) return null;
-  return (
-    <Related
-      id="proves"
-      eyebrow="Services"
-      title="The services this project proves"
-      items={slugs.map((slug) => {
-        const s = serviceBySlug(slug)!;
-        return { href: `/services/${s.slug}`, kicker: "Service", title: s.name, text: s.summary, cta: `See the ${s.name.toLowerCase()} service` };
-      })}
-    />
-  );
 }
 
 export default async function CaseStudyPage({ params }: Props) {
@@ -88,9 +69,7 @@ export default async function CaseStudyPage({ params }: Props) {
           )}
         />
         <ConceptCaseStudy study={w} crumbs={crumbs} />
-        <ServiceLinks slugs={w.services ?? []} />
-        <CaseStudyPager slug={slug} />
-        <PageCta location="case-study" />
+        <Cta location="case-study-cta" strip={false} />
       </main>
     );
 
@@ -118,53 +97,37 @@ export default async function CaseStudyPage({ params }: Props) {
         )}
       />
 
-      <PageHeader crumbs={crumbs} eyebrow={cs.kicker} title={cs.h1} lead={cs.intro}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 28 }}>
-          {cs.stack.map((t) => (
-            <span key={t} className="pill">
-              {t}
-            </span>
-          ))}
-        </div>
-        {cs.link && (
-          <p className="mono" style={{ margin: "20px 0 0", fontSize: 13 }}>
-            <a className="tl" href={cs.link.href} {...external}>
-              {cs.link.label}
-            </a>
-          </p>
-        )}
-        <CtaButtons location="case-study" />
-      </PageHeader>
-
-      <article className="wrap" style={{ paddingTop: 56 }}>
-        <div className="prose">
-          {cs.sections.map((sec) => (
-            <section key={sec.id} id={sec.id} aria-labelledby={`${sec.id}-h`}>
-              <h2 id={`${sec.id}-h`} className="ah2">
-                {sec.title}
-              </h2>
-              <Blocks blocks={sec.blocks} />
-            </section>
-          ))}
-          {quote && (
-            <section aria-labelledby="testimonial-h">
-              <h2 id="testimonial-h" className="ah2">
-                What the client said
-              </h2>
+      <Study
+        slug={cs.slug}
+        crumbs={crumbs}
+        title={cs.h1}
+        lead={cs.intro}
+        image={{ ...projectImages, ...unlistedImages }[cs.slug]}
+        link={cs.link && { ...cs.link, name: cs.link.label }}
+        facts={[
+          { label: "Type", value: cs.kicker.replaceAll(" · ", ", ") },
+          { label: "Role", value: showcase.find((p) => p.slug === cs.slug)?.role.replaceAll(" · ", ", ") ?? "" },
+          { label: "At a glance", value: cs.headlineFact },
+        ]}
+        stack={cs.stack}
+        services={cs.services}
+        sections={[
+          ...cs.sections.map((s) => ({ id: s.id, title: s.title, body: <Blocks blocks={s.blocks} /> })),
+          {
+            id: "testimonial",
+            title: "What the client said",
+            body: quote && (
               <blockquote>
                 <p>{quote.quote}</p>
                 <cite>
                   {quote.name}, {quote.role}, {quote.company}
                 </cite>
               </blockquote>
-            </section>
-          )}
-        </div>
-      </article>
-
-      <ServiceLinks slugs={cs.services} />
-      <CaseStudyPager slug={slug} />
-      <PageCta location="case-study" />
+            ),
+          },
+        ]}
+      />
+      <Cta location="case-study-cta" strip={false} />
     </main>
   );
 }

@@ -269,8 +269,8 @@ const UNLISTED = ["world-teachers-academy"];
 export const listedCaseStudies = caseStudies.filter((c) => !UNLISTED.includes(c.slug));
 
 /**
- * Every listed case study, all served under /case-studies/<slug>. This order drives the footer,
- * the /case-studies hub and the previous/next links at the bottom of each case study.
+ * Every listed case study, all served under /case-studies/<slug>. This order drives the footer;
+ * the /case-studies page and the "next case study" links follow `showcase` in content/work/showcase.ts.
  */
 export const allCaseStudies: CaseStudyCard[] = [
   ...listedCaseStudies.map(toCard),
@@ -291,10 +291,3 @@ export const unlistedCaseStudies: CaseStudyCard[] = [
 
 /** Any case study by slug, listed or not (service pages and articles still cite unlisted ones). */
 export const caseStudyCard = (slug: string) => [...allCaseStudies, ...unlistedCaseStudies].find((c) => c.slug === slug);
-
-/** Previous and next case study in `allCaseStudies` order, wrapping around at the ends. */
-export function caseStudyNeighbours(slug: string) {
-  const i = allCaseStudies.findIndex((c) => c.slug === slug);
-  const n = allCaseStudies.length;
-  return { prev: allCaseStudies[(i - 1 + n) % n], next: allCaseStudies[(i + 1) % n] };
-}

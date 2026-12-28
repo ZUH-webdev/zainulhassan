@@ -46,7 +46,6 @@ export type CaseStudy = {
   /** Screenshots under /public. Files that don't exist yet are skipped at build time. */
   gallery?: { src: string; alt: string }[];
   cta?: string;
-  next?: { href: string; title: string } | null;
   /** Answer-first "What is <product>?" paragraph; inline [links](href) allowed. */
   whatIs?: string;
   /** "Who built it" line under whatIs; inline links allowed. */
@@ -112,7 +111,6 @@ export type ClientCaseStudy = {
   /** Tiles with an empty value are skipped; no tiles hides the section. */
   results: { value: string; label: string }[];
   cta: string;
-  next: { href: string; title: string } | null;
   datePublished: string;
   dateModified: string;
 };

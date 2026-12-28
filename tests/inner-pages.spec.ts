@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { posts } from "../content/blog";
+import { allCaseStudies, unlistedCaseStudies } from "../content/case-studies";
+import { showcase } from "../content/work/showcase";
 
 const FINE = { ground: "rgb(255, 255, 255)", sideways: false, outside: [], spill: [], small: [], faint: [] };
 
@@ -22,13 +24,13 @@ async function problems(page: Page) {
       // Tables, code and diagrams scroll sideways inside their own frame.
       outside: shown.filter((n) => !n.parentElement!.closest(".tbl, pre, .figsvg")).filter((n) => { const b = n.getBoundingClientRect(); return b.left < -0.5 || b.right > innerWidth + 0.5; }).map((n) => n.className),
       spill: text.filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== "inline").map((n) => n.className || n.tagName),
-      small: shown.filter((n) => n.matches("button, .cf-in, .cf-chip, .pg-btns a, .pg-ways a, .pg-serv a, .ap-vow a, .bl-row, .bl-topics button, summary, .ca-btn") && n.getBoundingClientRect().height < 44).map((n) => n.className),
+      small: shown.filter((n) => n.matches("button, .cf-in, .cf-chip, .pg-btns a, .pg-ways a, .pg-serv a, .ap-vow a, .bl-row, .bl-topics button, .wi, summary, .ca-btn") && n.getBoundingClientRect().height < 44).map((n) => n.className),
       faint: text.filter((n) => { const a = lum(getComputedStyle(n).color), b = lum(ground(n)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 4.5; }).map((n) => `${n.className}: ${n.textContent}`),
     };
   });
 }
 
-for (const path of ["/contact", "/hire", "/about", "/privacy-policy", "/blog"])
+for (const path of ["/contact", "/hire", "/about", "/privacy-policy", "/blog", "/case-studies"])
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
   test(`${path} is white, readable and fits at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -140,7 +142,7 @@ test("moving between pages without a reload keeps each page's own look", async (
         return [n.tagName, s.fontSize, s.lineHeight, s.marginTop, s.paddingTop, s.color, s.backgroundColor].join(" ");
       }),
     );
-  const paths = ["/", "/blog", "/about", "/blog/stripe-vs-paystack", "/contact", "/privacy-policy", "/hire"];
+  const paths = ["/", "/blog", "/about", "/blog/stripe-vs-paystack", "/case-studies", "/contact", "/case-studies/leadsmind", "/privacy-policy", "/hire"];
   const fresh: Record<string, string[]> = {};
   for (const p of paths) {
     await page.goto(p, { waitUntil: "networkidle" });
@@ -182,10 +184,12 @@ test("on phones the privacy policy contents open and close", async ({ page }) =>
   await expect(toc.getByRole("link")).toHaveCount(0);
 });
 
-for (const p of posts)
-  test(`the guide ${p.slug} is white, readable and fits on phones, tablets and laptops`, async ({ page }) => {
+for (const path of [...posts.map((p) => `/blog/${p.slug}`), ...[...allCaseStudies, ...unlistedCaseStudies].map((c) => `/case-studies/${c.slug}`)])
+  test(`${path} is white, readable and fits on phones, tablets and laptops`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(`/blog/${p.slug}`);
+    await page.goto(path);
+    // Everything that opens is measured open.
+    await page.locator(".pg details").evaluateAll((all) => all.forEach((d) => ((d as HTMLDetailsElement).open = true)));
     await page.evaluate(() => document.fonts.ready);
     for (const width of [320, 390, 820, 1280]) {
       await page.setViewportSize({ width, height: 800 });
@@ -216,4 +220,32 @@ test("the blog topics filter the guides, and the newest one leads", async ({ pag
   expect(total).toBe(posts.length);
   await page.getByRole("button", { name: "All guides" }).click();
   await expect(rows).toHaveCount(posts.length - 1);
+});
+
+test("the case studies page shows every project in order, and each one leads to the next", async ({ page }) => {
+  await page.goto("/case-studies");
+  const order = showcase.map((p) => p.href);
+  expect(await page.locator(".wi").evaluateAll((a) => a.map((n) => n.getAttribute("href")))).toEqual(order);
+  for (const [i, href] of order.entries()) {
+    await page.goto(href);
+    await expect(page.locator(".wi")).toHaveAttribute("href", order[(i + 1) % order.length]);
+    // The whole screenshot is shown: its frame has the picture's own proportions.
+    const [shown, own] = await page.locator(".sy-shot").evaluate((f) => {
+      const img = f.querySelector("img")!;
+      return [f.clientWidth / f.clientHeight, Number(img.getAttribute("width")) / Number(img.getAttribute("height"))];
+    });
+    expect(Math.abs(shown - own)).toBeLessThan(0.02);
+  }
+});
+
+test("LeadsMind modules open and close from the keyboard", async ({ page }) => {
+  await page.goto("/case-studies/leadsmind", { waitUntil: "networkidle" });
+  const crm = page.locator("#mod-crm");
+  await expect(page.locator(".sy-mods details")).toHaveCount(11);
+  await expect(crm.getByText("Lead and deal pipeline")).toBeHidden();
+  await crm.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(crm.getByText("Lead and deal pipeline")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(crm.getByText("Lead and deal pipeline")).toBeHidden();
 });

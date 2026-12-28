@@ -78,7 +78,6 @@ export const flutron: ClientCaseStudy = {
   decisions: [], // FILL: three short "why I chose X" notes
   results: [], // FILL: e.g. enquiries in the first month, page speed scores, ranking or traffic wins. Never invent figures.
   cta: "Need a site that turns visitors into bookings?",
-  next: null, // previous/next links come from CaseStudyPager
   datePublished: "2026-10-29",
   dateModified: "2026-10-30",
 };

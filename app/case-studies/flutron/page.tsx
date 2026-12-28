@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CaseStudyPager from "@/components/CaseStudyPager";
+import Cta from "@/components/Cta";
 import JsonLd from "@/components/JsonLd";
 import ClientCaseStudy from "@/components/work/ClientCaseStudy";
 import { flutron as s } from "@/content/work/flutron";
@@ -63,7 +63,7 @@ export default function FlutronCaseStudy() {
         )}
       />
       <ClientCaseStudy study={s} crumbs={crumbs} />
-      <CaseStudyPager slug={s.slug} />
+      <Cta location={`case-study-${s.slug}-cta`} strip={false} title={s.cta} />
     </main>
   );
 }
