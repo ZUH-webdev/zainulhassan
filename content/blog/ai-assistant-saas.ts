@@ -1,28 +1,20 @@
+import { arrows, box, label, line } from "./diagram";
 import type { Post } from "./types";
 
-/* Architecture diagram: authored inline SVG, colours from the site palette. */
-const box = (x: number, y: number, w: number, h: number, lines: string[], accent = false) => {
-  const [head, ...rest] = lines;
-  const cx = x + w / 2;
-  const top = y + h / 2 - (rest.length * 18) / 2 + 5;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#121418" stroke="${accent ? "#D4FF3F" : "#2E323B"}" stroke-width="1.5"/>
-<text x="${cx}" y="${top}" text-anchor="middle" font-size="16" font-weight="700" fill="#ECEAE4">${head}</text>
-${rest.map((l, i) => `<text x="${cx}" y="${top + 20 + i * 18}" text-anchor="middle" font-size="13" fill="#9A9DA6">${l}</text>`).join("\n")}`;
-};
-const arrow = (x1: number, y1: number, x2: number, y2: number) =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D4FF3F" stroke-width="1.5" marker-end="url(#aia-arrow)"/>`;
+/* Architecture diagram: authored inline SVG. */
+const { arrow, marker } = arrows("aia");
 
 const architectureSvg = `<svg viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aia-title aia-desc" font-family="inherit">
 <title id="aia-title">Architecture of an in-app AI assistant for a SaaS product</title>
 <desc id="aia-desc">The signed-in user types in a chat panel in the Next.js app. The app sends the message to an assistant API route on the server, which checks authentication, loads the user's workspace and applies rate limits. The route calls three things: retrieval over a knowledge store of product docs and feature notes, the LLM API, and a set of tools. Tools run permission checks and write an audit log, then query Postgres as the signed-in user, where row level security filters every row to that user's own workspace.</desc>
-<defs><marker id="aia-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D4FF3F"/></marker></defs>
+${marker}
 ${box(16, 24, 150, 72, ["User", "signed in to a", "workspace"])}
 ${box(226, 24, 180, 72, ["Your app", "Next.js chat panel"])}
 ${box(466, 24, 238, 72, ["Assistant API route", "auth, workspace, rate limits"], true)}
 ${arrow(166, 60, 224, 60)}
 ${arrow(406, 60, 464, 60)}
-<line x1="599" y1="96" x2="599" y2="138" stroke="#D4FF3F" stroke-width="1.5"/>
-<line x1="121" y1="138" x2="599" y2="138" stroke="#D4FF3F" stroke-width="1.5"/>
+${line(599, 96, 599, 138)}
+${line(121, 138, 599, 138)}
 ${arrow(121, 138, 121, 178)}
 ${arrow(360, 138, 360, 178)}
 ${arrow(599, 138, 599, 178)}
@@ -31,7 +23,7 @@ ${box(255, 180, 210, 80, ["LLM API", "OpenAI or Claude; no keys,", "no database 
 ${box(494, 180, 210, 80, ["Tools", "permission check and", "audit log on every call"])}
 ${arrow(121, 260, 121, 328)}
 ${arrow(599, 260, 599, 328)}
-<text x="611" y="298" font-size="12" fill="#9A9DA6">runs as the user</text>
+${label(611, 298, "runs as the user", "start")}
 ${box(16, 330, 210, 80, ["Knowledge store", "product docs and feature", "notes, embedded (pgvector)"])}
 ${box(494, 330, 210, 80, ["Postgres with RLS", "rows filtered to the", "user's own workspace"], true)}
 </svg>`;

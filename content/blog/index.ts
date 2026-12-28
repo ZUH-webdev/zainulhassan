@@ -28,3 +28,13 @@ export const postWords = (p: Post) =>
   );
 
 export const readingMinutes = (p: Post) => Math.max(1, Math.round(postWords(p) / 220));
+
+/** Blog page filters: each topic covers the posts written for these services. */
+export const TOPICS = [
+  { name: "AI", services: ["ai-developer", "ai-chatbot-development"] },
+  { name: "Planning an MVP", services: ["saas-mvp-development"] },
+  { name: "Supabase and security", services: ["supabase-developer"] },
+  { name: "Payments", services: ["payments-integration"] },
+] as const;
+
+export const topicOf = (p: Post) => TOPICS.find((t) => (t.services as readonly string[]).includes(p.service))?.name;

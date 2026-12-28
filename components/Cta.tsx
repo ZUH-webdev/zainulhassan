@@ -8,7 +8,18 @@ const STRIP = ["Let's build", "Let's ship", "Let's scale"];
 const [emailUser, emailDomain] = SITE.email.split("@");
 
 /** Closing: a moving strip of words (homepage only), then one clear invitation to start. */
-export default function Cta({ location = "home-cta", strip = true }: { location?: string; strip?: boolean }) {
+export default function Cta({
+  location = "home-cta",
+  strip = true,
+  title,
+  text = "Tell me what you're building. I reply within one working day with next steps and an honest estimate.",
+}: {
+  location?: string;
+  strip?: boolean;
+  /** Replaces the short headline; set smaller, because it can run to a full sentence. */
+  title?: string;
+  text?: string;
+}) {
   return (
     <section id="contact" className="ct" aria-labelledby="contact-title">
       {/* Decorative. Two identical halves, so the loop has no visible join. */}
@@ -26,11 +37,11 @@ export default function Cta({ location = "home-cta", strip = true }: { location?
       )}
 
       <div className="ct-panel">
-        <h2 id="contact-title" className="disp">
-          Have a product to build? Let&apos;s talk.
+        <h2 id="contact-title" className={`disp${title ? " ct-long" : ""}`}>
+          {title ?? "Have a product to build? Let's talk."}
         </h2>
         <div className="ct-row">
-          <p>Tell me what you&apos;re building. I reply within one working day with next steps and an honest estimate.</p>
+          <p>{text}</p>
           <div className="ct-btns">
             <HireButton source={location} className="ct-main" href="/contact" data-track="cta_click" data-track-location={location}>
               Start a project

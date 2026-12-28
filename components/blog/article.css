@@ -1,0 +1,88 @@
+/* Blog posts (app/blog/[slug]/page.tsx). Ground, breadcrumb and headings come from page/page.css (.pg), the text blocks
+   from Rich.tsx, the contents list from page/contents.css and the closing list from blog.css. */
+.ar-head{padding-top:28px;padding-bottom:64px}
+.ar-head h1{max-width:22ch;font-size:clamp(2.5rem,6.6vw,5.25rem);line-height:.96;overflow-wrap:break-word}
+.ar-by{display:flex;align-items:center;gap:16px;margin-top:36px}
+.ar-by img{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.ar-by p{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;font-size:16px;line-height:1.5;color:var(--mut)}
+.ar-by a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink)}
+
+.ar-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:clamp(40px,6vw,88px);align-items:start;padding-top:56px;padding-bottom:112px}
+.ar-body::before{content:'';grid-column:1/-1;height:1px;margin-top:-56px;background:var(--line)}
+.ar-text{min-width:0;font-size:18px;line-height:1.7;color:#2e302f}
+.ar-answer{font-size:clamp(1.25rem,2.1vw,1.625rem);line-height:1.45;letter-spacing:-.015em;color:var(--ink);text-wrap:pretty}
+.ar-text section{padding-top:72px}
+.ar-text section>h2{font-size:clamp(1.875rem,3.6vw,2.875rem);line-height:1.04;color:var(--ink)}
+.ar-text h3{margin-top:36px;font-size:1.375rem;font-weight:600;line-height:1.3;letter-spacing:-.025em;color:var(--ink)}
+.ar-text section>p{max-width:68ch;margin-top:20px;text-wrap:pretty}
+.ar-text section>h3+p{margin-top:10px}
+.ar-text section>:is(ul,ol){max-width:68ch;margin-top:20px}
+.ar-text :is(section,.ar-keys)>:is(ul,ol)>li{position:relative;padding:6px 0 6px 28px}
+.ar-text section>ul>li::before{content:'';position:absolute;left:3px;top:1.1em;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.ar-text section>ol{counter-reset:n}
+.ar-text section>ol>li{padding-left:44px;counter-increment:n}
+.ar-text section>ol>li::before{content:counter(n);position:absolute;left:0;top:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.ar-text strong{font-weight:600;color:var(--ink)}
+.ar-text a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere;transition:color .2s}
+.ar-text code{padding:2px 7px;border-radius:7px;background:var(--soft);color:var(--ink);font-family:var(--font-jetbrains),'JetBrains Mono',monospace;font-size:.84em;overflow-wrap:anywhere}
+
+/* takeaways */
+.ar-keys{margin-top:44px;padding:36px 40px;border-radius:28px;background:var(--soft)}
+.ar-keys h2{font-size:1.625rem;line-height:1.15;letter-spacing:-.04em;color:var(--ink)}
+.ar-keys ul{margin-top:16px}
+.ar-keys li{line-height:1.55}
+.ar-keys li::before{content:'';position:absolute;left:2px;top:.85em;width:12px;height:6px;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+
+/* code, tables, diagrams and quotes */
+.ar-text pre{margin:28px 0 0;padding:28px 30px;border-radius:24px;background:var(--ink);color:#f2f4f2;font-size:14px;line-height:1.7;overflow-x:auto}
+.ar-text pre code{padding:0;background:none;color:inherit;font-size:inherit;overflow-wrap:normal}
+.ar-text .tbl{margin:32px 0 0;border:0;border-radius:0;overflow-x:auto}
+.ar-text .tbl table{width:100%;min-width:560px;border-collapse:collapse;font-size:16px;line-height:1.5}
+.ar-text .tbl :is(th,td){padding:16px 20px 16px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;background:none;color:#2e302f}
+.ar-text .tbl thead th{padding-top:0;border-bottom:2px solid var(--ink);font-size:17px;font-weight:600;color:var(--ink)}
+.ar-text .tbl tbody th{font-weight:600;color:var(--ink)}
+.ar-text .fig{margin:36px 0 0}
+.ar-text .figsvg{padding:20px;border:1px solid var(--line);border-radius:24px;overflow-x:auto}
+.ar-text .figsvg svg{display:block;width:100%;min-width:600px;height:auto}
+.ar-text figcaption{margin-top:14px;font-size:15px;line-height:1.5;color:var(--mut)}
+.ar-text blockquote{margin:36px 0 0}
+.ar-text blockquote p{font-size:1.625rem;font-weight:500;line-height:1.3;letter-spacing:-.025em;color:var(--ink)}
+.ar-text cite{display:block;margin-top:12px;font-style:normal;font-size:16px;color:var(--mut)}
+.ar-text :is(pre,.tbl,.figsvg):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+.ar-faq{margin-top:28px;border-bottom:1px solid var(--line)}
+.ar-faq>div{padding:24px 0;border-top:1px solid var(--line)}
+.ar-faq h3{margin:0;font-size:1.25rem}
+.ar-faq p{max-width:68ch;margin-top:8px}
+.ar-text .ar-src h2{font-size:1.625rem;letter-spacing:-.04em}
+.ar-src{font-size:16px}
+.ar-text .ar-src a{font-weight:500}
+
+/* who wrote it */
+.ar-author{display:flex;gap:28px;align-items:flex-start;margin-top:80px;padding:36px 40px;border-radius:28px;background:var(--soft)}
+.ar-author img{flex:none;width:96px;height:96px;border-radius:50%;object-fit:cover}
+.ar-author p{font-size:17px;line-height:1.55;color:var(--mut)}
+.ar-author .disp{font-size:1.625rem;font-weight:600;line-height:1.15;letter-spacing:-.04em;color:var(--ink)}
+.ar-author p+p{margin-top:10px}
+.ar-author a{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:17px}
+
+.ar-next{padding-bottom:96px}
+
+@media (hover:hover) and (pointer:fine){.ar-text a:hover,.ar-by a:hover{color:var(--green)}}
+@media (min-width:768px) and (max-width:1023px){.ar-body{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:40px}}
+@media (max-width:767px){
+  .ar-head{padding-top:16px;padding-bottom:36px}
+  .ar-by{align-items:flex-start;margin-top:26px}
+  .ar-body{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:0;padding-bottom:72px}
+  .ar-body::before{display:none}
+  .ar-text{font-size:17px}
+  .ar-text section{padding-top:56px}
+  .ar-keys{margin:32px -8px 0;padding:26px 20px;border-radius:24px}
+  .ar-text pre{margin:24px -8px 0;padding:22px 20px;border-radius:20px;font-size:13px}
+  .ar-text .figsvg{margin:0 -8px;padding:14px;border-radius:20px}
+  .ar-text .tbl table{font-size:15px}
+  .ar-text blockquote p{font-size:1.375rem}
+  .ar-author{flex-direction:column;gap:18px;margin:60px -8px 0;padding:26px 20px;border-radius:24px}
+  .ar-author img{width:72px;height:72px}
+  .ar-next{padding-bottom:64px}
+}

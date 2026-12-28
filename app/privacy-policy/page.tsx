@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
-import Contents from "@/components/privacy/Contents";
+import Contents from "@/components/page/Contents";
 import { privacyFacts } from "@/lib/privacy";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
