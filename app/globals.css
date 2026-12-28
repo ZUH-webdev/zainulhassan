@@ -790,12 +790,3 @@ input,select,textarea{font-size:16px}
 @media (prefers-reduced-motion:reduce){.bk-fab{animation:none}.bk-fab:hover,.bk-fab:hover .bk-fab-i{transform:none}}
 @media print{.bk-fab{display:none!important}}
 
-/* ---------- privacy policy ---------- */
-.pp-meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:24px 0 0;font-size:13px;color:#9A9DA6}
-.pp-toc{margin-top:40px}
-.pp-toc ol{columns:2;column-gap:32px}
-.pp-toc li{break-inside:avoid}
-.pp-toc li{margin:0}
-.pp-toc a{display:inline-flex;align-items:center;min-height:44px;color:#ECEAE4}
-@media (max-width:599px){.pp-toc ol{columns:1}}
-.pp-note{margin-top:48px;padding-top:20px;border-top:1px solid #1B1E24;font-size:14px;color:#7D818A}

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/contact", "/hire", "/about"])
+for (const path of ["/contact", "/hire", "/about", "/privacy-policy"])
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
   test(`${path} is white, readable and fits at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -132,7 +132,7 @@ test("moving between pages without a reload keeps each page's own look", async (
         return [n.tagName, s.fontSize, s.lineHeight, s.marginTop, s.paddingTop, s.color, s.backgroundColor].join(" ");
       }),
     );
-  const paths = ["/", "/about", "/contact", "/hire"];
+  const paths = ["/", "/about", "/contact", "/privacy-policy", "/hire"];
   const fresh: Record<string, string[]> = {};
   for (const p of paths) {
     await page.goto(p, { waitUntil: "networkidle" });
@@ -147,4 +147,29 @@ test("moving between pages without a reload keeps each page's own look", async (
     await expect.poll(looks, { timeout: 15_000 }).toEqual(fresh[p]);
   }
   expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
+});
+
+test("the privacy policy contents mark the section being read, and lead to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/privacy-policy", { waitUntil: "networkidle" });
+  const toc = page.getByRole("navigation", { name: "On this page" });
+  await expect(toc.locator("[aria-current]")).toHaveText("Who I am");
+  for (const title of ["Cookies and tracking", "Security", "Contact"]) {
+    await toc.getByRole("link", { name: title, exact: true }).click();
+    await expect(page.locator(".pv-text").getByRole("heading", { name: title, exact: true })).toBeInViewport();
+    await expect(toc.locator("[aria-current]")).toHaveText(title);
+    await expect(toc).toBeInViewport();
+  }
+});
+
+test("on phones the privacy policy contents open and close", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/privacy-policy", { waitUntil: "networkidle" });
+  const toc = page.getByRole("navigation", { name: "On this page" });
+  await expect(toc.getByRole("link")).toHaveCount(0);
+  await toc.getByRole("button").click();
+  await toc.getByRole("link", { name: "Your rights" }).click();
+  await expect(page.getByRole("heading", { name: "Your rights" })).toBeInViewport();
+  await expect(toc.getByRole("link")).toHaveCount(0);
 });

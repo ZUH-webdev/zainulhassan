@@ -63,7 +63,7 @@ export const SITE_UPDATED = "2026-10-17";
 
 /** Privacy policy dates (ISO). Bump PRIVACY_UPDATED whenever app/privacy-policy changes. */
 export const PRIVACY_EFFECTIVE = "2026-11-05";
-export const PRIVACY_UPDATED = "2026-11-05";
+export const PRIVACY_UPDATED = "2026-12-28";
 
 /** Profiles for JSON-LD sameAs (YouTube only once it is set). */
 export const sameAs: string[] = [SITE.upwork, SITE.github, SITE.linkedin, ...(SITE.youtube ? [SITE.youtube] : [])];
