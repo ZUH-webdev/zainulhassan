@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { isUnder, NAV_CHATBOT, NAV_LINKS, NAV_SERVICES } from "./links";
+import { isUnder, NAV_LINKS, NAV_SERVICES } from "./links";
+
+const Arrow = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h13M13 6l6 6-6 6" />
+  </svg>
+);
 
 /**
  * Desktop (>=1024px) navigation: five plain text links with one lime line that glides to the hovered
  * item and rests on the current one. On the homepage the current item follows the section in view.
- * Services opens a product menu on hover or keyboard focus (CSS only, so every link is a real <a>).
+ * Services opens a centered menu on hover or keyboard focus (CSS only, so every link is a real <a>).
  */
 export default function DesktopLinks() {
   const path = usePathname() ?? "/";
@@ -133,33 +139,34 @@ export default function DesktopLinks() {
                 e.currentTarget.querySelector<HTMLElement>(".nl-i")?.focus();
                 setDismissed(true);
               }}
+              // Following a link closes the menu. A clicked link would otherwise keep focus and hold it open;
+              // from the keyboard, focus goes back to the "Services" link instead of getting lost.
+              onClick={(e) => {
+                const link = (e.target as Element).closest("a");
+                if (!link) return;
+                if (e.detail === 0) e.currentTarget.querySelector<HTMLElement>(".nl-i")?.focus();
+                else link.blur();
+                setDismissed(true);
+              }}
               onPointerLeave={() => setDismissed(false)}
               onBlur={(e) => {
                 if (!e.currentTarget.contains(e.relatedTarget)) setDismissed(false);
               }}
             >
               {link}
-              <div className="nmenu" aria-label="Services">
-                <div className="nmenu-grid">
-                  {NAV_SERVICES.map((s, i) => (
-                    <a key={s.slug} className="nmenu-i" href={`/services/${s.slug}`} style={{ "--i": i } as React.CSSProperties}>
-                      <span className="nmenu-n">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="nmenu-t">
-                        <b>{s.label}</b>
-                        <span>{s.blurb}</span>
-                      </span>
-                    </a>
-                  ))}
-                </div>
-                <div className="nmenu-foot">
-                  <a href={`/services/${NAV_CHATBOT.slug}`}>{NAV_CHATBOT.label}</a>
-                  <Link href="/services">
-                    All services
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
+              <div className="nmenu" role="group" aria-label="Services">
+                {NAV_SERVICES.map((s) => (
+                  <Link key={s.slug} href={`/services/${s.slug}`} aria-current={path === `/services/${s.slug}` ? "page" : undefined}>
+                    <b className="disp">{s.label}</b>
+                    <Arrow />
+                    <span>{s.blurb}</span>
                   </Link>
-                </div>
+                ))}
+                <Link className="nmenu-all" href="/services">
+                  <b className="disp">All services</b>
+                  <Arrow />
+                  <span>See what each one includes</span>
+                </Link>
               </div>
             </li>
           );
