@@ -1,0 +1,66 @@
+/* Homepage tech stack (components/Stack.tsx). Each orbit is a circle squashed by --sq: .sk-tilt squashes, .sk-spin
+   turns, and .sk-level / .sk-pill undo both, so pills travel an ellipse and stay upright, using transforms only.
+   --g is the gap between orbits. It is wider than any two neighbouring pills, so pills never touch. */
+.sk{--ink:#0a0a0a;--mut:#565957;--line:#e6e7e6;--green:#0b5a43;padding:120px 0;background:#fff;color:var(--ink);overflow-x:clip}
+.sk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px}
+.sk h2{margin:0;font-size:clamp(2.75rem,7.2vw,6rem);font-weight:600;line-height:.95;letter-spacing:-.055em}
+.sk-stop{display:grid;flex:none;place-items:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:#f2f4f2;color:var(--ink);cursor:pointer;transition:background-color .25s,color .25s}
+.sk-stop:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media (hover:hover){.sk-stop:hover{background:var(--ink);color:#fff}}
+
+.sk-fit{container-type:inline-size;max-width:1440px;margin:0 auto}
+.sk-sys{--g:12em;--sq:.5;position:relative;height:calc(var(--g)*6*var(--sq) + 3.4em);font-size:clamp(14px,1.18cqw,17px)}
+.sk-ring,.sk-tilt,.sk-spin,.sk-at,.sk-level{position:absolute;left:0;top:0;width:0;height:0}
+.sk-ring{--r:calc(var(--g)*var(--n));--t:calc(35s + var(--n)*30s);left:50%;top:50%;transition:scale 1.4s cubic-bezier(.16,1,.3,1),opacity .8s;transition-delay:calc((var(--n) - 1)*.12s)}
+.sk-path{position:absolute;left:calc(var(--r)*-1);top:calc(var(--r)*var(--sq)*-1);width:calc(var(--r)*2);height:calc(var(--r)*2*var(--sq));border:1px dashed #d3d6d3;border-radius:50%}
+.sk-tilt{transform:scaleY(var(--sq))}
+.sk-spin{animation:skTurn var(--t) linear infinite}
+.sk-at{transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a)*-1))}
+.sk-level{animation:skTurn var(--t) linear infinite reverse}
+.sk-pill{position:absolute;display:flex;align-items:center;gap:.6em;height:2.65em;padding:0 1.05em 0 .9em;border:1px solid #dfe2df;border-radius:99px;background:#fff;white-space:nowrap;transform-origin:0 0;transform:scaleY(calc(1/var(--sq))) translate(-50%,-50%)}
+.sk-pill b{font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-weight:600;letter-spacing:-.015em}
+.sk-pill svg{flex:none;width:1.3em;height:1.3em}
+.sk-ring{z-index:1}
+/* centre: a lit black sphere, sending out rings that fade before the second orbit */
+.sk-sun{--d:7.4em;position:absolute;left:50%;top:50%;display:grid;place-items:center;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);border-radius:50%;background:radial-gradient(circle at 32% 24%,#5b615e 0,#2a2d2b 24%,#0e0f0e 56%,#000 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset -.5em -.6em 1.4em rgb(255 255 255/.09),0 1.4em 2.6em -.9em rgb(10 10 10/.45);color:#fff}
+.sk-sun svg{width:50%;height:50%}
+.sk-sun path{stroke-width:1.7}
+.sk-sun::before,.sk-sun::after{content:'';position:absolute;z-index:-1;inset:0;border:1px solid var(--ink);border-radius:50%;opacity:0;animation:skRing 6s cubic-bezier(.2,.6,.35,1) infinite}
+.sk-sun::after{animation-delay:-3s}
+@keyframes skRing{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.3);opacity:0}}
+@keyframes skTurn{to{transform:rotate(360deg)}}
+
+[data-wait] .sk-ring{scale:.25;opacity:0}
+:is([data-off],[data-paused]) :is(.sk-spin,.sk-level),:is([data-off],[data-paused]) .sk-sun::before,:is([data-off],[data-paused]) .sk-sun::after{animation-play-state:paused}
+
+.sk-list{margin-top:0;margin-bottom:0}
+.sk-list dd{margin:0}
+.sk-list svg{display:none}
+@media (min-width:1200px){.sk-list{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}}
+
+/* under 1200px: round orbits of logos, names listed below */
+@media (max-width:1199px){
+  .sk{padding:88px 0}
+  .sk-fit{max-width:min(620px,100% - 40px)}
+  .sk-sys{--g:14.5cqw;--sq:1;--b:12.5cqw;height:auto;aspect-ratio:1;font-size:16px}
+  .sk-pill{justify-content:center;width:var(--b);height:var(--b);padding:0}
+  .sk-pill b{display:none}
+  .sk-pill svg{width:46%;height:46%}
+  .sk-sun{--d:15.5cqw}
+  .sk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 32px;margin-top:56px}
+  .sk-list div{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
+  .sk-list dt{flex:0 0 100%;margin-bottom:4px;font-size:16px;color:var(--mut)}
+  .sk-list dd{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border:1px solid #dfe2df;border-radius:99px;font-size:15px;font-weight:600;line-height:1.3}
+  .sk-list svg{display:block;flex:none;width:17px;height:17px}
+}
+@media (max-width:767px){
+  .sk{padding:72px 0}
+  .sk-head{margin-bottom:28px}
+  .sk-stop{width:48px;height:48px}
+  .sk-list{grid-template-columns:1fr;margin-top:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sk-spin,.sk-level,.sk-sun::before,.sk-sun::after{animation:none}
+  .sk-ring{transition:none}
+  .sk-stop{display:none}
+}
