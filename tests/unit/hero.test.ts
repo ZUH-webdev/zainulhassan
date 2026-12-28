@@ -3,7 +3,8 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Hero from "@/components/Hero";
-import { SITE } from "@/lib/site";
+import { HERO_CHOICES } from "@/lib/hero-offers";
+import { SITE, TRUST } from "@/lib/site";
 
 const root = parse(renderToString(createElement(Hero)));
 
@@ -15,24 +16,22 @@ describe("homepage hero", () => {
     expect(h1[0].textContent.replace(/\s+/g, " ").trim()).toBe("From idea to revenue. I engineer the entire product.");
   });
 
-  it("links the two calls to action and the booking page", () => {
+  it("offers the project form first and the free call second", () => {
     const primary = root.querySelector("a.hero-btn-p")!;
-    expect(primary.textContent).toContain("Let's build something");
+    expect(primary.textContent).toContain("Start your project");
     expect(primary.getAttribute("href")).toBe("/contact");
     expect(primary.getAttribute("aria-haspopup")).toBe("dialog");
-    const work = root.querySelector("a.hero-btn-s")!;
-    expect(work.textContent).toBe("Explore my work");
-    expect(work.getAttribute("href")).toBe("/case-studies");
-    const book = root.querySelector("a.hero-book")!;
+    const book = root.querySelector("a.hero-btn-s")!;
+    expect(book.textContent).toBe(SITE.bookingShortLabel);
     expect(book.getAttribute("href")).toBe(SITE.booking);
     expect(book.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("keeps the product console decorative and free of links or figures", () => {
-    const hc = root.querySelector(".hc")!;
-    expect(hc.getAttribute("aria-hidden")).toBe("true");
-    expect(hc.querySelectorAll("a, button")).toHaveLength(0);
-    // sample content only: no currency amounts or percentages in the mock UI
-    expect(hc.textContent).not.toMatch(/[$€£]\s?\d|\d\s?%/);
+  it("asks what the client needs, with every answer a link that works without JS, and no pictures", () => {
+    expect(root.querySelectorAll('img, [role="tab"], a[href^="/case-studies"]')).toHaveLength(0);
+    const answers = root.querySelectorAll(".hero-ask li a");
+    expect(answers.map((a) => a.textContent)).toEqual([...HERO_CHOICES]);
+    for (const a of answers) expect(a.getAttribute("href")).toBe("/contact");
+    expect(root.querySelectorAll(".ha-f span").map((s) => s.textContent)).toEqual([...TRUST]);
   });
 });

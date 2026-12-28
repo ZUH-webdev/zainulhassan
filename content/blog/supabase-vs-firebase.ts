@@ -11,7 +11,7 @@ export const post: Post = {
   datePublished: "2026-10-17",
   dateModified: "2026-10-30",
   service: "supabase-developer",
-  caseStudy: "world-teachers-academy",
+  caseStudy: "leadsmind",
   related: ["supabase-rls-mistakes", "saas-mvp-cost", "rag-chatbot-openai-pgvector"],
   intro:
     "For most B2B SaaS products built with Next.js, I choose Supabase over Firebase, because SaaS data is relational (organisations, users, plans, invoices) and Supabase gives you a full PostgreSQL database with SQL, joins and Row Level Security. Firebase is a strong choice for mobile-first apps that need offline sync and a flexible document model.",

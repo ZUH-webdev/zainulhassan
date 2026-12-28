@@ -1,14 +1,14 @@
+import type { Viewport } from "next";
 import About from "@/components/About";
 import Cta from "@/components/Cta";
 import GitHub from "@/components/github/GitHub";
 import Hero from "@/components/Hero";
 import JsonLd from "@/components/JsonLd";
-import LatestArticles from "@/components/LatestArticles";
-import Process from "@/components/Process";
+import ProcessCurve from "@/components/ProcessCurve";
 import Services from "@/components/Services";
 import Stack from "@/components/Stack";
 import Stats from "@/components/Stats";
-import TechMarquee from "@/components/TechMarquee";
+import TechStrip from "@/components/TechStrip";
 import Testimonials from "@/components/Testimonials";
 import Work from "@/components/Work";
 import { graph, professionalServiceNode, webPageNode } from "@/lib/schema";
@@ -20,21 +20,26 @@ const description =
 
 export const metadata = buildMetadata({ title, absoluteTitle: title, description, path: "/" });
 
+/** White browser chrome to match the landing page header. */
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+/**
+ * Order: promise, quick credibility, proof (work, then clients), the offer, how it runs, technical depth, the person, the ask.
+ */
 export default function Home() {
   return (
     <main>
       <JsonLd data={graph(professionalServiceNode(), webPageNode("/", title, description))} />
       <Hero />
-      <TechMarquee />
+      <TechStrip />
       <Stats />
-      <Services />
       <Work />
-      <GitHub />
-      <Process />
-      <Stack />
       <Testimonials />
+      <Services />
+      <ProcessCurve />
+      <Stack />
+      <GitHub />
       <About />
-      <LatestArticles />
       <Cta />
     </main>
   );

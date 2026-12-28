@@ -1,15 +1,15 @@
 import Link from "next/link";
-import CopyEmail from "@/components/CopyEmail";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { BOOKING_LABEL } from "@/components/ContactActions";
 import ContactForm from "@/components/hire/ContactForm";
+import { CalendarIcon, GithubIcon, LinkedinIcon, MailIcon, UpworkIcon, WhatsappIcon } from "@/components/icons";
 import JsonLd from "@/components/JsonLd";
-import PageHeader from "@/components/PageHeader";
-import Related from "@/components/Related";
 import { services } from "@/content/services";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { BOOKING_LABEL } from "@/components/ContactActions";
-import { CalendarIcon, MailIcon, WhatsappIcon } from "@/components/icons";
-import { SITE, TRUST, external, mailto } from "@/lib/site";
+import { SITE, external, mailto } from "@/lib/site";
+import "@/components/page/page.css";
+import "@/components/contact/contact.css";
 
 const path = "/contact";
 const title = "Contact: Hire Me for Your SaaS or AI Build";
@@ -20,36 +20,49 @@ const crumbs = [
   { name: "Contact", path },
 ];
 
-/** The only page that shows the WhatsApp number as text. */
-const CARDS = [
-  { label: "Email", value: SITE.email, href: mailto, ext: false, track: "email_click", aria: undefined, note: undefined, Icon: MailIcon },
+/** Every other way to get in touch. The only page that shows the WhatsApp number as text. */
+const WAYS = [
+  { text: SITE.email, href: mailto, track: "email_click", ext: false, aria: undefined, Icon: MailIcon },
+  { text: SITE.bookingLabel, href: SITE.booking, track: "booking_click", ext: true, aria: BOOKING_LABEL, Icon: CalendarIcon },
   {
-    label: "Free call",
-    value: SITE.bookingLabel,
-    href: SITE.booking,
-    ext: true,
-    track: "booking_click",
-    aria: BOOKING_LABEL,
-    note: SITE.bookingNote,
-    Icon: CalendarIcon,
-  },
-  {
-    label: "WhatsApp",
-    value: SITE.whatsappDisplay,
+    text: `WhatsApp ${SITE.whatsappDisplay}`,
     href: SITE.whatsappUrl,
-    ext: true,
     track: "whatsapp_click",
+    ext: true,
     aria: `Chat with Zain Ul Hassan on WhatsApp at ${SITE.whatsappDisplay}, opens in a new tab`,
-    note: undefined,
     Icon: WhatsappIcon,
   },
+  { text: "Upwork", href: SITE.upwork, track: "upwork_click", ext: true, aria: "Hire me on Upwork (opens in a new tab)", Icon: UpworkIcon },
+  { text: "LinkedIn", href: SITE.linkedin, track: "linkedin_click", ext: true, aria: "Message me on LinkedIn (opens in a new tab)", Icon: LinkedinIcon },
+  { text: "GitHub", href: SITE.github, track: "github_click", ext: true, aria: "See my code on GitHub (opens in a new tab)", Icon: GithubIcon },
 ];
+
+const INCLUDE = [
+  "What you are building and who it is for",
+  "Where it stands today: an idea, designs, a codebase or a live product",
+  "The timeline you are working to",
+  "A budget range, if you have one",
+];
+
+const NEXT = [
+  { title: "I reply", text: "Within one working day, with questions or a first estimate." },
+  { title: "We agree", text: "The scope, milestones and timeline, all in writing." },
+  { title: "I build", text: "In milestones, each ending with working software and a progress report." },
+  { title: "We launch", text: "And I support you after you go live." },
+];
+
+const Arrow = () => (
+  <svg className="pg-ar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12h13M13 6l6 6-6 6" />
+  </svg>
+);
 
 export const metadata = buildMetadata({ title, description, path });
 
+/** Contact page, on white: the offer, the brief form, every other way to get in touch, then what happens next. */
 export default function ContactPage() {
   return (
-    <main>
+    <main className="pg cp">
       <JsonLd
         data={graph(
           {
@@ -60,204 +73,101 @@ export default function ContactPage() {
           breadcrumbNode(crumbs),
         )}
       />
-      <PageHeader
-        crumbs={crumbs}
-        eyebrow="Contact"
-        title="Hire Zain Ul Hassan for Your SaaS or AI Product"
-        lead="The fastest way to start is an email describing what you're building, or an offer on Upwork. I reply within one working day with next steps and an honest estimate."
-      >
-        <div className="btnrow" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 14, marginTop: 36 }}>
-          <a
-            className="shine"
-            href={mailto}
-            data-track="email_click"
-            data-track-location="contact"
-            style={{
-              background: "var(--ac)",
-              color: "#0A0B0D",
-              fontWeight: 600,
-              padding: "16px 28px",
-              borderRadius: 999,
-              overflowWrap: "anywhere",
-            }}
-          >
-            Email me: {SITE.email}
-          </a>
-          <span className="cdark">
-            <CopyEmail />
-          </span>
-          <a
-            className="ghost-btn"
-            href={SITE.upwork}
-            {...external}
-            data-track="upwork_click"
-            data-track-location="contact"
-            aria-label="Hire me on Upwork (opens in a new tab)"
-            style={{ border: "1px solid #2E323B", padding: "16px 28px", borderRadius: 999, fontWeight: 500 }}
-          >
-            Hire me on Upwork
-          </a>
-        </div>
-        <div
-          className="mono"
-          style={{ display: "flex", flexWrap: "wrap", gap: "12px 28px", marginTop: 32, fontSize: 13, color: "#9A9DA6" }}
-        >
-          {TRUST.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-        <ul className="cc" aria-label="Ways to reach me">
-          {CARDS.map(({ label, value, href, ext, track, aria, note, Icon }) => (
-            <li key={label}>
-              <a
-                href={href}
-                {...(ext ? external : {})}
-                className="cc-card"
-                data-track={track}
-                data-track-location="contact-card"
-                aria-label={aria}
-                aria-describedby={note ? `cc-${track}-note` : undefined}
-              >
-                <span className="cc-label mono">
-                  <Icon size={16} />
-                  {label}
-                </span>
-                <span className="cc-value">{value}</span>
-                {note && (
-                  <span id={`cc-${track}-note`} className="cc-note">
-                    {note}
-                  </span>
-                )}
-                <span className="cc-arrow" aria-hidden="true">
-                  {ext ? "↗" : "→"}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </PageHeader>
 
-      <section id="brief" className="wrap" style={{ paddingTop: 24 }} aria-labelledby="brief-title">
-        <div className="cf-card">
-          <div className="eyebrow">Project brief</div>
-          <h2 id="brief-title" className="h2">
+      <header className="wrap pg-head">
+        <Breadcrumbs items={crumbs} />
+        <h1 className="disp">Hire me for your SaaS or AI product.</h1>
+        <div className="pg-intro">
+          <p>
+            Tell me what you&apos;re building. I reply within one working day with next steps and an honest estimate, and
+            you talk to the person who writes the code.
+          </p>
+          <div className="pg-btns">
+            <a className="pg-main" href={SITE.booking} {...external} aria-label={BOOKING_LABEL} data-track="booking_click" data-track-location="contact">
+              {SITE.bookingShortLabel}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <section id="brief" className="wrap pg-brief" aria-labelledby="brief-title">
+        <div className="pg-ask">
+          <h2 id="brief-title" className="disp">
             Tell me what you&apos;re building.
           </h2>
+          <p>A few lines are enough. These four things get you real questions and a first estimate, not a generic pitch.</p>
+          <ul>
+            {INCLUDE.map((t) => (
+              <li key={t}>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" fill="currentColor" />
+                  <path d="M7.2 12.4l3.2 3.2 6.4-6.8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="pg-form">
           <ContactForm variant="page" source="contact-page" />
         </div>
       </section>
 
-      <article className="wrap" style={{ paddingTop: 40 }}>
-        <div className="prose">
-          <section aria-labelledby="include">
-            <h2 id="include" className="ah2">
-              What to include in your message
-            </h2>
-            <p>
-              A few lines are enough to start. Tell me what you are building and who it is for, where it stands today (an
-              idea, designs, an existing codebase or a live product), the timeline you are working to, and a budget range
-              if you have one. With those four things I can reply with real questions and a first estimate instead of a
-              generic pitch.
-            </p>
-          </section>
-
-          <section aria-labelledby="call">
-            <h2 id="call" className="ah2">
-              Book a discovery call
-            </h2>
-            <p>
-              If a call is easier,{" "}
-              <a href={SITE.booking} {...external} data-track="booking_click" data-track-location="contact-prose">
-                pick a time on my booking page
-              </a>{" "}
-              or{" "}
-              <a href={SITE.whatsappUrl} {...external} data-track="whatsapp_click" data-track-location="contact-prose">
-                message me on WhatsApp
+      <section className="wrap pg-reach" aria-labelledby="ways">
+        <h2 id="ways" className="disp">
+          Or reach me directly.
+        </h2>
+        <ul className="pg-ways">
+          {WAYS.map(({ text, href, track, ext, aria, Icon }) => (
+            <li key={track}>
+              <a href={href} {...(ext ? external : {})} aria-label={aria} data-track={track} data-track-location="contact-list">
+                <Icon size={20} />
+                {text}
               </a>
-              . After the call you get a written scope and estimate.
-            </p>
-          </section>
+            </li>
+          ))}
+        </ul>
+        <p>The call is {SITE.bookingNote.charAt(0).toLowerCase() + SITE.bookingNote.slice(1)}</p>
+      </section>
 
-          <section aria-labelledby="next">
-            <h2 id="next" className="ah2">
-              What happens next
-            </h2>
-            <ol>
-              <li>I reply within one working day with questions or a first estimate.</li>
-              <li>We agree the scope, milestones and timeline in writing.</li>
-              <li>I build in milestones, each ending with working software and a progress report.</li>
-              <li>We launch, and I support you after you go live.</li>
-            </ol>
-            <p>
-              To see this process on a larger build, read the{" "}
-              <Link href="/case-studies/leadsmind">LeadsMind CRM and LMS case study</Link>: a multi-tenant platform delivered across
-              12 milestones, with a written report at each one.
-            </p>
-          </section>
-
-          <section aria-labelledby="where">
-            <h2 id="where" className="ah2">
-              Where I work
-            </h2>
-            <p>
-              I&apos;m based in Pakistan, and work remotely with clients in Africa, the US and the MENA region.
-            </p>
-          </section>
-
-          <section aria-labelledby="channels">
-            <h2 id="channels" className="ah2">
-              Every way to reach me
-            </h2>
-            <p>I reply within one working day on any of these:</p>
-            <ul>
-              <li>
-                <a href={mailto} data-track="email_click" data-track-location="contact-list">
-                  Email: {SITE.email}
-                </a>
+      <section className="pg-next" aria-labelledby="next">
+        <div className="wrap">
+          <h2 id="next" className="disp">
+            What happens next.
+          </h2>
+          <ol>
+            {NEXT.map((n) => (
+              <li key={n.title}>
+                <h3 className="disp">{n.title}</h3>
+                <p>{n.text}</p>
               </li>
-              <li>
-                <a href={SITE.booking} {...external} data-track="booking_click" data-track-location="contact-list">
-                  {SITE.bookingLabel} on Google Calendar
-                </a>
-              </li>
-              <li>
-                <a href={SITE.whatsappUrl} {...external} data-track="whatsapp_click" data-track-location="contact-list">
-                  WhatsApp: {SITE.whatsappDisplay}
-                </a>
-              </li>
-              <li>
-                <a href={SITE.upwork} {...external} data-track="upwork_click" data-track-location="contact-list">
-                  Upwork: send an offer or an invite to a job
-                </a>
-              </li>
-              <li>
-                <a href={SITE.linkedin} {...external} data-track="linkedin_click" data-track-location="contact-list">
-                  LinkedIn: message me directly
-                </a>
-              </li>
-              <li>
-                <a href={SITE.github} {...external} data-track="github_click" data-track-location="contact-list">
-                  GitHub: see my public code
-                </a>
-              </li>
-            </ul>
-          </section>
+            ))}
+          </ol>
         </div>
-      </article>
+      </section>
 
-      <Related
-        id="services"
-        eyebrow="Services"
-        title="What I can help with"
-        items={services.map((s) => ({
-          href: `/services/${s.slug}`,
-          kicker: s.eyebrow,
-          title: s.h1.replace(/:.*/, ""),
-          text: s.summary,
-          cta: "See the service",
-        }))}
-      />
-      <div style={{ height: 96 }} />
+      <section className="wrap pg-serv" aria-labelledby="services">
+        <div>
+          <h2 id="services" className="disp">
+            What I can help with.
+          </h2>
+          <p>I work remotely with clients in Africa, the US and the MENA region.</p>
+        </div>
+        <ul>
+          {services.map((s) => (
+            <li key={s.slug}>
+              <Link href={`/services/${s.slug}`}>
+                <span>
+                  <strong className="disp">{s.eyebrow}</strong>
+                  {" "}
+                  <span>{s.summary}</span>
+                </span>
+                <Arrow />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

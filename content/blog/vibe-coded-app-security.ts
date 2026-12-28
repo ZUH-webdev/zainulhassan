@@ -1,23 +1,13 @@
+import { arrows, box, label, line } from "./diagram";
 import type { Post } from "./types";
 
-/* "Where the checks sit" diagram: authored inline SVG, colours from the site palette. */
-const box = (x: number, y: number, w: number, h: number, lines: string[], accent = false) => {
-  const [head, ...rest] = lines;
-  const cx = x + w / 2;
-  const top = y + h / 2 - (rest.length * 18) / 2 + 5;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#121418" stroke="${accent ? "#D4FF3F" : "#2E323B"}" stroke-width="1.5"/>
-<text x="${cx}" y="${top}" text-anchor="middle" font-size="16" font-weight="700" fill="#ECEAE4">${head}</text>
-${rest.map((l, i) => `<text x="${cx}" y="${top + 20 + i * 18}" text-anchor="middle" font-size="13" fill="#9A9DA6">${l}</text>`).join("\n")}`;
-};
-const arrow = (x1: number, y1: number, x2: number, y2: number) =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D4FF3F" stroke-width="1.5" marker-end="url(#vca-arrow)"/>`;
-const label = (x: number, y: number, text: string, anchor = "middle") =>
-  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#9A9DA6">${text}</text>`;
+/* "Where the checks sit" diagram: authored inline SVG. */
+const { arrow, marker } = arrows("vca");
 
 const checksSvg = `<svg viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="vca-title vca-desc" font-family="inherit">
 <title id="vca-title">Where the security checks sit in a Next.js and Supabase app</title>
 <desc id="vca-desc">The browser is untrusted and sends requests with a session cookie to an API route or server action. The API route checks the session and then checks that the requested record belongs to the caller, before querying the database. The database enforces row level security on every table as a second layer. Secrets such as the service-role key and API keys are read only on the server, by the API route and the webhook route. A payment or messaging provider calls a webhook route, which verifies the signature and skips duplicate events before writing to the database.</desc>
-<defs><marker id="vca-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D4FF3F"/></marker></defs>
+${marker}
 ${box(16, 24, 180, 88, ["Browser", "untrusted: anyone can", "edit any request"])}
 ${box(262, 24, 196, 88, ["API route", "1. session check", "2. ownership check"], true)}
 ${box(524, 24, 180, 88, ["Database", "row level security", "on every table"], true)}
@@ -31,7 +21,7 @@ ${arrow(360, 260, 360, 318)}
 ${box(16, 320, 180, 88, ["Provider", "payments or", "messaging events"])}
 ${box(262, 320, 196, 88, ["Webhook route", "verify signature,", "skip duplicates"], true)}
 ${arrow(196, 364, 260, 364)}
-<line x1="458" y1="364" x2="614" y2="364" stroke="#D4FF3F" stroke-width="1.5"/>
+${line(458, 364, 614, 364)}
 ${arrow(614, 364, 614, 114)}
 ${label(106, 150, "never sees a secret key")}
 </svg>`;

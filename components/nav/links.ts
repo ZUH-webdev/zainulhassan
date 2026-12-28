@@ -13,18 +13,16 @@ export const NAV_LINKS: NavLink[] = [
   { href: "/contact", label: "Contact", section: "contact" },
 ];
 
-/** The services menu: the six core offers, each pointing at its existing service page. */
+/** The services menu, each entry pointing at its service page. Seven, so that "All services" completes the grid. */
 export const NAV_SERVICES = [
-  { slug: "saas-mvp-development", label: "SaaS MVP development", blurb: "Auth, multi-tenancy, billing and dashboards" },
-  { slug: "ai-developer", label: "AI integration & development", blurb: "OpenAI, Claude and RAG wired into your product" },
-  { slug: "payments-integration", label: "Payments & billing", blurb: "Stripe and Paystack subscriptions and webhooks" },
-  { slug: "supabase-developer", label: "Security audits", blurb: "Row Level Security and API route reviews" },
-  { slug: "nextjs-developer", label: "Polished frontends", blurb: "Figma to fast, accessible React and Next.js" },
+  { slug: "saas-mvp-development", label: "SaaS MVP development", blurb: "Accounts, billing and a dashboard" },
+  { slug: "ai-developer", label: "AI features", blurb: "OpenAI and Claude wired into your product" },
   { slug: "full-stack-developer", label: "Technical co-founder", blurb: "Architecture, roadmap and hands-on building" },
+  { slug: "ai-chatbot-development", label: "AI chatbots", blurb: "Answers drawn from your own documents" },
+  { slug: "nextjs-developer", label: "Polished front ends", blurb: "Figma to fast, accessible React and Next.js" },
+  { slug: "supabase-developer", label: "Security audits", blurb: "Row Level Security and API route reviews" },
+  { slug: "payments-integration", label: "Payments and billing", blurb: "Stripe and Paystack subscriptions" },
 ] as const;
-
-/** The seventh service page, kept reachable from the menu footer. */
-export const NAV_CHATBOT = { slug: "ai-chatbot-development", label: "AI chatbot development" } as const;
 
 /** True when `path` is `href` or a page beneath it. */
 export const isUnder = (path: string, href: string) => path === href || path.startsWith(`${href}/`);

@@ -102,7 +102,7 @@ for (const [route, html] of [...pages.entries()].sort()) {
   // Service pages: unique copy and enough of it
   if (route.startsWith("/services/")) {
     const main = parse(root.querySelector("main")?.toString() ?? "<main></main>").querySelector("main");
-    main?.querySelectorAll("script, style, .pcta").forEach((n) => n.remove());
+    main?.querySelectorAll("script, style, .ct").forEach((n) => n.remove());
     const words = main?.text.split(/\s+/).filter(Boolean).length ?? 0;
     if (words < SERVICE_WORDS[0] || words > SERVICE_WORDS[1]) err(`service page has ${words} words of main content (want ${SERVICE_WORDS.join("-")})`);
     for (const el of main?.querySelectorAll("h1, h2, h3, p, li") ?? []) {

@@ -1,123 +1,135 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["leadsmind", "velocity", "sentinel", "pulse", "world-teachers-academy", "flutron"];
+const slugs = ["sentinel", "pulse", "leadsmind", "velocity"];
 
 test("every project keeps a working case study link and a real screenshot", async ({ page, request }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   const section = page.locator("#work");
-  await expect(section.locator(".sw-project")).toHaveCount(6);
-  const ctas = section.locator(".sw-cta");
-  expect(await ctas.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")))).toEqual(slugs.map((s) => `/case-studies/${s}`));
+  const links = section.locator(".wk-p:not([data-clone]) h3 a");
+  expect(await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")))).toEqual(slugs.map((s) => `/case-studies/${s}`));
   for (const slug of slugs) expect((await request.get(`/case-studies/${slug}`)).status()).toBe(200);
-  // No placeholder frames: every screenshot in content/work/showcase.ts exists in /public.
-  await expect(section.locator(".sw-missing")).toHaveCount(0);
-  await expect(section.locator(".sw-img img")).toHaveCount(6);
+  await expect(section.locator(".wk-p:not([data-clone]) .wk-shot img")).toHaveCount(slugs.length);
   // The homepage never sends visitors to the products' own sites; only to the case studies.
-  await expect(section.locator(".sw-live")).toHaveCount(0);
   await expect(section.locator('a[target="_blank"]')).toHaveCount(0);
-  await ctas.first().focus();
-  await expect(ctas.first()).toBeFocused();
-  expect(await ctas.first().evaluate((node) => getComputedStyle(node).outlineStyle)).toBe("solid");
+  await links.first().focus();
+  await page.keyboard.press("Tab");
+  await expect(links.nth(1)).toBeFocused();
+  expect(await links.nth(1).evaluate((node) => getComputedStyle(node, "::after").outlineStyle)).toBe("solid");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/case-studies\/leadsmind$/);
+  await expect(page).toHaveURL(/\/case-studies\/pulse$/, { timeout: 15_000 });
   expect(errors).toEqual([]);
 });
 
-for (const width of [320, 390, 768, 820, 1024, 1280, 1440]) {
-  test(`the gallery fits without overflow and keeps its screenshots legible at ${width}px`, async ({ page }) => {
+test("unlisted projects appear in no listing, but their pages still work", async ({ page, request }) => {
+  for (const path of ["/", "/case-studies", "/services", "/case-studies/leadsmind", "/case-studies/velocity"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="flutron"], a[href*="world-teachers"]')).toHaveCount(0);
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/case-studies/flutron", "/case-studies/world-teachers-academy", "/services/nextjs-developer", "/services/full-stack-developer"]) {
+    expect((await request.get(path)).status()).toBe(200);
+    expect(sitemap).toContain(path);
+  }
+});
+
+for (const width of [320, 390, 768, 820, 1024, 1280, 1440, 1920]) {
+  test(`the carousel fits and slides through every project at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     const section = page.locator("#work");
-    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(7);
-    const boxes = await section.locator(".sw-shot").evaluateAll((nodes) =>
+    await section.locator(".wk-nav").scrollIntoViewIfNeeded();
+    await expect(section.getByRole("heading", { level: 3 })).toHaveCount(slugs.length);
+    await expect(section.locator("[data-clone]")).toHaveCount(slugs.length);
+    const slides = () => section.locator(".wk-p").evaluateAll((nodes) =>
       nodes.map((node) => {
-        const { x, width, height } = node.getBoundingClientRect();
-        return { x, width, height };
+        const img = node.querySelector("img")!;
+        const r = img.getBoundingClientRect();
+        return { x: r.x, right: r.right, width: r.width, ratio: r.width / r.height, real: Number(img.getAttribute("width")) / Number(img.getAttribute("height")) };
       }),
     );
-    boxes.forEach((box) => {
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-      // Screenshots stay large enough to read: never narrower than two thirds of a phone, 40% of a desktop.
-      expect(box.width).toBeGreaterThanOrEqual(width < 768 ? width * 0.66 : width * 0.4);
-    });
-    // One uniform 16:10 frame for every project, and screenshots are cropped to fit, never stretched.
-    const frames = await section.locator(".sw-img img").evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const img = node as HTMLImageElement;
-        return { ratio: img.clientWidth / img.clientHeight, fit: getComputedStyle(img).objectFit };
-      }),
-    );
-    frames.forEach((f) => {
-      expect(Math.abs(f.ratio - 1.6)).toBeLessThan(0.02);
-      expect(f.fit).toBe("cover");
-    });
+    const first = await slides();
+    // First slide on the page margin and fully visible; the second one peeks in.
+    expect(Math.abs(first[0].x - (await section.locator("h2").evaluate((n) => n.getBoundingClientRect().x)))).toBeLessThan(1.5);
+    expect(first[0].right).toBeLessThanOrEqual(width);
+    expect(first[1].x).toBeLessThan(width);
+    // Never cropped from tablets up.
+    if (width >= 768) first.forEach((s) => expect(Math.abs(s.ratio - s.real)).toBeLessThan(0.02));
+
+    // Next runs through every project and comes round to the first; Previous goes back over the join.
+    const margin = first[0].x;
+    const atMargin = () => section.locator(".wk-p").evaluateAll((nodes, m) =>
+      nodes.filter((n) => Math.abs(n.getBoundingClientRect().x - m) < 2).map((n) => n.querySelector("a")!.getAttribute("href")!.split("/").pop()), margin);
+    for (const slug of [...slugs.slice(1), slugs[0]]) {
+      await section.getByRole("button", { name: "Next project" }).click();
+      await expect.poll(atMargin).toEqual([slug]);
+    }
+    await section.getByRole("button", { name: "Previous project" }).click();
+    await expect.poll(atMargin).toEqual([slugs.at(-1)]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 }
 
-for (const width of [390, 1440]) {
-  test(`project images open at full size with keyboard and touch-friendly controls at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    const trigger = page.getByRole("button", { name: "Enlarge Leadsmind project image" });
-    await trigger.focus();
-    await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Close project image" })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(dialog.getByRole("region")).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
-    await expect(dialog.getByRole("button", { name: "Close project image" })).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
-    await expect(dialog.getByRole("button", { name: "Actual size" })).toBeFocused();
-    const image = dialog.locator("img");
-    await image.evaluate((img: HTMLImageElement) => img.decode());
-    expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1672);
-    expect(await image.evaluate(img => img.clientWidth)).toBeLessThan(width);
-    await dialog.getByRole("button", { name: "Actual size" }).click();
-    await expect(dialog.getByRole("button", { name: "Fit to screen" })).toHaveAttribute("aria-pressed", "true");
-    expect(await image.evaluate(img => img.clientWidth)).toBe(1672);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.keyboard.press("Escape");
-    await expect(dialog).not.toBeVisible();
-    await expect(trigger).toBeFocused();
-    await trigger.click();
-    await expect(page.getByRole("dialog").getByRole("button", { name: "Actual size" })).toHaveAttribute("aria-pressed", "false");
-    await page.getByRole("button", { name: "Close project image" }).click();
-    await expect(trigger).toBeFocused();
-  });
-}
+test("the slider moves right to left by itself, loops, and can be paused", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const track = page.locator(".wk-track");
+  await track.scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  const left = () => track.evaluate((n) => Math.round(n.scrollLeft));
+  const seen: number[] = [];
+  for (let n = 0; n < 5; n++) {
+    const before = await left();
+    await expect.poll(left, { timeout: 9000 }).not.toBe(before);
+    // Always travels forwards; the unseen step back at the join is the only decrease.
+    await page.waitForTimeout(1300);
+    seen.push(await left());
+  }
+  expect(seen[0]).toBeGreaterThan(0);
+  expect(seen[1]).toBeGreaterThan(seen[0]);
+  expect(seen[2]).toBeGreaterThan(seen[1]);
+  expect(seen[3]).toBeLessThan(3);
+  expect(seen[4]).toBe(seen[0]);
+  await page.getByRole("button", { name: "Pause the slider" }).click();
+  await page.mouse.move(2, 2);
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const rest = await left();
+  await page.waitForTimeout(4500);
+  expect(await left()).toBe(rest);
+});
 
-test("all images, project content and case-study links remain available without JavaScript", async ({ browser }) => {
+test("dragging with the mouse slides the row without opening a project", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const track = page.locator(".wk-track");
+  await track.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  const box = (await page.locator("#work-sentinel .wk-shot").boundingBox())!;
+  const y = Math.min(box.y + 150, 850);
+  await page.mouse.move(box.x + 700, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 300, y, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(1500);
+  const x = (await page.locator("#work-pulse .wk-shot").boundingBox())!.x;
+  expect(Math.abs(x - box.x)).toBeLessThan(3);
+  await expect(page).toHaveURL(/\/$/);
+  // A plain click still opens the project.
+  await page.mouse.click(x + 200, y);
+  await expect(page).toHaveURL(/\/case-studies\/pulse$/, { timeout: 15_000 });
+});
+
+test("clicking a screenshot opens its case study, with or without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  const section = page.locator("#work");
-  await expect(section.locator(".sw-project")).toHaveCount(6);
-  for (const slug of slugs) {
-    const project = section.locator(`#work-${slug}`);
-    await expect(project.locator("h3")).toBeVisible();
-    await project.locator(".sw-img").scrollIntoViewIfNeeded();
-    await expect(project.locator(".sw-img img")).toBeVisible();
-    await expect(project.locator(".sw-cta")).toHaveAttribute("href", `/case-studies/${slug}`);
-  }
+  const project = page.locator("#work-pulse");
+  await expect(project.locator("h3")).toBeVisible();
+  await project.scrollIntoViewIfNeeded();
+  const box = (await project.locator(".wk-shot").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + Math.min(box.height / 2, 200));
+  await expect(page).toHaveURL(/\/case-studies\/pulse$/, { timeout: 15_000 });
   await context.close();
-});
-
-test("entrance motion runs once and switches off when reduced motion is requested", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  const heading = page.locator("#work-leadsmind .sw-project-head");
-  await heading.scrollIntoViewIfNeeded();
-  await expect(heading).toHaveAttribute("data-entered", "true");
-  expect(await heading.evaluate(node => getComputedStyle(node).animationName)).toBe("sw-enter");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(heading).not.toHaveAttribute("data-entered", "true");
-  expect(await heading.evaluate(node => getComputedStyle(node).animationName)).toBe("none");
 });

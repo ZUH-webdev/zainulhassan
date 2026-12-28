@@ -1,14 +1,13 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import Faq from "@/components/Faq";
-import BriefProgress from "@/components/hire/BriefProgress";
 import ContactForm from "@/components/hire/ContactForm";
 import { LinkedinIcon, MailIcon, UpworkIcon } from "@/components/icons";
+import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
-import { PHOTO, SITE, external, mailto } from "@/lib/site";
+import { HEADSHOT, SITE, TRUST, external, mailto } from "@/lib/site";
+import "@/components/page/page.css";
 import "@/components/hire/hire-page.css";
 
 const path = "/hire";
@@ -20,18 +19,10 @@ const crumbs = [
   { name: "Hire me", path },
 ];
 
-const HEADLINE = ["Tell", "me", "what", "you're", "building."];
-
-const STATS = [
-  { value: "Top Rated", label: "on Upwork" },
-  { value: "100%", label: "Job Success" },
-  { value: "4+ yrs", label: "building SaaS" },
-];
-
 const CHANNELS = [
-  { label: "Email", value: SITE.email, href: mailto, ext: false, track: "email_click", Icon: MailIcon },
-  { label: "Upwork", value: "Send an offer", href: SITE.upwork, ext: true, track: "upwork_click", Icon: UpworkIcon },
-  { label: "LinkedIn", value: "Message me", href: SITE.linkedin, ext: true, track: "linkedin_click", Icon: LinkedinIcon },
+  { text: SITE.email, href: mailto, ext: false, track: "email_click", aria: undefined, Icon: MailIcon },
+  { text: "Upwork", href: SITE.upwork, ext: true, track: "upwork_click", aria: "Send an offer on Upwork (opens in a new tab)", Icon: UpworkIcon },
+  { text: "LinkedIn", href: SITE.linkedin, ext: true, track: "linkedin_click", aria: "Message me on LinkedIn (opens in a new tab)", Icon: LinkedinIcon },
 ];
 
 const FAQS = [
@@ -57,13 +48,12 @@ const FAQS = [
   },
 ];
 
-const d = (i: number) => ({ "--i": i }) as CSSProperties;
-
 export const metadata = buildMetadata({ title, description, path });
 
+/** Hire page, on white: the portrait stands on the panel that holds the brief form. Shared page styles: page.css. */
 export default function HirePage() {
   return (
-    <main className="hpage">
+    <main className="pg hi">
       <JsonLd
         data={graph(
           {
@@ -76,104 +66,49 @@ export default function HirePage() {
         )}
       />
 
-      <header className="hx">
-        <div className="grid" aria-hidden="true"></div>
-        <div className="wrap hx-in">
-          <div className="hx-crumbs hp-in" style={d(0)}>
-            <Breadcrumbs items={crumbs} />
-          </div>
-
-          <div className="hx-center">
-            <span className="hx-pill mono hp-in" style={d(1)}>
-              <span className="live-dot" aria-hidden="true"></span>
-              Open for new projects
-              <span className="hx-sep" aria-hidden="true"></span>
-              <span className="hx-pill2">Reply in 1 working day</span>
-            </span>
-
-            <h1 className="disp hx-title" aria-label="Tell me what you're building.">
-              {HEADLINE.map((w, i) => (
-                <span key={w} className="hp-w" aria-hidden="true">
-                  {/* Trailing space collapses inside the inline-block (no visual change) but gives crawlers separate words. */}
-                  <span style={d(i)}>{w}</span>{" "}
-                </span>
-              ))}
-            </h1>
-
-            <p className="hx-lead hp-in" style={d(6)}>
-              I build SaaS and AI products from database to deploy. Send a short brief and you get next steps and an
-              honest estimate.
-            </p>
-
-            <div className="hx-profile hp-in" style={d(7)}>
-              <div className="hx-who">
-                <span className="hx-ph">
-                  <Image src={PHOTO.src} alt="Zain Ul Hassan" width={112} height={112} sizes="56px" priority />
-                </span>
-                <span className="hx-whot">
-                  <span className="hx-name">Zain Ul Hassan</span>
-                  <span className="hx-role">Senior full stack &amp; AI developer</span>
-                </span>
-              </div>
-              <dl className="hx-stats">
-                {STATS.map((s) => (
-                  <div key={s.label}>
-                    <dt className="disp">{s.value}</dt>
-                    <dd className="mono">{s.label}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="wrap">
-        <section id="brief" className="hp hp-rise" aria-labelledby="brief-title">
-          <div className="hp-form">
-            <p className="eyebrow">Project brief</p>
-            <h2 id="brief-title" className="disp hp-ftitle">
-              A few lines is enough to start.
-            </h2>
-            <BriefProgress />
-            <ContactForm variant="page" source="hire-page" talkFirst />
-          </div>
-        </section>
-
-        <section className="hc" aria-labelledby="hc-title">
-          <h2 id="hc-title" className="hc-title mono">
-            Prefer another way?
-          </h2>
-          <ul className="hc-list">
-            {CHANNELS.map((c) => (
-              <li key={c.label}>
-                <a
-                  href={c.href}
-                  {...(c.ext ? external : {})}
-                  className="hc-card"
-                  data-track={c.track}
-                  data-track-location="hire-page"
-                  aria-label={c.ext ? `${c.label}: ${c.value} (opens in a new tab)` : undefined}
-                >
-                  <span className="hc-label mono">
-                    <c.Icon size={16} />
-                    {c.label}
-                  </span>
-                  <span className="hc-value">{c.value}</span>
-                  <span className="hc-arrow" aria-hidden="true">
-                    {c.ext ? "↗" : "→"}
-                  </span>
-                </a>
-              </li>
+      <header className="wrap hi-head">
+        <Breadcrumbs items={crumbs} />
+        <h1 className="disp">Tell me what you&apos;re building.</h1>
+        <div className="hi-say">
+          <p>
+            I build SaaS and AI products from database to deploy. Send a short brief and you get next steps and an honest
+            estimate.
+          </p>
+          <ul aria-label="Track record">
+            {TRUST.map((t) => (
+              <li key={t}>{t}</li>
             ))}
           </ul>
-        </section>
-      </div>
+        </div>
+        <Image className="hi-me" src={HEADSHOT.src} alt="Zain Ul Hassan" width={HEADSHOT.width} height={HEADSHOT.height} sizes="(max-width: 767px) 45vw, 420px" priority />
+      </header>
 
-      <div className="hp-faq">
-        <Faq items={FAQS} title="Before you send a brief" />
-      </div>
-      <div style={{ height: 96 }} />
+      <section id="brief" className="wrap" aria-labelledby="brief-title">
+        <h2 id="brief-title" className="sr">
+          Project brief
+        </h2>
+        <div className="hi-form">
+          <ContactForm variant="page" steps source="hire-page" talkFirst />
+        </div>
+      </section>
+
+      <section className="wrap hi-other" aria-labelledby="hc-title">
+        <h2 id="hc-title" className="disp">
+          Prefer another way?
+        </h2>
+        <ul className="pg-ways">
+          {CHANNELS.map(({ text, href, ext, track, aria, Icon }) => (
+            <li key={track}>
+              <a href={href} {...(ext ? external : {})} aria-label={aria} data-track={track} data-track-location="hire-page">
+                <Icon size={20} />
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Faq items={FAQS} title="Before you send a brief." />
     </main>
   );
 }

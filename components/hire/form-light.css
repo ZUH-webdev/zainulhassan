@@ -1,0 +1,74 @@
+/* The contact form in black on white: every form (.lt) and the hire modal around it (.hm), on top of the base rules in hire.css. */
+:is(.hm,.lt){--ac:#0a0a0a;--ink:#0a0a0a;--mut:#565957;--line:#e6e7e6;--edge:#c6c9c7;--green:#0b5a43;--bad:#b3261e}
+:is(.hm,.lt) .cf{--ac:#0a0a0a}
+:is(.hm,.lt) .cf-form{gap:28px}
+:is(.hm,.lt) .cf-label{margin-bottom:10px;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+:is(.hm,.lt) .cf-req{color:var(--mut)}
+:is(.hm,.lt) .cf-opt{padding:0;border:0;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut)}
+:is(.hm,.lt) .cf-in{height:56px;padding:0 18px;border-color:var(--edge);border-radius:16px;background:#fff;color:var(--ink);font-size:17px}
+:is(.hm,.lt) .cf-ta{height:auto;padding:16px 18px}
+:is(.hm,.lt) .cf-in::placeholder{color:#6d706e}
+@media (hover:hover){:is(.hm,.lt) .cf-in:hover{border-color:#8b8e8c}}
+:is(.hm,.lt) .cf-in:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 0 0 5px rgb(10 10 10/.08)}
+:is(.hm,.lt) .cf-in[aria-invalid="true"]{border-color:var(--bad)}
+:is(.hm,.lt) .cf-in[aria-invalid="true"]:focus{box-shadow:0 0 0 1px var(--bad),0 0 0 5px rgb(179 38 30/.1)}
+:is(.hm,.lt) .cf-under{flex-wrap:wrap;gap:0 12px}
+:is(.hm,.lt) .shine::after{display:none}
+:is(.hm,.lt) .cf-count{font-family:inherit;font-size:14px;color:var(--mut)}
+:is(.hm,.lt) .cf-err{font-size:15px;color:var(--bad)}
+:is(.hm,.lt) .cf-chip{min-height:48px;padding:0 20px;border-color:var(--edge);background:#fff;color:var(--ink);font-size:16px}
+@media (hover:hover){:is(.hm,.lt) .cf-chipl:hover .cf-chip{border-color:var(--ink);color:var(--ink)}}
+:is(.hm,.lt) .cf-chip-in:checked+.cf-chip{border-color:var(--ink);background:var(--ink);color:#fff}
+:is(.hm,.lt) .cf-chip-in:checked+.cf-chip::before{background:#fff}
+:is(.hm,.lt) .cf-chip-in[data-invalid]:not(:checked)+.cf-chip{border-color:var(--bad)}
+:is(.hm,.lt) .cf-banner{border-color:#efc4c0;background:#fdf3f2;color:var(--ink)}
+:is(.hm,.lt) .cf-banner>svg{color:var(--bad)}
+:is(.hm,.lt) .cf-banner a{color:var(--ink);text-decoration-color:var(--bad)}
+:is(.hm,.lt) .cf-retry{border-color:var(--ink);color:var(--ink)}
+:is(.hm,.lt) .cf-submit{min-height:60px;background:var(--ink);color:#fff;transition:background-color .25s}
+@media (hover:hover){:is(.hm,.lt) .cf-submit:hover,:is(.hm,.lt) .cf-btn1:hover{background:#2f3230}}
+:is(.hm,.lt) .cf-spin{border-color:rgb(255 255 255/.3);border-top-color:#fff}
+:is(.hm,.lt) .cf-nospam{font-size:14px;color:var(--mut)}
+:is(.hm,.lt) .cf-nospam a{color:var(--ink)}
+:is(.hm,.lt) .cf-talk{margin:12px 0 28px;border:0;background:#f2f4f2}
+:is(.hm,.lt) .cf-talk-t{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+:is(.hm,.lt) .cf-talk .ca-primary.ca-dark{background:var(--ink);color:#fff}
+:is(.hm,.lt) .cf-talk .ca-secondary.ca-dark{border-color:#8b8e8c;color:var(--ink)}
+:is(.hm,.lt) .cf-btn1{background:var(--ink);color:#fff;transition:background-color .25s}
+:is(.hm,.lt) .cf-btn2{border-color:var(--edge);color:var(--ink)}
+:is(.hm,.lt) .cf-check circle{stroke:#d3d6d3}
+:is(.hm,.lt) .cf-sh{font-size:clamp(2rem,4vw,2.75rem);font-weight:600;line-height:1;letter-spacing:-.05em}
+:is(.hm,.lt) .cf-sp{color:var(--mut)}
+:is(.hm,.lt) .cf-sp strong{color:var(--ink)}
+:is(.hm,.lt) .cf-copy{border-color:var(--line);background:#fff}
+:is(.hm,.lt) .cf-copy summary{font-size:16px;color:var(--ink)}
+:is(.hm,.lt) .cf-copy dt{font-family:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--mut)}
+:is(.hm,.lt) :is(.cf-submit,.cf-btn1,.cf-btn2,.cf-retry,.cf-copy summary,.cf-banner a,.cf-nospam a,.cf-talk .ca-btn):focus-visible,:is(.hm,.lt) .cf-chip-in:focus-visible+.cf-chip{outline:2px solid var(--green);outline-offset:3px}
+
+/* ---------- three steps (/hire) ---------- */
+.lt .cf-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.lt .cf-tabs button{display:block;width:100%;min-height:44px;padding:0 0 12px;border:0;border-bottom:3px solid var(--line);background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:500;line-height:1.3;text-align:left;cursor:pointer;transition:border-color .3s,color .3s}
+.lt .cf-tabs button:disabled{cursor:default}
+.lt .cf-tabs [data-done] button,.lt .cf-tabs [aria-current]{border-color:var(--ink);color:var(--ink)}
+.lt .cf-tabs [aria-current]{font-weight:600}
+.lt .cf-step{display:flex;flex-direction:column;gap:28px;animation:cfStep .45s cubic-bezier(.16,1,.3,1) both}
+.lt .cf-step[hidden]{display:none}
+.lt .cf-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@keyframes cfStep{from{opacity:0;transform:translateX(24px)}}
+.lt .cf-step h3{margin:8px 0 0;font-size:clamp(1.75rem,3.4vw,2.5rem);font-weight:600;line-height:1.05;letter-spacing:-.05em;outline:none}
+.lt .cf-tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@container (min-width:460px){.lt .cf-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lt .cf-tile:last-child:nth-child(odd){grid-column:1/-1}}
+.lt .cf-tile{position:relative;display:flex}
+.lt .cf-tile-b{position:relative;flex:1;padding:14px 48px 14px 18px;border:1px solid var(--edge);border-radius:18px;font-size:15px;line-height:1.4;color:var(--mut);transition:background-color .25s,border-color .25s,color .25s}
+.lt .cf-tile strong{display:block;margin-bottom:3px;font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.015em;color:var(--ink);transition:color .25s}
+.lt .cf-tile-b::after{content:'';position:absolute;top:16px;right:16px;width:22px;height:22px;border:1.5px solid var(--edge);border-radius:50%;box-sizing:border-box;transition:border-color .25s,border-width .25s}
+.lt .cf-chip-in:checked+.cf-tile-b{border-color:var(--ink);background:var(--ink);color:#c9cbca}
+.lt .cf-chip-in:checked+.cf-tile-b strong{color:#fff}
+.lt .cf-chip-in:checked+.cf-tile-b::after{border:7px solid #fff}
+.lt .cf-chip-in[data-invalid]:not(:checked)+.cf-tile-b{border-color:var(--bad)}
+.lt .cf-chip-in:focus-visible+.cf-tile-b,.lt .cf-tabs button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media (hover:hover){.lt .cf-tile:hover .cf-chip-in:not(:checked)+.cf-tile-b{border-color:var(--ink)}}
+.cf-go{display:flex;gap:10px}
+.cf-go .cf-submit{flex:1}
+.lt .cf-back{min-height:60px;padding:0 28px;font-size:17px}
+@media (max-width:479px){.lt .cf-tiles{gap:8px}.lt .cf-tile-b{padding:11px 46px 11px 16px;font-size:14px}.lt .cf-tile strong{margin-bottom:0;font-size:17px}.lt .cf-tabs button{font-size:14px}.lt .cf-back{padding:0 22px}}

@@ -11,7 +11,7 @@ describe("homepage selected work", () => {
     expect(new Set(showcase.map((p) => p.accent.toLowerCase())).size).toBe(showcase.length);
     for (const p of showcase) {
       expect(p.accent).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(p.focus).toMatch(/^d{1,3}% d{1,3}%$/);
+      expect(p.focus).toMatch(/^\d{1,3}% \d{1,3}%$/);
       expect(p.tags.length).toBeGreaterThanOrEqual(3);
     }
   });

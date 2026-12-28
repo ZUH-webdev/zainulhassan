@@ -1,0 +1,23 @@
+/* Questions that open (components/Faq.tsx), on the white inner pages (.pg). */
+.pg-faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,6vw,88px);align-items:start;padding-bottom:128px}
+.pg-faq h2{position:sticky;top:124px}
+.pg-faq details{border-top:1px solid var(--line)}
+.pg-faq details:last-child{border-bottom:1px solid var(--line)}
+.pg-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0;cursor:pointer;list-style:none}
+.pg-faq summary::-webkit-details-marker{display:none}
+.pg-faq h3{font-size:1.25rem;font-weight:600;line-height:1.35;letter-spacing:-.02em}
+.pg-faq svg{flex:none}
+.pg-faq svg path{transform-origin:12px 12px;transition:transform .35s var(--ease)}
+.pg-faq details[open] svg path:last-child{transform:rotate(90deg)}
+.pg-faq details p{max-width:62ch;padding:0 48px 28px 0;font-size:17px;line-height:1.6;color:var(--mut)}
+.pg-faq summary:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
+@media (max-width:1023px){
+  .pg-faq{grid-template-columns:minmax(0,1fr);padding-bottom:96px}
+  .pg-faq h2{position:static}
+}
+@media (max-width:767px){
+  .pg-faq{padding-bottom:80px;gap:28px}
+  .pg-faq summary{padding:20px 0}
+  .pg-faq h3{font-size:1.125rem}
+  .pg-faq details p{padding-right:0;padding-bottom:22px}
+}

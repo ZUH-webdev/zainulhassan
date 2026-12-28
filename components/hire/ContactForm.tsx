@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import ContactActions from "@/components/ContactActions";
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
   BUDGETS,
   LIMITS,
@@ -17,6 +17,7 @@ import {
 import { mailto, SITE } from "@/lib/site";
 import { track } from "@/lib/track";
 import "./hire.css";
+import "./form-light.css";
 
 /**
  * Project inquiry form. Used inside the hire modal and, server-rendered, on /contact.
@@ -93,7 +94,7 @@ function loadTurnstile() {
   return turnstileScript;
 }
 
-function useTurnstile() {
+function useTurnstile(theme: "light" | "dark") {
   const ref = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const token = useRef<string | undefined>(undefined);
@@ -110,7 +111,7 @@ function useTurnstile() {
         widget.current = api.render(ref.current, {
           sitekey: TURNSTILE_KEY,
           appearance: "interaction-only",
-          theme: "dark",
+          theme,
           "refresh-expired": "auto",
           callback: (t: string) => {
             token.current = t;
@@ -127,7 +128,7 @@ function useTurnstile() {
       if (widget.current) api?.remove(widget.current);
       widget.current = null;
     };
-  }, []);
+  }, [theme]);
 
   const getToken = useCallback(async (): Promise<string | undefined> => {
     if (!TURNSTILE_KEY) return undefined;
@@ -188,6 +189,8 @@ const Arrow = () => (
 
 type Props = {
   variant: "modal" | "page";
+  /** Ask in three short steps instead of one long page (/hire). */
+  steps?: boolean;
   /** Which button opened the form (sent with the lead). */
   source: string;
   /** Modal only: closes the modal. */
@@ -204,10 +207,28 @@ type Props = {
   heroChoice?: string;
 };
 
+/** The three steps of the /hire form, and the fields each one checks before moving on. */
+const STEPS: { tab: string; title: string; fields: ContactField[] }[] = [
+  { tab: "What you need", title: "What do you need?", fields: ["service"] },
+  { tab: "Your project", title: "Tell me about the project.", fields: ["message", "budget", "timeline"] },
+  { tab: "Your details", title: "Where should I reply?", fields: ["name", "email", "company"] },
+];
+
+const SERVICE_NOTES: Record<(typeof SERVICES)[number], string> = {
+  "SaaS MVP": "A first version people can sign up for and pay for",
+  "AI features": "Assistants, search and automation inside your product",
+  "Payments and billing": "Subscriptions and invoices with Stripe or Paystack",
+  "Security audit": "Access rules and API routes, checked and fixed",
+  "Front end": "Fast, clear screens in React and Next.js",
+  "Technical co-founder": "A technical partner from idea to launch",
+  "Something else": "Tell me about it in the next step",
+};
+
 type Status = "idle" | "sending" | "success" | "error";
 
 export default function ContactForm({
   variant,
+  steps = false,
   source,
   onClose,
   onNavigate,
@@ -227,12 +248,15 @@ export default function ContactForm({
   const [announce, setAnnounce] = useState("");
   const [sent, setSent] = useState<ContactData | null>(null);
   const [successMinHeight, setSuccessMinHeight] = useState<number | undefined>();
+  const [step, setStep] = useState(0);
+  const lastStep = !steps || step === STEPS.length - 1;
+  const stepHeadings = useRef<(HTMLHeadingElement | null)[]>([]);
   const openedAt = useRef(0);
   const restored = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const successHeading = useRef<HTMLHeadingElement>(null);
-  const turnstile = useTurnstile();
+  const turnstile = useTurnstile("light");
 
   // Restore an unsent draft (after hydration, so the server-rendered /contact form matches),
   // then apply the service the opening button asked for: it reflects the visitor's latest choice.
@@ -271,7 +295,26 @@ export default function ContactForm({
   };
   const blur = (f: ContactField) => setTouched((t) => (t[f] ? t : { ...t, [f]: true }));
 
+  const goTo = (n: number) => {
+    setStep(n);
+    setAnnounce(`Step ${n + 1} of ${STEPS.length}: ${STEPS[n].title}`);
+    requestAnimationFrame(() => {
+      const heading = stepHeadings.current[n];
+      heading?.focus({ preventScroll: true });
+      // On phones the next step can start above the screen.
+      if (heading && heading.getBoundingClientRect().top < 110) heading.scrollIntoView({ block: "center" });
+    });
+  };
+
   const focusField = (f: ContactField) => {
+    const n = STEPS.findIndex((s) => s.fields.includes(f));
+    if (steps && n !== step) {
+      setStep(n);
+      requestAnimationFrame(() => focusInput(f));
+    } else focusInput(f);
+  };
+
+  const focusInput = (f: ContactField) => {
     const el = formRef.current?.querySelector<HTMLElement>(f === "service" ? `input[name="service"]` : `#${CSS.escape(id(f))}`);
     el?.focus();
     el?.scrollIntoView?.({ block: "center", behavior: "smooth" });
@@ -280,6 +323,13 @@ export default function ContactForm({
   async function submit(e?: FormEvent) {
     e?.preventDefault();
     if (status === "sending") return;
+    if (!lastStep) {
+      const wrong = STEPS[step].fields.filter((f) => clientErrors[f]);
+      setTouched((t) => ({ ...t, ...Object.fromEntries(STEPS[step].fields.map((f) => [f, true])) }));
+      if (!wrong.length) return goTo(step + 1);
+      setAnnounce(`Please fix ${wrong.length} field${wrong.length === 1 ? "" : "s"} to continue.`);
+      return focusInput(wrong[0]);
+    }
     setSubmitted(true);
     setBanner("");
     const r = validateContact(values);
@@ -350,7 +400,8 @@ export default function ContactForm({
     setStatus("idle");
     setAnnounce("");
     openedAt.current = Date.now();
-    requestAnimationFrame(() => focusField("name"));
+    if (steps) goTo(0);
+    else requestAnimationFrame(() => focusField("name"));
   };
 
   const live = (
@@ -361,7 +412,7 @@ export default function ContactForm({
 
   if (status === "success" && sent) {
     return (
-      <div className={`cf cf-${variant}`}>
+      <div className={`cf lt cf-${variant}`}>
         {live}
         <div className="cf-success" style={{ minHeight: successMinHeight }}>
           <svg className="cf-check" width="76" height="76" viewBox="0 0 52 52" aria-hidden="true">
@@ -487,96 +538,167 @@ export default function ContactForm({
   const messageLen = values.message.trim().length;
   const short = messageLen < LIMITS.messageMin;
 
+  const nameAndEmail = (
+      <div className="cf-row">
+        <div className="cf-f" style={stagger()}>
+          {label("name", "Name")}
+          <input
+            id={id("name")}
+            name="name"
+            className="cf-in"
+            autoComplete="name"
+            required
+            maxLength={LIMITS.nameMax}
+            value={values.name}
+            onChange={(e) => set("name", e.target.value)}
+            onBlur={() => blur("name")}
+            aria-invalid={errorFor("name") ? true : undefined}
+            aria-describedby={describedBy("name")}
+          />
+          {errorText("name")}
+        </div>
+        <div className="cf-f" style={stagger()}>
+          {label("email", "Email")}
+          <input
+            id={id("email")}
+            name="email"
+            type="email"
+            inputMode="email"
+            className="cf-in"
+            autoComplete="email"
+            required
+            maxLength={LIMITS.emailMax}
+            value={values.email}
+            onChange={(e) => set("email", e.target.value)}
+            onBlur={() => blur("email")}
+            aria-invalid={errorFor("email") ? true : undefined}
+            aria-describedby={describedBy("email")}
+          />
+          {errorText("email")}
+        </div>
+      </div>
+  );
+  const serviceField = chips("service", "What do you need?", SERVICES);
+  const messageField = (
+      <div className="cf-f" style={stagger()}>
+        {label("message", "Project details")}
+        <textarea
+          id={id("message")}
+          name="message"
+          className="cf-in cf-ta"
+          rows={5}
+          required
+          maxLength={LIMITS.messageMax}
+          placeholder="What are you building, who is it for, and what is the first thing you need?"
+          value={values.message}
+          onChange={(e) => set("message", e.target.value)}
+          onBlur={() => blur("message")}
+          aria-invalid={errorFor("message") ? true : undefined}
+          aria-describedby={describedBy("message", id("count"))}
+        />
+        <div className="cf-under">
+          {errorText("message")}
+          <span id={id("count")} className={`cf-count mono${short && messageLen > 0 ? " warn" : ""}`}>
+            {short
+              ? `${LIMITS.messageMin - messageLen} more characters needed`
+              : `${values.message.length} / ${LIMITS.messageMax}`}
+          </span>
+        </div>
+      </div>
+  );
+  const budgetField = chips("budget", "Budget range", BUDGETS, true);
+  const timelineField = chips("timeline", "Timeline", TIMELINES, true);
+  const companyField = (
+      <div className="cf-f" style={stagger()}>
+        {label("company", "Company or website", true)}
+        <input
+          id={id("company")}
+          name="company"
+          className="cf-in"
+          autoComplete="organization"
+          maxLength={LIMITS.companyMax}
+          value={values.company}
+          onChange={(e) => set("company", e.target.value)}
+          onBlur={() => blur("company")}
+          aria-invalid={errorFor("company") ? true : undefined}
+          aria-describedby={describedBy("company")}
+        />
+        {errorText("company")}
+      </div>
+  );
+  /** Step 1: the same service question as large tiles, each with a line about what it covers. */
+  const tiles = (
+    <fieldset className="cf-f cf-fs" aria-describedby={describedBy("service")} aria-required>
+      <legend className="sr">What do you need?</legend>
+      <div className="cf-tiles">
+        {SERVICES.map((o) => (
+          <label key={o} className="cf-tile">
+            <input
+              type="radio"
+              className="cf-chip-in"
+              name="service"
+              value={o}
+              checked={values.service === o}
+              onChange={() => set("service", o)}
+              data-invalid={errorFor("service") ? "" : undefined}
+            />
+            <span className="cf-tile-b">
+              <strong>{o}</strong> <span>{SERVICE_NOTES[o]}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {errorText("service")}
+    </fieldset>
+  );
+
   return (
-    <div className={`cf cf-${variant}`}>
+    <div className={`cf lt cf-${variant}`}>
       {live}
       <form ref={formRef} className="cf-form" noValidate onSubmit={submit} aria-label="Project inquiry" aria-busy={sending}>
-        <div className="cf-row">
-          <div className="cf-f" style={stagger()}>
-            {label("name", "Name")}
-            <input
-              id={id("name")}
-              name="name"
-              className="cf-in"
-              autoComplete="name"
-              required
-              maxLength={LIMITS.nameMax}
-              value={values.name}
-              onChange={(e) => set("name", e.target.value)}
-              onBlur={() => blur("name")}
-              aria-invalid={errorFor("name") ? true : undefined}
-              aria-describedby={describedBy("name")}
-            />
-            {errorText("name")}
-          </div>
-          <div className="cf-f" style={stagger()}>
-            {label("email", "Email")}
-            <input
-              id={id("email")}
-              name="email"
-              type="email"
-              inputMode="email"
-              className="cf-in"
-              autoComplete="email"
-              required
-              maxLength={LIMITS.emailMax}
-              value={values.email}
-              onChange={(e) => set("email", e.target.value)}
-              onBlur={() => blur("email")}
-              aria-invalid={errorFor("email") ? true : undefined}
-              aria-describedby={describedBy("email")}
-            />
-            {errorText("email")}
-          </div>
-        </div>
-
-        {chips("service", "What do you need?", SERVICES)}
-
-        <div className="cf-f" style={stagger()}>
-          {label("message", "Project details")}
-          <textarea
-            id={id("message")}
-            name="message"
-            className="cf-in cf-ta"
-            rows={5}
-            required
-            maxLength={LIMITS.messageMax}
-            placeholder="What are you building, who is it for, and what is the first thing you need?"
-            value={values.message}
-            onChange={(e) => set("message", e.target.value)}
-            onBlur={() => blur("message")}
-            aria-invalid={errorFor("message") ? true : undefined}
-            aria-describedby={describedBy("message", id("count"))}
-          />
-          <div className="cf-under">
-            {errorText("message")}
-            <span id={id("count")} className={`cf-count mono${short && messageLen > 0 ? " warn" : ""}`}>
-              {short
-                ? `${LIMITS.messageMin - messageLen} more characters needed`
-                : `${values.message.length} / ${LIMITS.messageMax}`}
-            </span>
-          </div>
-        </div>
-
-        {chips("budget", "Budget range", BUDGETS, true)}
-        {chips("timeline", "Timeline", TIMELINES, true)}
-
-        <div className="cf-f" style={stagger()}>
-          {label("company", "Company or website", true)}
-          <input
-            id={id("company")}
-            name="company"
-            className="cf-in"
-            autoComplete="organization"
-            maxLength={LIMITS.companyMax}
-            value={values.company}
-            onChange={(e) => set("company", e.target.value)}
-            onBlur={() => blur("company")}
-            aria-invalid={errorFor("company") ? true : undefined}
-            aria-describedby={describedBy("company")}
-          />
-          {errorText("company")}
-        </div>
+        {steps ? (
+          <>
+            <ol className="cf-tabs">
+              {STEPS.map((s, n) => (
+                <li key={s.tab} data-done={n < step || undefined}>
+                  <button type="button" onClick={() => goTo(n)} disabled={n > step} aria-current={n === step ? "step" : undefined}>
+                    {s.tab}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {[
+              <Fragment key="need">{tiles}</Fragment>,
+              <Fragment key="project">
+                {messageField}
+                <div className="cf-pair">
+                  {timelineField}
+                  {budgetField}
+                </div>
+              </Fragment>,
+              <Fragment key="you">
+                {nameAndEmail}
+                {companyField}
+              </Fragment>,
+            ].map((content, n) => (
+              <div key={STEPS[n].tab} className="cf-step" hidden={n !== step}>
+                <h3 ref={(el) => void (stepHeadings.current[n] = el)} tabIndex={-1} className="disp">
+                  {STEPS[n].title}
+                </h3>
+                {content}
+              </div>
+            ))}
+          </>
+        ) : (
+          <>
+            {nameAndEmail}
+            {serviceField}
+            {messageField}
+            {budgetField}
+            {timelineField}
+            {companyField}
+          </>
+        )}
 
         {/* Honeypot: invisible to people, tempting to bots. */}
         <div className="cf-hp" aria-hidden="true">
@@ -613,26 +735,35 @@ export default function ContactForm({
         )}
 
         <div className="cf-actions">
-          <button type="submit" className="shine cf-submit" aria-disabled={sending || undefined}>
-            {sending ? (
-              <>
-                <span className="cf-spin" aria-hidden="true"></span>
-                Sending…
-              </>
-            ) : (
-              <>
-                Send message
-                <Arrow />
-              </>
+          <div className="cf-go">
+            {steps && step > 0 && (
+              <button type="button" className="cf-btn2 cf-back" onClick={() => goTo(step - 1)}>
+                Back
+              </button>
             )}
-          </button>
-          <p className="cf-nospam">
-            By sending this you agree to the{" "}
-            <Link href="/privacy-policy" onClick={() => onNavigate?.()}>
-              Privacy Policy
-            </Link>
-            . No spam: I only use your details to reply.
-          </p>
+            <button type="submit" className="shine cf-submit" aria-disabled={sending || undefined}>
+              {sending ? (
+                <>
+                  <span className="cf-spin" aria-hidden="true"></span>
+                  Sending…
+                </>
+              ) : (
+                <>
+                  {lastStep ? "Send message" : "Continue"}
+                  <Arrow />
+                </>
+              )}
+            </button>
+          </div>
+          {lastStep && (
+            <p className="cf-nospam">
+              By sending this you agree to the{" "}
+              <Link href="/privacy-policy" onClick={() => onNavigate?.()}>
+                Privacy Policy
+              </Link>
+              . No spam: I only use your details to reply.
+            </p>
+          )}
         </div>
       </form>
       {talkFirst && (

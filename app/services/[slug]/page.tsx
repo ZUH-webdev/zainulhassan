@@ -1,15 +1,16 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
-import CtaButtons from "@/components/CtaButtons";
+import Row from "@/components/blog/Row";
+import Cta from "@/components/Cta";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
-import PageCta from "@/components/PageCta";
-import PageHeader from "@/components/PageHeader";
-import Process from "@/components/Process";
-import Related from "@/components/Related";
+import ServiceHead from "@/components/services/ServiceHead";
+import ProjectRow from "@/components/work/ProjectRow";
 import { caseStudyCard } from "@/content/case-studies";
 import { postBySlug } from "@/content/blog";
 import { serviceBySlug, services } from "@/content/services";
+import { showcase } from "@/content/work/showcase";
 import { AREA_SERVED, breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 
@@ -32,6 +33,9 @@ export default async function ServicePage({ params }: Props) {
   const s = serviceBySlug((await params).slug);
   if (!s) notFound();
   const path = `/services/${s.slug}`;
+  // The first listed project gets its screenshot; anything else is one line under it.
+  const lead = s.work.map((w) => showcase.find((p) => p.slug === w.slug)).find(Boolean);
+  const others = s.work.filter((w) => w.slug !== lead?.slug);
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },
@@ -58,111 +62,118 @@ export default async function ServicePage({ params }: Props) {
         )}
       />
 
-      <PageHeader crumbs={crumbs} eyebrow={s.eyebrow} title={s.h1} lead={s.intro}>
-        <CtaButtons location="service-page" hire />
-      </PageHeader>
+      <div className="pg">
+        <ServiceHead crumbs={crumbs} title={s.h1} lead={s.intro} source="service-page" />
 
-      <section className="wrap sec" aria-labelledby="audience">
-        <div className="eyebrow rv">Who it&apos;s for</div>
-        <h2 id="audience" className="h2 rv d1">
-          {s.audienceTitle}
-        </h2>
-        <div className="prose" style={{ marginTop: 24 }}>
-          {s.audience.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-        </div>
-      </section>
-
-      <section className="wrap sec" aria-labelledby="deliverables">
-        <div className="eyebrow rv">What I deliver</div>
-        <h2 id="deliverables" className="h2 rv d1">
-          {s.deliverTitle}
-        </h2>
-        <div className="cards">
-          {s.deliverables.map((d, i) => (
-            <div key={d.title} className="card rv">
-              <div className="big-n" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <h3 className="disp" style={{ fontWeight: 700, fontSize: 24, letterSpacing: "-.02em", margin: "0 0 10px", position: "relative" }}>
-                {d.title}
-              </h3>
-              <p style={{ margin: 0, color: "#9A9DA6", fontSize: 16, position: "relative" }}>{d.text}</p>
-              <div className="sweep"></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Process id="how-i-work" eyebrow="How I work" title={s.processTitle} steps={s.process} />
-
-      <section className="wrap sec" aria-labelledby="stack">
-        <div className="eyebrow rv">Tech stack</div>
-        <h2 id="stack" className="h2 rv d1">
-          {s.stackTitle}
-        </h2>
-        <ul className="slist">
-          {s.stack.map((t) => (
-            <li key={t.name} className="sitem rv">
-              <span className="sname">{t.name}</span>
-              <span className="swhy">{t.why}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Related
-        id="related-work"
-        eyebrow="Related work"
-        title={s.workTitle}
-        items={s.work.map((w) => {
-          const c = caseStudyCard(w.slug)!;
-          return { href: `/case-studies/${c.slug}`, kicker: c.kicker, title: c.name, text: w.fact, cta: `Read the ${c.name} case study` };
-        })}
-      />
-      {s.workLink && (
-        <div className="wrap">
-          <p className="mono relwork rv" style={{ margin: "28px 0 0", fontSize: 13, color: "#9A9DA6" }}>
-            Related work:{" "}
-            <a className="tl" href={s.workLink.href}>
-              {s.workLink.label}
-            </a>
-          </p>
-        </div>
-      )}
-
-      <Faq items={s.faqs} title={s.faqTitle} />
-
-      <Related
-        id="related-services"
-        eyebrow="Related services"
-        title={s.relatedTitle}
-        items={[
-          ...s.related.map((r) => ({ href: `/services/${r.slug}`, kicker: "Service", title: r.anchor, text: r.text, cta: "Explore this service" })),
-          ...s.posts.map((slug) => {
-            const p = postBySlug(slug)!;
-            return { href: `/blog/${p.slug}`, kicker: "Guide", title: p.title, text: p.description, cta: "Read the guide" };
-          }),
-        ]}
-      />
-      {s.readingLinks?.length ? (
-        <div className="wrap">
-          <p className="mono relwork rv" style={{ margin: "28px 0 0", fontSize: 13, color: "#9A9DA6" }}>
-            Related reading:{" "}
-            {s.readingLinks.map((l, i) => (
-              <Fragment key={l.href}>
-                {i > 0 && " · "}
-                <a className="tl" href={l.href}>
-                  {l.label}
-                </a>
-              </Fragment>
+        <section className="wrap sp-for" aria-labelledby="audience">
+          <h2 id="audience" className="disp">
+            {s.audienceTitle}
+          </h2>
+          <div>
+            {s.audience.map((p) => (
+              <p key={p}>{p}</p>
             ))}
-          </p>
-        </div>
-      ) : null}
+          </div>
+        </section>
 
-      <PageCta location="service-page" title={s.cta} text={s.ctaText} hire />
+        <section className="wrap" aria-labelledby="deliverables">
+          <div className="sp-get">
+            <h2 id="deliverables" className="disp">
+              {s.deliverTitle}
+            </h2>
+            <ul data-n={s.deliverables.length}>
+              {s.deliverables.map((d) => (
+                <li key={d.title}>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="wrap sp-how" aria-labelledby="how-i-work">
+          <h2 id="how-i-work" className="disp">
+            {s.processTitle}
+          </h2>
+          <ol>
+            {s.process.map((p) => (
+              <li key={p.title}>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="wrap sp-with" aria-labelledby="stack">
+          <h2 id="stack" className="disp">
+            {s.stackTitle}
+          </h2>
+          <ul>
+            {s.stack.map((t) => (
+              <li key={t.name}>
+                <strong>{t.name}</strong> <span>{t.why}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="wrap sp-work" aria-labelledby="related-work">
+          <h2 id="related-work" className="disp">
+            {s.workTitle}
+          </h2>
+          {lead && <ProjectRow project={lead} level="h3" text={s.work.find((w) => w.slug === lead.slug)!.fact} />}
+          {others.length > 0 && (
+            <ul className="bl-list">
+              {others.map((w) => (
+                <li key={w.slug}>
+                  <Row href={`/case-studies/${w.slug}`} note="Case study" title={caseStudyCard(w.slug)!.name} text={w.fact} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {s.workLink && (
+            <p className="sp-more relwork">
+              Related work: <Link href={s.workLink.href}>{s.workLink.label}</Link>
+            </p>
+          )}
+        </section>
+
+        <Faq items={s.faqs} title={s.faqTitle} />
+
+        <section className="wrap sp-next" aria-labelledby="related-services">
+          <h2 id="related-services" className="disp">
+            {s.relatedTitle}
+          </h2>
+          <ul className="bl-list">
+            {[
+              ...s.related.map((r) => ({ href: `/services/${r.slug}`, note: "Service", title: r.anchor, text: r.text })),
+              ...s.posts.map((slug) => {
+                const p = postBySlug(slug)!;
+                return { href: `/blog/${p.slug}`, note: "Guide", title: p.title, text: p.description };
+              }),
+            ].map((r) => (
+              <li key={r.href}>
+                <Row {...r} />
+              </li>
+            ))}
+          </ul>
+          {s.readingLinks?.length ? (
+            <p className="sp-more relwork">
+              Related reading:{" "}
+              {s.readingLinks.map((l, i) => (
+                <Fragment key={l.href}>
+                  {i > 0 && ", and "}
+                  <Link href={l.href}>{l.label}</Link>
+                </Fragment>
+              ))}
+            </p>
+          ) : null}
+        </section>
+      </div>
+
+      <Cta location="service-page-cta" strip={false} title={s.cta} text={s.ctaText} />
     </main>
   );
 }

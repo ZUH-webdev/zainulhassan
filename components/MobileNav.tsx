@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import HireButton from "@/components/hire/HireButton";
-import { isUnder, NAV_CHATBOT, NAV_LINKS, NAV_SERVICES } from "@/components/nav/links";
+import { isUnder, NAV_LINKS } from "@/components/nav/links";
 import { socialLinks } from "@/components/social";
 import { external, mailto, SITE } from "@/lib/site";
 
@@ -104,6 +104,7 @@ export default function MobileNav() {
       id="mobile-menu"
       ref={panelRef}
       className={`mm${open ? " open" : ""}`}
+      data-theme="light"
       aria-hidden={!open}
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
@@ -125,20 +126,8 @@ export default function MobileNav() {
               );
             })}
           </ol>
-          <div className="mserv" style={{ "--i": NAV_LINKS.length } as CSSProperties}>
-            <div className="mserv-h mono">Services</div>
-            <ul className="mserv-l">
-              {[...NAV_SERVICES, NAV_CHATBOT].map((s) => (
-                <li key={s.slug}>
-                  <a href={`/services/${s.slug}`} tabIndex={tab} onClick={() => setOpen(false)}>
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </nav>
-        <div className="mfoot" style={{ "--i": NAV_LINKS.length + 1 } as CSSProperties}>
+        <div className="mfoot" style={{ "--i": NAV_LINKS.length } as CSSProperties}>
           <HireButton
             source="mobile-menu"
             href="/hire"

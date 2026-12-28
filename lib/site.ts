@@ -63,17 +63,25 @@ export const SITE_UPDATED = "2026-10-17";
 
 /** Privacy policy dates (ISO). Bump PRIVACY_UPDATED whenever app/privacy-policy changes. */
 export const PRIVACY_EFFECTIVE = "2026-11-05";
-export const PRIVACY_UPDATED = "2026-11-05";
+export const PRIVACY_UPDATED = "2026-12-28";
 
 /** Profiles for JSON-LD sameAs (YouTube only once it is set). */
 export const sameAs: string[] = [SITE.upwork, SITE.github, SITE.linkedin, ...(SITE.youtube ? [SITE.youtube] : [])];
 
-/** Portrait used in the About section and as the Person schema image. */
+/** Portrait used in the hire modal and as the Person schema image. */
 export const PHOTO = { src: "/ZUH.png", width: 1254, height: 1254 } as const;
+
+/** The same portrait with a transparent background, shown in the homepage About section. */
+export const HEADSHOT = { src: "/zain-headshot.webp", width: 1055, height: 1156 } as const;
 
 /**
  * Show real client testimonials (content/testimonials.ts) on the homepage and on case studies.
  * Keep false until every entry there is real and published with the client's permission.
- * While false, the homepage shows the "Track record" section instead.
  */
 export const SHOW_TESTIMONIALS = false;
+
+/**
+ * Show the unnamed Upwork reviews (content/testimonials.ts) on the homepage. Local preview only for now: set to true
+ * to publish them. Without any reviews the section shows the Upwork track record alone.
+ */
+export const SHOW_UPWORK_REVIEWS = process.env.NODE_ENV === "development";

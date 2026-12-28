@@ -1,0 +1,78 @@
+/* The white header used on every page. Loaded after nav.css and layered on the same markup.
+   A floating white capsule: mark and name, quiet links, black button. --n-lime is remapped to the deep green accent. */
+.nav[data-theme="light"],.mm[data-theme="light"]{--n-text:#0a0a0a;--n-muted:#565957;--n-lime:#0b5a43;--n-border:#e6e7e6;--n-surface:#fff;--n-ease:cubic-bezier(.2,.75,.2,1)}
+:root{--nav-h:96px}
+
+/* shell: see-through, so only the capsule shows over the page. */
+.nav[data-theme="light"]{padding:16px 24px;border-bottom:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;transition:none;pointer-events:none}
+.nav[data-theme="light"] .prog{display:none}
+.nav[data-theme="light"] .navbar{position:relative;max-width:1152px;height:64px;padding:0 9px 0 18px;border:1px solid var(--n-border);border-radius:999px;background:#fff;box-shadow:0 14px 32px -14px rgba(10,10,10,.16),0 2px 6px -2px rgba(10,10,10,.05);transition:none;pointer-events:auto}
+
+/* mark + name */
+.nav[data-theme="light"] .navlogo{gap:11px;font-weight:600;font-size:20px;letter-spacing:-.03em;white-space:nowrap}
+.navmark{flex:none;display:block;width:32px;height:32px}
+.nav[data-theme="light"] .navlogo:hover .navlogo-w{letter-spacing:inherit}
+
+/* links: grey at rest, black when hovered or current. Full-height targets; the list is static so the
+   services panel is placed against the capsule. */
+.nav[data-theme="light"] :is(.navlinks,.nl,.nl>li,.nl-i){height:100%}
+.nav[data-theme="light"] :is(.nl,.nl-dd){position:static}
+.nav[data-theme="light"] .nl{gap:8px}
+.nav[data-theme="light"] .nl-line{display:none}
+.nav[data-theme="light"] .nl-i{padding:0 16px;font-size:16px;letter-spacing:-.01em}
+.nav[data-theme="light"] .nl-i:hover .nl-label{transform:none}
+.nav[data-theme="light"] .nl-i:focus-visible{outline-offset:-10px}
+
+/* services: a panel centered under the capsule, two columns of four. ::before bridges the gap so the pointer can cross it. */
+.nmenu{position:absolute;z-index:2;top:calc(100% + 12px);left:0;right:0;width:780px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:12px;border:1px solid var(--n-border);border-radius:32px;background:#fff;box-shadow:0 40px 80px -32px rgba(10,10,10,.28),0 2px 6px -2px rgba(10,10,10,.05);visibility:hidden;opacity:0;transform:translateY(-10px) scale(.98);transform-origin:50% 0;transition:opacity .2s ease .1s,transform .3s var(--n-ease) .1s,visibility 0s linear .4s}
+.nmenu::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px}
+.nl-dd:is(:hover,:focus-within) .nmenu{visibility:visible;opacity:1;transform:none;transition:opacity .2s ease,transform .4s var(--n-ease),visibility 0s}
+.nl-dd[data-dismissed] .nmenu{visibility:hidden;opacity:0;transition:none}
+.nmenu a{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:5px 16px;align-items:center;padding:17px 20px 18px;border-radius:21px;color:var(--n-text);transition:background-color .2s,color .2s}
+.nmenu b{font-size:21px;font-weight:600;line-height:1.15;letter-spacing:-.035em}
+.nmenu a span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--n-muted);transition:color .2s}
+.nmenu svg{opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .35s var(--n-ease)}
+.nmenu [aria-current]{background:#f2f4f2}
+.nmenu .nmenu-all,.nmenu a:is(:hover,:focus-visible){background:var(--n-text);color:#fff}
+.nmenu .nmenu-all span,.nmenu a:is(:hover,:focus-visible) span{color:#c9cbca}
+.nmenu .nmenu-all svg,.nmenu a:is(:hover,:focus-visible) svg{opacity:1;transform:none}
+.nmenu .nmenu-all:hover svg{transform:translateX(3px)}
+.nmenu a:focus-visible{outline:2px solid var(--n-lime);outline-offset:2px}
+
+/* call to action: black pill with a plain arrow */
+.nav[data-theme="light"] .navcta-b{gap:10px;height:46px;padding:0 20px 0 22px;background:var(--n-text);color:#fff;font-size:15px;box-shadow:none}
+.nav[data-theme="light"] .navcta-ar{width:18px;height:18px;border-radius:0;background:none;color:inherit}
+.nav[data-theme="light"] .navcta-b:hover{transform:none;background:#2a2c2b;box-shadow:none}
+
+/* menu trigger: black circle, two white lines */
+.nav[data-theme="light"] .burger{width:46px;height:46px;padding:0;justify-content:center;border:0;background:var(--n-text);color:#fff}
+.nav[data-theme="light"] .burger-t{display:none}
+.nav[data-theme="light"] .burger .burger-i{width:18px;background:none}
+.nav[data-theme="light"] .burger .burger-i i{left:0;right:0;background:#fff}
+
+/* mobile menu */
+.mm[data-theme="light"]{background:#fff;color:var(--n-text)}
+.mm[data-theme="light"]::before{display:none}
+.mm[data-theme="light"] :is(.mlinks,.mlinks li){border-color:var(--n-border)}
+.mm[data-theme="light"] .mlinks{border-top:0}
+.mm[data-theme="light"] .minner{gap:16px;padding-top:calc(var(--nav-h) + 4px)}
+.mm[data-theme="light"] .mlink{padding:11px 0;color:var(--n-text)}
+.mm[data-theme="light"] .midx{display:none}
+.mm[data-theme="light"] .mcta{justify-content:center;min-height:56px;padding:0 24px;border-radius:999px;background:var(--n-text);color:#fff}
+.mm[data-theme="light"] .mcta-ar{display:none}
+.mm[data-theme="light"] .memail{font-family:inherit;font-size:14px;color:var(--n-muted)}
+.mm[data-theme="light"] .msocl{border-color:var(--n-border);color:var(--n-text)}
+.mm[data-theme="light"] :is(.mlink,.mcta,.memail,.msocl):focus-visible{outline-color:var(--n-lime)}
+
+@media (max-width:1023px){
+  :root{--nav-h:84px}
+  .nav[data-theme="light"]{padding:12px 16px}
+  .nav[data-theme="light"] .navbar{height:60px;padding:0 6px 0 14px}
+  .nav[data-theme="light"] .navlogo{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.nav[data-theme="light"] :is(.nmenu,.nmenu *,.navcta-b){transition:none!important}}
+
+/* companions on every page: the floating booking button, and the cursor (white + difference = black on white, white on dark) */
+:root .bk-fab{background:#fff;color:#0a0a0a;box-shadow:0 14px 32px -12px rgba(10,10,10,.35),0 0 0 1px #e6e7e6}
+:root .bk-fab-i{background:#0a0a0a;color:#fff}
+:root .zcursor.zcursor{background:#fff;box-shadow:none}

@@ -1,0 +1,79 @@
+/* "Hire me" modal (HireDialog.tsx): a white panel with a black inset card, and the contact form in black on white.
+   The form's own white styles are in form-light.css, shared with /contact. */
+.hm{--ease:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:transparent;color:var(--ink);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.6;overflow:hidden}
+.hm[open]{display:flex;align-items:center;justify-content:center}
+.hm::backdrop{background:rgb(10 10 10/.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hm[open]::backdrop{animation:hmFade .35s ease both}
+.hm[data-closing]::backdrop{animation:hmFadeOut .18s ease both}
+
+.hm-panel{position:relative;display:flex;width:100%;max-width:1080px;height:min(820px,calc(100vh - 48px));height:min(820px,calc(100dvh - 48px));border-radius:32px;background:#fff;box-shadow:0 40px 100px -20px rgb(0 0 0/.45);overflow:hidden}
+.hm[open] .hm-panel{animation:hmRise .55s var(--ease) both}
+.hm[data-closing] .hm-panel{animation:hmOut .18s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+@keyframes hmRise{from{opacity:0;transform:translateY(48px) scale(.97)}}
+.hm-scroll{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.hm-x{position:absolute;top:20px;right:20px;z-index:6;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#f2f4f2;color:var(--ink);cursor:pointer;transition:background-color .25s,color .25s}
+.hm-x svg{transition:transform .5s var(--ease)}
+@media (hover:hover){.hm-x:hover{background:var(--ink);color:#fff}.hm-x:hover svg{transform:rotate(90deg)}}
+
+/* ---------- black card ---------- */
+.hm-info{display:flex;flex-direction:column;margin:12px 0 12px 12px;padding:32px 34px 34px;border-radius:22px;background:var(--ink);color:#fff;overflow-y:auto}
+.hm-sig{display:flex;align-items:center;gap:14px}
+.hm-sig img{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:#2a2d2b}
+.hm-sig p{margin:0;font-size:15px;line-height:1.4}
+.hm-sig strong{display:block;font-weight:600}
+.hm-sig span{color:#b9bdba}
+.hm-title{margin:auto 0 0;padding-top:28px;font-size:clamp(2.5rem,4.4vw,3.375rem);font-weight:600;line-height:.98;letter-spacing:-.05em;outline:none;text-wrap:balance}
+.hm-next{margin:26px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.45;color:#d9dcda}
+.hm-next li{position:relative;padding:0 0 14px 26px}
+.hm-next li::before{content:'';position:absolute;left:0;top:.45em;width:9px;height:9px;border-radius:50%;background:#fff}
+.hm-next li:not(:last-child)::after{content:'';position:absolute;left:4px;top:1.2em;bottom:-.35em;width:1px;background:#5b5f5d}
+.hm-talk{margin-top:auto;padding-top:26px}
+.hm-talk p{margin:0 0 12px;font-size:15px;color:#b9bdba}
+.hm-talk .ca{flex-direction:column;gap:10px}
+.hm-talk .ca-btn{width:100%}
+.hm-talk .ca-primary.ca-dark{background:#fff;color:var(--ink)}
+.hm-talk .ca-secondary.ca-dark{border-color:#5b5f5d;color:#fff}
+@media (hover:hover){.hm-talk .ca-secondary.ca-dark:hover{border-color:#fff}}
+.hm[open] .hm-info>*{animation:hmField .6s var(--ease) both}
+.hm[open] .hm-info>:nth-child(2){animation-delay:.1s}
+.hm[open] .hm-info>:nth-child(3){animation-delay:.18s}
+.hm[open] .hm-info>:nth-child(4){animation-delay:.26s}
+@media (min-width:900px) and (max-height:719px){.hm-next{display:none}}
+@media (min-width:900px) and (max-height:559px){.hm-sig{display:none}}
+
+/* ---------- form ---------- */
+.hm-body{--hp:44px;position:relative;min-width:0;padding:46px var(--hp) 0;overflow-y:auto;overscroll-behavior:contain}
+.hm .cf-row:first-child{padding-right:36px}
+.hm .cf-actions{gap:12px;padding-top:28px;background:linear-gradient(rgb(255 255 255/0),#fff 24px)}
+@media (min-width:900px){.hm .cf-talk{display:none}}
+
+/* ---------- sent, and the "close the form?" question ---------- */
+.hm-confirm{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:20px;background:rgb(10 10 10/.45);animation:hmFade .2s ease both}
+.hm-confirm-card{max-width:420px;padding:28px;border-radius:24px;background:#fff;animation:hmIn .28s var(--ease) both}
+.hm-confirm-card p{margin:0;font-size:17px;line-height:1.5}
+.hm-confirm-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hm-confirm-btns>*{flex:1 1 140px}
+
+.hm .hm-x:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.hm-talk .ca-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- phones and tablets: a sheet from the bottom ---------- */
+@media (max-width:899px){
+  .hm,.hm[open]{align-items:flex-end;padding:0}
+  .hm-panel{max-width:none;height:auto;max-height:94vh;max-height:94dvh;border-radius:28px 28px 0 0}
+  .hm[open] .hm-panel{animation:hmSheetIn .5s var(--ease) both}
+  .hm[data-closing] .hm-panel{animation:hmSheetOut .18s cubic-bezier(.4,0,1,1) both}
+  .hm-scroll{display:block;max-height:94vh;max-height:94dvh;overflow:hidden auto;overscroll-behavior:contain}
+  .hm-x{top:18px;right:18px}
+  .hm-info{margin:0;padding:26px 24px 0;border-radius:0;background:none;color:var(--ink);overflow:visible}
+  .hm-sig{padding-right:60px}
+  .hm-sig span{color:var(--mut)}
+  .hm-title{margin:0;padding-top:24px;font-size:clamp(2.25rem,9.5vw,3.25rem)}
+  .hm-next{margin-top:14px;color:var(--mut)}
+  .hm-next li{padding:0}
+  .hm-next li::before,.hm-next li:not(:last-child)::after,.hm-next li:nth-child(n+2){display:none}
+  .hm-talk{display:none}
+  .hm-body{--hp:24px;padding:30px var(--hp) 0;overflow:visible}
+  .hm .cf-row:first-child{padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){.hm *,.hm::backdrop{animation:none!important;transition:none!important}}

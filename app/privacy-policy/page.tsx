@@ -1,10 +1,13 @@
 import Link from "next/link";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
-import PageHeader from "@/components/PageHeader";
+import Contents from "@/components/page/Contents";
 import { privacyFacts } from "@/lib/privacy";
 import { breadcrumbNode, graph, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { PRIVACY_EFFECTIVE, PRIVACY_UPDATED, SITE, external, mailto } from "@/lib/site";
+import "@/components/page/page.css";
+import "@/components/privacy/privacy.css";
 
 const path = "/privacy-policy";
 const title = "Privacy Policy: How Your Data Is Used";
@@ -37,13 +40,22 @@ const SECTIONS = [
 ] as const;
 
 const h2 = (id: (typeof SECTIONS)[number]["id"]) => (
-  <h2 id={id} className="ah2">
+  <h2 id={id} className="disp">
     {SECTIONS.find((s) => s.id === id)!.title}
   </h2>
 );
 
 export default function PrivacyPolicyPage() {
   const facts = privacyFacts();
+  /** The policy in four lines. Each one restates a section below, so keep them in step. */
+  const short = [
+    { title: "I never sell your details", text: "And I do not add you to a mailing list." },
+    facts.analytics === "ga4"
+      ? { title: "Analytics never see you", text: "They count visits, not your name, email address or message." }
+      : { title: "No tracking cookies", text: "This site does not set any cookies of its own." },
+    { title: "Your draft stays with you", text: "An unsent message is kept in your browser and gone when you close the tab." },
+    { title: "Ask, and I delete it", text: "You can see, correct or delete your data at any time." },
+  ];
   const email = (
     <a href={mailto} data-track="email_click" data-track-location="privacy">
       {SITE.email}
@@ -51,7 +63,7 @@ export default function PrivacyPolicyPage() {
   );
 
   return (
-    <main>
+    <main className="pg pv">
       <JsonLd
         data={graph(
           {
@@ -62,37 +74,50 @@ export default function PrivacyPolicyPage() {
           breadcrumbNode(crumbs),
         )}
       />
-      <PageHeader
-        crumbs={crumbs}
-        eyebrow="Legal"
-        title="Privacy Policy"
-        lead="What this website collects when you get in touch, why, who helps me process it, and how to ask me to change or delete it."
-      >
-        <p className="pp-meta mono">
-          <span>
-            Effective: <time dateTime={PRIVACY_EFFECTIVE}>{longDate(PRIVACY_EFFECTIVE)}</time>
-          </span>
-          <span>
-            Last updated: <time dateTime={PRIVACY_UPDATED}>{longDate(PRIVACY_UPDATED)}</time>
-          </span>
-        </p>
-      </PageHeader>
+      <header className="wrap pv-head">
+        <Breadcrumbs items={crumbs} />
+        <h1 className="disp">Privacy Policy</h1>
+        <div>
+          <p>
+            What this website collects when you get in touch, why, who helps me process it, and how to ask me to change or
+            delete it.
+          </p>
+          <dl>
+            <div>
+              <dt>Effective</dt>
+              <dd>
+                <time dateTime={PRIVACY_EFFECTIVE}>{longDate(PRIVACY_EFFECTIVE)}</time>
+              </dd>
+            </div>
+            <div>
+              <dt>Last updated</dt>
+              <dd>
+                <time dateTime={PRIVACY_UPDATED}>{longDate(PRIVACY_UPDATED)}</time>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </header>
 
-      <article className="wrap" style={{ paddingTop: 8 }}>
-        <div className="prose">
-          <nav className="toc pp-toc" aria-labelledby="pp-toc-h">
-            <p id="pp-toc-h" className="mono">
-              On this page
-            </p>
-            <ol>
-              {SECTIONS.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`}>{s.title}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+      <section className="wrap" aria-labelledby="short">
+        <div className="pv-short">
+          <h2 id="short" className="disp">
+            The short version.
+          </h2>
+          <ul>
+            {short.map((s) => (
+              <li key={s.title}>
+                <strong>{s.title}</strong>
+                <span>{s.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
+      <div className="wrap pv-body">
+        <Contents items={SECTIONS} />
+        <article className="pv-text">
           <section aria-labelledby="who">
             {h2("who")}
             <p>
@@ -112,6 +137,7 @@ export default function PrivacyPolicyPage() {
             <p>The form handler adds a few technical details to each message:</p>
             <ul>
               <li>which button opened the form and the page you were on</li>
+              <li>the answer you tapped on the homepage, if you started from “What do you need built?”</li>
               <li>the time your message arrived</li>
               <li>the country your request came from, as reported by my hosting provider</li>
               <li>your browser&apos;s user agent (the browser and operating system it reports)</li>
@@ -157,7 +183,7 @@ export default function PrivacyPolicyPage() {
           <section aria-labelledby="processors">
             {h2("processors")}
             <p>These providers process data on my behalf. Each has its own privacy policy:</p>
-            <ul>
+            <ul className="pv-who">
               {facts.processors.map((p) => (
                 <li key={p.name}>
                   <strong>{p.name}</strong> {p.role}{" "}
@@ -262,10 +288,9 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <p className="pp-note">This policy describes how this website works in practice.</p>
-        </div>
-      </article>
-      <div style={{ height: 96 }} />
+          <p className="pv-note">This policy describes how this website works in practice.</p>
+        </article>
+      </div>
     </main>
   );
 }

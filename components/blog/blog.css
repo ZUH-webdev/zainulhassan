@@ -1,0 +1,56 @@
+/* /blog and the "keep reading" list on posts. Ground, breadcrumb and headings come from page/page.css (.pg). */
+.bl-head{padding-top:28px;padding-bottom:64px}
+.bl-head p{max-width:56ch;margin-top:32px;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.5;color:#2e302f;text-wrap:pretty}
+
+/* newest guide */
+.bl-new{display:flex;flex-direction:column;min-height:440px;padding:48px 52px;border-radius:32px;background:var(--ink);color:#fff}
+.bl-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-size:16px;line-height:1.4;color:#c9cbca}
+.bl-meta span:first-child{font-weight:600;color:#fff}
+.bl-new h2{max-width:20ch;margin:auto 0;padding:48px 0;font-size:clamp(2.25rem,5.6vw,4.75rem);line-height:.98}
+.bl-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 56px}
+.bl-foot>span:first-child{flex:1 1 380px;max-width:58ch;font-size:17px;line-height:1.55;color:#c9cbca}
+.bl-go{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 28px;border-radius:99px;background:#fff;color:var(--ink);font-size:17px;font-weight:600}
+.pg .bl-new:focus-visible{border-radius:32px}
+
+/* all guides */
+.bl-all{padding-top:128px;padding-bottom:104px}
+.bl-topics{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.bl-topics button{min-height:48px;padding:0 22px;border:1px solid #c9cbca;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:background-color .25s,border-color .25s,color .25s}
+.bl-topics [aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.pg .bl-topics button:focus-visible{border-radius:99px}
+.bl-list{margin-top:40px!important}
+.bl-list li{position:relative}
+.bl-list li::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--line)}
+.bl-row{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:8px 32px;align-items:start;margin:0 -20px;padding:34px 20px;border-radius:24px;transition:background-color .25s,color .25s}
+.bl-note{padding-top:7px;font-size:15px;line-height:1.45;color:var(--mut);transition:color .25s}
+.bl-what strong{display:block;max-width:30ch;font-size:clamp(1.375rem,2.5vw,1.875rem);font-weight:600;line-height:1.15;letter-spacing:-.04em;text-wrap:balance}
+.bl-what>span{display:block;max-width:64ch;margin-top:12px;font-size:17px;line-height:1.55;color:var(--mut);transition:color .25s}
+.bl-row .pg-ar{margin-top:4px}
+.pg .bl-row:focus-visible{border-radius:24px;outline-offset:-2px}
+
+@media (hover:hover) and (pointer:fine){
+  .bl-new:hover .pg-ar,.bl-row:hover .pg-ar{transform:translateX(6px)}
+  .bl-topics button:hover{border-color:var(--ink)}
+  .bl-row:hover{background:var(--ink);color:#fff}
+  .bl-row:hover :is(.bl-note,.bl-what>span){color:#c9cbca}
+}
+@media (max-width:1023px){
+  .bl-new{min-height:0;padding:40px 36px}
+  .bl-all{padding-top:96px;padding-bottom:80px}
+  .bl-row{grid-template-columns:minmax(0,1fr) auto}
+  .bl-note{grid-column:1/-1;padding-top:0}
+}
+@media (max-width:767px){
+  .bl-head{padding-top:16px;padding-bottom:40px}
+  .bl-head p{margin-top:22px}
+  .bl-new{margin:0 -8px;padding:28px 22px;border-radius:26px}
+  .bl-new h2{padding:28px 0}
+  .bl-go{width:100%}
+  .bl-all{padding-top:72px;padding-bottom:56px}
+  .bl-topics{margin-top:24px}
+  .bl-topics button{padding:0 18px}
+  .bl-list{margin-top:28px!important}
+  .bl-row{margin:0 -12px;padding:26px 12px;gap:8px 16px}
+  .bl-row .pg-ar{width:22px;height:22px}
+  .bl-what>span{font-size:16px}
+}

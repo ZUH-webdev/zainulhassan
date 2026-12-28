@@ -1,0 +1,76 @@
+/* /contact (app/contact/page.tsx): black on white, with one black "what happens next" panel. Shared rules: page/page.css. */
+
+/* opening */
+.pg-head{padding-top:28px;padding-bottom:56px}
+.pg-intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 48px;margin-top:40px}
+.pg-intro p{flex:1 1 420px;max-width:52ch;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.5;color:#2e302f;text-wrap:pretty}
+
+/* other ways to reach me: one row of buttons */
+.pg-reach{padding-bottom:128px}
+.pg-reach p{margin-top:20px;font-size:15px;color:var(--mut)}
+
+/* the brief */
+.pg-brief{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,88px);align-items:start;padding-top:32px;padding-bottom:128px}
+.pg-ask{position:sticky;top:124px}
+.pg-ask p{max-width:40ch;margin-top:24px;font-size:18px;line-height:1.55;color:var(--mut)}
+.pg-ask ul{margin-top:32px}
+.pg-ask li{display:flex;gap:14px;padding:13px 0;font-size:17px;font-weight:500;line-height:1.4}
+.pg-ask li svg{flex:none;margin-top:1px}
+.pg-form{padding:clamp(24px,3.6vw,44px);border:1px solid var(--line);border-radius:32px;box-shadow:0 40px 80px -48px rgb(10 10 10/.28)}
+
+/* what happens next */
+.pg-next{padding:112px 0;background:var(--ink);color:#fff}
+.pg-next ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:88px}
+.pg-next li{position:relative;padding:34px 28px 0 0}
+.pg-next li::before{content:'';position:absolute;top:0;left:0;z-index:1;width:15px;height:15px;border-radius:50%;background:#fff}
+.pg-next li::after{content:'';position:absolute;top:7px;left:0;right:0;height:1px;background:#5b5f5d}
+.pg-next li:last-child::after{display:none}
+.pg-next h3{font-size:1.75rem;font-weight:600;line-height:1.1;letter-spacing:-.04em}
+.pg-next li p{max-width:26ch;margin-top:12px;font-size:17px;line-height:1.5;color:#c9cbca}
+
+/* services */
+.pg-serv{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,6vw,88px);align-items:start;padding-top:128px;padding-bottom:128px}
+.pg-serv>div{position:sticky;top:124px}
+.pg-serv>div p{max-width:34ch;margin-top:24px;font-size:18px;line-height:1.55;color:var(--mut)}
+.pg-serv li{border-top:1px solid var(--line)}
+.pg-serv li:last-child{border-bottom:1px solid var(--line)}
+.pg-serv li a{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}
+.pg-serv strong{display:block;font-size:1.5rem;font-weight:600;line-height:1.2;letter-spacing:-.035em}
+.pg-serv li a>span>span{display:block;margin-top:6px;font-size:16px;line-height:1.5;color:var(--mut)}
+
+@media (hover:hover) and (pointer:fine){
+  .pg-serv li a:hover .pg-ar{transform:translateX(6px)}
+}
+
+/* the line between the four steps draws as it scrolls in */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .pg-next ol{view-timeline:--next}
+    .pg-next li::after{transform-origin:0 0;animation:pgDraw linear both;animation-timeline:--next;animation-range:entry 40% cover 45%}
+  }
+}
+@keyframes pgDraw{from{transform:scale(0)}}
+
+@media (max-width:1023px){
+  .pg-brief,.pg-serv{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:96px;padding-bottom:96px}
+  .pg-brief{padding-top:24px}
+  .pg-reach{padding-bottom:96px}
+  .pg-ask,.pg-serv>div{position:static}
+  .pg-next{padding:88px 0}
+  .pg-next ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 0;margin-top:60px}
+}
+@media (max-width:767px){
+  .pg-head{padding-top:16px;padding-bottom:40px}
+  .pg-intro{margin-top:28px}
+  .pg-intro p{flex-basis:100%}
+  .pg-brief,.pg-serv{padding-top:80px;padding-bottom:80px}
+  .pg-brief{padding-top:8px;gap:32px}
+  .pg-ask ul{display:none}
+  .pg-reach{padding-bottom:80px}
+  .pg-form{margin:0 -8px;padding:24px 18px;border-radius:26px}
+  .pg-next ol{grid-template-columns:minmax(0,1fr);gap:0}
+  .pg-next li{padding:0 0 36px 36px}
+  .pg-next li:last-child{padding-bottom:0}
+  .pg-next li::before{top:8px}
+  .pg-next li::after{top:14px;bottom:-8px;left:7px;right:auto;width:1px;height:auto}
+}

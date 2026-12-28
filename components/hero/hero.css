@@ -1,0 +1,52 @@
+/* Homepage hero (components/Hero.tsx). White ground, black type, deep green only as a signal.
+   Shared entrance classes (.hx, h1Up) live in globals.css. */
+.hero{--ac:#0b5a43;--h-ink:#0a0a0a;--h-mut:#565957;--h-line:#e6e7e6;--h-ease:cubic-bezier(.16,1,.3,1);position:relative;margin-top:calc(var(--nav-h)*-1);padding-top:var(--nav-h);overflow:clip;background:#fff;color:var(--h-ink)}
+/* the hero reaches up behind the see-through header, and the page edge is white when it is pulled past the top */
+:root:has(.hero),:root:has(.hero) body{background:#fff}
+.hero-in{display:grid;gap:36px;padding-top:28px;padding-bottom:72px}
+
+/* headline: line 1 fills the column edge to edge from 768px (1em = column width / 8.2) */
+.hero-h1{font-size:clamp(2.85rem,18vw,6rem);font-weight:600;line-height:.94;letter-spacing:-.055em;color:inherit}
+.h1-l{display:block}
+.h1-w{display:inline-block;animation:h1Up 640ms var(--h-ease) var(--d) both}
+.h1-b{margin-top:.5em;font-size:clamp(1.5rem,3vw,2.5rem);font-weight:400;line-height:1.15;letter-spacing:-.03em;color:var(--h-mut)}
+.h1-b strong{font-weight:600;color:var(--h-ink)}
+@media (min-width:768px){.hero-h1{font-size:min(calc((100vw - 48px) / 8.2),140px)}.h1-a{white-space:nowrap}}
+
+/* offer */
+.hero-copy{min-width:0}
+.hero-sub{max-width:44ch;margin:0;font-size:clamp(1.0625rem,1.3vw,1.1875rem);line-height:1.55;color:#2e302f;text-wrap:pretty}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;transition:background-color .2s,border-color .2s}
+.hero-btn-p{background:var(--h-ink);color:#fff}
+.hero-btn-p svg{transition:transform .3s var(--h-ease)}
+.hero-btn-s{border:1px solid #c9cbca;background:#fff}
+.hero-btn:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.hero-btn-p:hover{background:#2a2c2b}.hero-btn-p:hover svg{transform:translateX(4px)}.hero-btn-s:hover{border-color:var(--h-ink)}}
+.hero-note{margin:12px 0 0;font-size:14px;color:var(--h-mut)}
+
+/* the question: each answer opens the hire form with that choice filled in */
+.hero-ask{max-width:520px;margin-top:40px;padding:22px 12px 18px;border-radius:26px;background:var(--h-ink);color:#fff}
+.ha-t{margin:0 12px 10px;font-size:1.375rem;font-weight:600;line-height:1.2;letter-spacing:-.03em}
+.hero-ask ul{margin:0;padding:0;list-style:none}
+.hero-ask a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 12px;border-radius:14px;font-size:17px;font-weight:500;line-height:1.3;color:inherit;transition:background .2s,color .2s,padding .3s var(--h-ease)}
+.hero-ask li+li{border-top:1px solid #2a2c2b}
+.hero-ask svg{flex:none}
+.hero-ask a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.hero-ask a:hover{padding-left:18px;background:#fff;color:var(--h-ink)}}
+.ha-f{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 12px 0;font-size:13px;line-height:1.5;color:#c9cbca}
+
+/* desktop: headline at the top of the first screen, offer and track record along its foot */
+@media (min-width:1100px){
+  .hero-in{min-height:min(calc(100svh - var(--nav-h)),820px);align-content:space-between;gap:40px;padding-top:28px;padding-bottom:56px}
+  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:72px;align-items:end}
+  .hero-sub{font-size:1.5rem;line-height:1.4;letter-spacing:-.015em}
+  .hero-ctas{margin-top:36px}
+  .hero-btn{height:64px;padding:0 32px;font-size:17px}
+  .hero-ask{margin:0}
+}
+@media (max-width:519px){.hero-ctas{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.hero :is(.h1-w,.hx){animation:none!important}}
+
+/* the floating booking button waits until the hero, which has its own, has scrolled away */
+:root:has(.hero:not([data-off])) .bk-fab{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px)}

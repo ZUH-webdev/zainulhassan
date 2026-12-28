@@ -1,25 +1,13 @@
+import { arrows, box, label, line } from "./diagram";
 import type { Post } from "./types";
 
-/* Architecture diagram: authored inline SVG, colours from the site palette (same helpers as the security checklist post). */
-const box = (x: number, y: number, w: number, h: number, lines: string[], accent = false) => {
-  const [head, ...rest] = lines;
-  const cx = x + w / 2;
-  const top = y + h / 2 - (rest.length * 18) / 2 + 5;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#121418" stroke="${accent ? "#D4FF3F" : "#2E323B"}" stroke-width="1.5"/>
-<text x="${cx}" y="${top}" text-anchor="middle" font-size="16" font-weight="700" fill="#ECEAE4">${head}</text>
-${rest.map((l, i) => `<text x="${cx}" y="${top + 20 + i * 18}" text-anchor="middle" font-size="13" fill="#9A9DA6">${l}</text>`).join("\n")}`;
-};
-const arrow = (x1: number, y1: number, x2: number, y2: number) =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D4FF3F" stroke-width="1.5" marker-end="url(#wa-arrow)"/>`;
-const line = (x1: number, y1: number, x2: number, y2: number) =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D4FF3F" stroke-width="1.5"/>`;
-const label = (x: number, y: number, text: string, anchor = "middle") =>
-  `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="#9A9DA6">${text}</text>`;
+/* Architecture diagram: authored inline SVG. */
+const { arrow, marker } = arrows("wa");
 
 const architectureSvg = `<svg viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="wa-title wa-desc" font-family="inherit">
 <title id="wa-title">Architecture of a custom WhatsApp AI agent</title>
 <desc id="wa-desc">A customer sends a message on WhatsApp. The WhatsApp Cloud API delivers it to your webhook endpoint, which checks the signature, skips duplicate messages and queues the message. The agent picks it up and uses a language model, retrieval over your knowledge and tools. The agent reads and writes your database, which uses row level security, and calls your CRM and payment provider through tools. Replies go back to the customer through the Cloud API. When the agent hands over, your team takes the conversation in the shared inbox and replies through the same Cloud API.</desc>
-<defs><marker id="wa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D4FF3F"/></marker></defs>
+${marker}
 ${box(16, 24, 196, 88, ["Customer", "on WhatsApp,", "from their own phone"])}
 ${box(262, 24, 196, 88, ["WhatsApp Cloud API", "Meta's hosted", "Business Platform"])}
 ${box(508, 24, 196, 88, ["Webhook endpoint", "check signature,", "skip duplicates, queue"], true)}
