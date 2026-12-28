@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 
 /**
- * Marks the homepage hero with data-off while it is off-screen (renders nothing). The product stage pauses and
- * the floating booking button appears on that signal; see hero/hero.css.
+ * Marks the homepage hero with data-off while it is off-screen (renders nothing). The floating
+ * booking button appears on that signal; see hero/hero.css.
  */
 export default function HeroFx() {
   useEffect(() => {

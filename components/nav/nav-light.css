@@ -1,11 +1,10 @@
-/* White header for the landing page (data-theme="light", see theme.ts). Loaded after nav.css and layered on the same markup.
+/* The white header used on every page. Loaded after nav.css and layered on the same markup.
    A floating white capsule: mark and name, quiet links, black button. --n-lime is remapped to the deep green accent. */
 .nav[data-theme="light"],.mm[data-theme="light"]{--n-text:#0a0a0a;--n-muted:#565957;--n-lime:#0b5a43;--n-border:#e6e7e6;--n-surface:#fff;--n-ease:cubic-bezier(.2,.75,.2,1)}
-:root:has(.nav[data-theme="light"]){--nav-h:96px}
+:root{--nav-h:96px}
 
-/* shell: a white strip at the top of the page, see-through once scrolled so only the capsule floats */
-.nav[data-theme="light"]{padding:16px 24px;border-bottom:0;background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;transition:none;pointer-events:none}
-.nav[data-theme="light"][data-scrolled]{background:transparent}
+/* shell: see-through, so only the capsule shows over the page. */
+.nav[data-theme="light"]{padding:16px 24px;border-bottom:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;transition:none;pointer-events:none}
 .nav[data-theme="light"] .prog{display:none}
 .nav[data-theme="light"] .navbar{position:relative;max-width:1152px;height:64px;padding:0 9px 0 18px;border:1px solid var(--n-border);border-radius:999px;background:#fff;box-shadow:0 14px 32px -14px rgba(10,10,10,.16),0 2px 6px -2px rgba(10,10,10,.05);transition:none;pointer-events:auto}
 
@@ -57,19 +56,21 @@
 .mm[data-theme="light"] .minner{gap:16px;padding-top:calc(var(--nav-h) + 4px)}
 .mm[data-theme="light"] .mlink{padding:11px 0;color:var(--n-text)}
 .mm[data-theme="light"] .midx{display:none}
-.mm[data-theme="light"] .mserv-h{font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--n-text);margin-bottom:6px}
-.mm[data-theme="light"] .mserv-l a{min-height:44px;font-size:15px;color:var(--n-muted)}
-.mm[data-theme="light"] .mserv-l a:active{color:var(--n-lime)}
 .mm[data-theme="light"] .mcta{justify-content:center;min-height:56px;padding:0 24px;border-radius:999px;background:var(--n-text);color:#fff}
 .mm[data-theme="light"] .mcta-ar{display:none}
 .mm[data-theme="light"] .memail{font-family:inherit;font-size:14px;color:var(--n-muted)}
 .mm[data-theme="light"] .msocl{border-color:var(--n-border);color:var(--n-text)}
-.mm[data-theme="light"] :is(.mlink,.mcta,.memail,.msocl,.mserv-l a):focus-visible{outline-color:var(--n-lime)}
+.mm[data-theme="light"] :is(.mlink,.mcta,.memail,.msocl):focus-visible{outline-color:var(--n-lime)}
 
 @media (max-width:1023px){
-  :root:has(.nav[data-theme="light"]){--nav-h:84px}
+  :root{--nav-h:84px}
   .nav[data-theme="light"]{padding:12px 16px}
   .nav[data-theme="light"] .navbar{height:60px;padding:0 6px 0 14px}
   .nav[data-theme="light"] .navlogo{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){.nav[data-theme="light"] :is(.nmenu,.navcta-b){transition:none!important}}
+
+/* companions on every page: the floating booking button, and the cursor (white + difference = black on white, white on dark) */
+:root .bk-fab{background:#fff;color:#0a0a0a;box-shadow:0 14px 32px -12px rgba(10,10,10,.35),0 0 0 1px #e6e7e6}
+:root .bk-fab-i{background:#0a0a0a;color:#fff}
+:root .zcursor.zcursor{background:#fff;box-shadow:none}

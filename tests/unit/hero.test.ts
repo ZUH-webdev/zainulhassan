@@ -26,15 +26,8 @@ describe("homepage hero", () => {
     expect(book.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("shows shipped products only, each linked to its case study", () => {
-    const tabs = root.querySelectorAll('[role="tab"]');
-    const panels = root.querySelectorAll('[role="tabpanel"]');
-    expect(tabs).toHaveLength(2);
-    expect(panels).toHaveLength(2);
-    expect(tabs.filter((t) => t.getAttribute("aria-selected") === "true")).toHaveLength(1);
-    panels.forEach((p) => {
-      expect(p.textContent).not.toMatch(/concept/i);
-      expect(p.querySelector("a.hs-link")!.getAttribute("href")).toMatch(/^\/case-studies\/[a-z-]+$/);
-    });
+  it("shows the track record as a list, with no pictures", () => {
+    expect(root.querySelectorAll('img, [role="tab"], a[href^="/case-studies"]')).toHaveLength(0);
+    expect(root.querySelectorAll(".hero-proof li").map((li) => li.textContent)).toEqual(["Top Rated on Upwork", "100% Job Success", "4+ years shipping products"]);
   });
 });

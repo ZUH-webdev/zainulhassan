@@ -7,6 +7,10 @@ import { posts } from "@/content/blog";
 import { allCaseStudies } from "@/content/case-studies";
 import { services } from "@/content/services";
 import { external, mailto, SITE } from "@/lib/site";
+import "./footer/footer.css";
+
+/** Newest guides shown here; /blog lists them all. */
+const GUIDES = 5;
 
 type FooterLink = { href: string; label: string; aria?: string; track?: string };
 
@@ -27,11 +31,11 @@ function LinkList({ items }: { items: FooterLink[] }) {
         <li key={l.href}>
           {l.href.startsWith("/") ? (
             <Link href={l.href}>
-              <span className="ft-t">{l.label}</span>
+              {l.label}
             </Link>
           ) : (
             <a href={l.href} {...external} aria-label={l.aria} data-track={l.track} data-track-location="footer">
-              <span className="ft-t">{l.label}</span>
+              {l.label}
             </a>
           )}
         </li>
@@ -40,102 +44,69 @@ function LinkList({ items }: { items: FooterLink[] }) {
   );
 }
 
+const columns: { title: string; items: FooterLink[] }[] = [
+  { title: "Services", items: [...services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })), { href: "/services", label: "All services" }] },
+  { title: "Work", items: [...allCaseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name })), { href: "/case-studies", label: "All case studies" }] },
+  { title: "Guides", items: [...posts.slice(0, GUIDES).map((p) => ({ href: `/blog/${p.slug}`, label: p.shortTitle })), { href: "/blog", label: "All articles" }] },
+  { title: "Contact", items: contact },
+];
+
+/** Site footer, the same on every page (footer.css). */
 export default function Footer() {
   return (
     <footer className="ft" role="contentinfo">
-      <div className="ft-line" aria-hidden="true">
-        <i></i>
-      </div>
-
-      <div className="wrap ft-grid">
-        {/* Brand */}
-        <div className="ft-brand rv">
-          <Link href="/#top" className="ft-logo" aria-label="Zain Ul Hassan, home">
-            zain<span className="logo-dot">.</span>
-          </Link>
-          <p className="ft-pos">Senior full stack developer building AI-powered SaaS for founders and agencies.</p>
-          <span className="ft-avail mono">
-            <span className="live-dot" aria-hidden="true"></span>
-            Open for new projects
-          </span>
-          <div className="ft-mailrow">
-            <a className="ft-mail" href={mailto} data-track="email_click" data-track-location="footer">
-              {SITE.email}
-            </a>
-            <span className="ft-copy">
-              <CopyEmail />
-            </span>
-          </div>
-          <div className="ft-soc">
-            {socialLinks.map(({ label, href, aria, external: ext, track, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                aria-label={aria}
-                data-track={track}
-                data-track-location="footer"
-                {...(ext ? external : {})}
-              >
-                <Icon size={18} />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Services */}
-        <nav className="ft-svc rv d1" aria-label="Services">
-          <p className="ft-h" id="ft-services">
-            Services
-          </p>
-          <LinkList items={[...services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })), { href: "/services", label: "All services" }]} />
-        </nav>
-
-        {/* Work + Resources */}
-        <div className="ft-work rv d2">
-          <nav aria-label="Work">
-            <p className="ft-h" id="ft-cases">
-              Work
-            </p>
-            <LinkList
-              items={[...allCaseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name })), { href: "/case-studies", label: "All case studies" }]}
-            />
-          </nav>
-          <nav aria-label="Resources">
-            <p className="ft-h" id="ft-resources">
-              Resources
-            </p>
-            <LinkList items={[...posts.map((p) => ({ href: `/blog/${p.slug}`, label: p.shortTitle })), { href: "/blog", label: "All articles" }]} />
-          </nav>
-        </div>
-
-        {/* Contact */}
-        <section className="ft-hire rv d3" aria-labelledby="ft-talk">
-          <p className="ft-h" id="ft-talk">
-            Contact
-          </p>
-          <nav aria-label="Contact" style={{ marginBottom: 18 }}>
-            <LinkList items={contact} />
-          </nav>
-          <p className="ft-note">Replies within one working day.</p>
-          <HireButton source="footer" href="/contact" className="shine ft-cta" data-track="cta_click" data-track-location="footer">
-            Start a project
-          </HireButton>
-        </section>
-      </div>
-
       <div className="wrap">
+        <div className="ft-grid">
+          <div className="ft-brand">
+            <p className="ft-pos disp">Senior full stack developer building AI-powered SaaS for founders and agencies.</p>
+            <div className="ft-mailrow">
+              <a className="ft-mail" href={mailto} data-track="email_click" data-track-location="footer">
+                {SITE.email}
+              </a>
+              <span className="ft-copy">
+                <CopyEmail />
+              </span>
+            </div>
+            <HireButton source="footer" href="/contact" className="ft-cta" data-track="cta_click" data-track-location="footer">
+              Start a project
+            </HireButton>
+            <div className="ft-soc">
+              {socialLinks.map(({ label, href, aria, external: ext, track, Icon }) => (
+                <a key={label} href={href} aria-label={aria} data-track={track} data-track-location="footer" {...(ext ? external : {})}>
+                  <Icon size={20} />
+                </a>
+              ))}
+            </div>
+          </div>
+          {columns.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <p className="ft-h">{c.title}</p>
+              <LinkList items={c.items} />
+            </nav>
+          ))}
+        </div>
+
+        {/* The name spans the full width at every size. */}
+        <Link href="/#top" className="ft-name" aria-label="Zain Ul Hassan, home">
+          <svg viewBox="0 0 1000 134" aria-hidden="true">
+            <text className="disp" x="0" y="130" textLength="1000" lengthAdjust="spacingAndGlyphs">
+              Zain Ul Hassan
+            </text>
+          </svg>
+        </Link>
+
         <div className="ft-bar">
           <p className="ft-copyr">
             © 2026 Zain Ul Hassan. All rights reserved.
-            <span className="ft-dot" aria-hidden="true">
-              ·
-            </span>
             <Link className="ft-legal" href="/privacy-policy">
               Privacy Policy
             </Link>
           </p>
           <a className="ft-top" href="#top">
-            Back to top <span className="ft-arrow" aria-hidden="true">↑</span>
+            Back to top
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
           </a>
         </div>
       </div>

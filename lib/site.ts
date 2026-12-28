@@ -68,8 +68,11 @@ export const PRIVACY_UPDATED = "2026-11-05";
 /** Profiles for JSON-LD sameAs (YouTube only once it is set). */
 export const sameAs: string[] = [SITE.upwork, SITE.github, SITE.linkedin, ...(SITE.youtube ? [SITE.youtube] : [])];
 
-/** Portrait used in the About section and as the Person schema image. */
+/** Portrait used in the hire modal and as the Person schema image. */
 export const PHOTO = { src: "/ZUH.png", width: 1254, height: 1254 } as const;
+
+/** The same portrait with a transparent background, shown in the homepage About section. */
+export const HEADSHOT = { src: "/zain-headshot.webp", width: 1055, height: 1156 } as const;
 
 /**
  * Show real client testimonials (content/testimonials.ts) on the homepage and on case studies.

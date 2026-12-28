@@ -1,0 +1,55 @@
+/* Homepage About (components/About.tsx). */
+.ab{--ink:#0a0a0a;--mut:#565957;--line:#e6e7e6;--green:#0b5a43;padding:120px 0;background:#fff;color:var(--ink)}
+.ab h2{max-width:13ch;margin:0;font-size:clamp(2.75rem,7.2vw,6rem);font-weight:600;line-height:.95;letter-spacing:-.055em}
+.ab-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,7vw,96px);align-items:start;margin-top:80px}
+
+.ab-photo{position:sticky;top:112px;margin:0}
+/* cut-out portrait standing on a line; its width follows the screen height so photo and caption always fit */
+.ab-photo>div{border-bottom:2px solid var(--ink);overflow:hidden}
+.ab-photo img{display:block;width:min(100%,max(300px,(100vh - 230px)*.912));height:auto;margin:0 auto}
+.ab-photo figcaption{margin-top:20px;font-size:16px;line-height:1.45}
+.ab-photo strong{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ab-photo span{color:var(--mut)}
+
+.ab-story h3{margin:0;font-size:clamp(2rem,4vw,3.375rem);font-weight:600;line-height:1.04;letter-spacing:-.05em;text-wrap:balance}
+.ab-story>p:not(.ab-promise){max-width:58ch;margin:28px 0 0;font-size:19px;line-height:1.6;color:var(--mut);text-wrap:pretty}
+.ab-story>p+p:not(.ab-promise){margin-top:18px}
+.ab-story p a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ab-story dl{margin:64px 0 0}
+.ab-story dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 24px;padding:22px 0;border-top:1px solid var(--line)}
+.ab-story dl div:last-child{border-bottom:1px solid var(--line)}
+.ab-story dt{font-size:17px;line-height:1.45;color:var(--mut)}
+.ab-story dd{margin:0;font-size:19px;font-weight:600;line-height:1.35;letter-spacing:-.015em}
+.ab-promise{margin:72px 0 0;font-size:clamp(2.25rem,4.8vw,4rem);font-weight:600;line-height:1;letter-spacing:-.05em}
+.ab-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.ab-links a{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 30px;border:1px solid #8b8e8c;border-radius:99px;font-size:17px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s}
+.ab-links .ab-main{border-color:var(--ink);background:var(--ink);color:#fff}
+.ab a:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+.ab-links a:focus-visible{border-radius:99px}
+@media (hover:hover){
+  .ab-story p a:hover{color:var(--green)}
+  .ab-links a:hover{border-color:var(--ink);background:var(--ink);color:#fff}
+  .ab-links .ab-main:hover{background:#2f3230}
+}
+
+/* the portrait rises from behind the line as it scrolls in; browsers without scroll timelines simply show it */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .ab-grid{view-timeline:--about}
+    .ab-photo img{animation:abRise linear both;animation-timeline:--about;animation-range:entry 0% entry 65%}
+  }
+}
+@keyframes abRise{from{transform:translateY(45%)}to{transform:none}}
+
+@media (max-width:1023px){.ab{padding:88px 0}.ab-grid{margin-top:56px}}
+@media (max-width:767px){
+  .ab{padding:72px 0}
+  .ab-grid{grid-template-columns:minmax(0,1fr);gap:48px;margin-top:40px}
+  .ab-photo{position:static}
+  .ab-photo img{width:min(100%,460px)}
+  .ab-story>p:not(.ab-promise){font-size:17px}
+  .ab-story dl{margin-top:44px}
+  .ab-story dl div{grid-template-columns:1fr;padding:18px 0}
+  .ab-promise{margin-top:52px}
+  .ab-links a{flex:1 1 100%}
+}

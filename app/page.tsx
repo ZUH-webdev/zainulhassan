@@ -4,7 +4,6 @@ import Cta from "@/components/Cta";
 import GitHub from "@/components/github/GitHub";
 import Hero from "@/components/Hero";
 import JsonLd from "@/components/JsonLd";
-import LatestArticles from "@/components/LatestArticles";
 import ProcessCurve from "@/components/ProcessCurve";
 import Services from "@/components/Services";
 import Stack from "@/components/Stack";
@@ -24,6 +23,9 @@ export const metadata = buildMetadata({ title, absoluteTitle: title, description
 /** White browser chrome to match the landing page header. */
 export const viewport: Viewport = { themeColor: "#ffffff" };
 
+/**
+ * Order: promise, quick credibility, proof (work, then clients), the offer, how it runs, technical depth, the person, the ask.
+ */
 export default function Home() {
   return (
     <main>
@@ -31,14 +33,13 @@ export default function Home() {
       <Hero />
       <TechStrip />
       <Stats />
-      <Services />
       <Work />
-      <GitHub />
+      <Testimonials />
+      <Services />
       <ProcessCurve />
       <Stack />
-      <Testimonials />
+      <GitHub />
       <About />
-      <LatestArticles />
       <Cta />
     </main>
   );

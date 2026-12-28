@@ -34,7 +34,7 @@ export type ShowcaseProject = {
   image: ProjectImage;
   /**
    * `accent` identifies the project; `focus` is the CSS object-position used where the screenshot is cropped
-   * (the hero stage). The homepage gallery shows every screenshot uncropped.
+   * (the slider on phones). From 768px up the slider shows every screenshot uncropped.
    */
   accent: string;
   focus: string;

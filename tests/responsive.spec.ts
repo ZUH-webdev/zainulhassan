@@ -84,10 +84,11 @@ async function heroClipping(page: Page) {
       const maxB = window.innerWidth >= 768 ? 1 : 2;
       if (b > maxB) problems.push(`h1 line 2 should be at most ${maxB} row(s) at ${window.innerWidth}px, is ${b}`);
     }
-    // The console never pushes the page wider than the viewport.
-    const vis = document.querySelector<HTMLElement>(".hero-visual");
-    if (!vis) problems.push("hero visual missing");
-    else if (vis.getBoundingClientRect().right > window.innerWidth + 0.5) problems.push("hero visual extends past viewport");
+    // Everything in the hero stays inside the screen, and the track record never overlaps the offer.
+    const [offer, proof] = [".hero-copy > div", ".hero-proof"].map((q) => document.querySelector(q)!.getBoundingClientRect());
+    if (offer.right > window.innerWidth + 0.5 || proof.right > window.innerWidth + 0.5) problems.push("hero extends past viewport");
+    if (proof.top < offer.bottom && proof.left < offer.right) problems.push("hero track record overlaps the offer");
+    if (window.innerWidth >= 1100 && proof.left < offer.right) problems.push("hero track record should sit beside the offer");
     return problems;
   });
 }
@@ -166,7 +167,7 @@ for (const vp of viewports) {
         await page.waitForTimeout(300);
         expect(await page.evaluate(() => window.scrollY), "page must not scroll while menu is open").toBe(y0);
         await expect(menu.locator(".mlink")).toHaveCount(5);
-        await expect(menu.locator(".mserv-l a")).toHaveCount(7);
+        await expect(menu.locator('a[href^="/services/"]')).toHaveCount(0);
         await expect(menu.locator(".mcta")).toBeVisible();
         await expect(menu.locator(".msocl")).toHaveCount(4);
 
@@ -239,7 +240,7 @@ for (const vp of viewports) {
 /* Layout rules spot-checks                                            */
 /* ------------------------------------------------------------------ */
 test.describe("layout rules", () => {
-  test("phone: credibility layout, vertical process, 2x2 stats, stacked hero", async ({ browser }) => {
+  test("phone: credibility layout, vertical process, 2x2 stats", async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto("/", { waitUntil: "networkidle" });
@@ -247,19 +248,15 @@ test.describe("layout rules", () => {
       const proof = document.querySelector<HTMLElement>("#testimonials")!;
       const steps = [...document.querySelectorAll<HTMLElement>(".pc-step")].map((e) => e.getBoundingClientRect());
       const stats = [...document.querySelectorAll<HTMLElement>(".pn-i")].map((e) => e.getBoundingClientRect());
-      const ht = document.querySelector(".hero-copy")!.getBoundingClientRect();
-      const cw = document.querySelector(".hero-visual")!.getBoundingClientRect();
       return {
         proofFits: proof.scrollWidth <= proof.clientWidth && proof.querySelectorAll(".tm-facts li").length === 4,
         processVertical: steps.length === 4 && steps.every((s, i) => i === 0 || s.top > steps[i - 1].top),
         statsTwoByTwo: Math.abs(stats[0].top - stats[1].top) < 2 && stats[2].top > stats[0].top + 10,
-        heroStacked: cw.top >= ht.bottom,
       };
     });
     expect(r.proofFits).toBe(true);
     expect(r.processVertical).toBe(true);
     expect(r.statsTwoByTwo).toBe(true);
-    expect(r.heroStacked).toBe(true);
     await ctx.close();
   });
 

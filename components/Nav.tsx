@@ -13,10 +13,9 @@ const Arrow = () => (
 );
 
 /**
- * Site header. Spacious and transparent at the top of the page; compact and frosted once scrolled.
- * >=1024px: wordmark | five text links with a gliding lime line | "Hire me".
+ * Site header: a floating white capsule on every page (nav/nav-light.css, layered on nav/nav.css).
+ * >=1024px: wordmark | five text links | "Hire me".
  * <1024px: wordmark | menu trigger (MobileNav).
- * The landing page gets the white version of the same markup (nav/theme.ts, nav/nav-light.css).
  */
 export default function Nav() {
   return (
