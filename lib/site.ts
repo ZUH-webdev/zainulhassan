@@ -74,6 +74,11 @@ export const PHOTO = { src: "/ZUH.png", width: 1254, height: 1254 } as const;
 /**
  * Show real client testimonials (content/testimonials.ts) on the homepage and on case studies.
  * Keep false until every entry there is real and published with the client's permission.
- * While false, the homepage shows the "Track record" section instead.
  */
 export const SHOW_TESTIMONIALS = false;
+
+/**
+ * Show the unnamed Upwork reviews (content/testimonials.ts) on the homepage. Local preview only for now: set to true
+ * to publish them. Without any reviews the section shows the Upwork track record alone.
+ */
+export const SHOW_UPWORK_REVIEWS = process.env.NODE_ENV === "development";

@@ -244,34 +244,19 @@ test.describe("layout rules", () => {
     const page = await ctx.newPage();
     await page.goto("/", { waitUntil: "networkidle" });
     const r = await page.evaluate(() => {
-      const tg = document.querySelector<HTMLElement>(".tgrid");
-      const cs = tg ? getComputedStyle(tg) : null;
-      const proof = document.querySelector<HTMLElement>("#track-record");
-      const items = [...document.querySelectorAll<HTMLElement>(".titem")].map((e) => e.getBoundingClientRect());
+      const proof = document.querySelector<HTMLElement>("#testimonials")!;
       const steps = [...document.querySelectorAll<HTMLElement>(".pc-step")].map((e) => e.getBoundingClientRect());
       const stats = [...document.querySelectorAll<HTMLElement>(".pn-i")].map((e) => e.getBoundingClientRect());
       const ht = document.querySelector(".hero-copy")!.getBoundingClientRect();
       const cw = document.querySelector(".hero-visual")!.getBoundingClientRect();
       return {
-        testimonials: !!tg,
-        snap: cs?.scrollSnapType,
-        overflowX: cs?.overflowX,
-        cardRatio: items[0]?.width / window.innerWidth,
-        carouselScrolls: tg ? tg.scrollWidth > tg.clientWidth : false,
-        proofFits: proof ? proof.scrollWidth <= proof.clientWidth && proof.querySelectorAll("article").length === 4 : false,
+        proofFits: proof.scrollWidth <= proof.clientWidth && proof.querySelectorAll(".tm-facts li").length === 4,
         processVertical: steps.length === 4 && steps.every((s, i) => i === 0 || s.top > steps[i - 1].top),
         statsTwoByTwo: Math.abs(stats[0].top - stats[1].top) < 2 && stats[2].top > stats[0].top + 10,
         heroStacked: cw.top >= ht.bottom,
       };
     });
-    if (r.testimonials) {
-      expect(r.snap).toContain("x");
-      expect(r.overflowX).toBe("auto");
-      expect(r.cardRatio).toBeGreaterThan(0.8);
-      expect(r.carouselScrolls).toBe(true);
-    } else {
-      expect(r.proofFits).toBe(true);
-    }
+    expect(r.proofFits).toBe(true);
     expect(r.processVertical).toBe(true);
     expect(r.statsTwoByTwo).toBe(true);
     expect(r.heroStacked).toBe(true);
@@ -294,18 +279,8 @@ test.describe("layout rules", () => {
     expect(await cols(700, ".sv-list > li")).toBe(1);
     expect(await cols(820, ".sv-list > li")).toBe(1);
     expect(await cols(1440, ".sv-list > li")).toBe(1);
-    // Retain the testimonial checks if that optional content is enabled later.
-    const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
-    const page = await ctx.newPage();
-    await page.goto("/", { waitUntil: "networkidle" });
-    const trackRecord = (await page.locator("#track-record").count()) > 0;
-    await ctx.close();
-    if (trackRecord) {
-      expect(await cols(800, ".pr-composition > *")).toBe(2);
-      expect(await cols(1100, ".pr-composition > *")).toBe(2);
-    } else {
-      expect(await cols(800, ".titem")).toBe(2);
-      expect(await cols(1100, ".titem")).toBe(3);
-    }
+    expect(await cols(700, ".tm-facts li")).toBe(1);
+    expect(await cols(900, ".tm-facts li")).toBe(2);
+    expect(await cols(1440, ".tm-facts li")).toBe(4);
   });
 });

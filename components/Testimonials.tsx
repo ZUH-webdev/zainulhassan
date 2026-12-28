@@ -1,65 +1,74 @@
-import { testimonials } from "@/content/testimonials";
-import { SHOW_TESTIMONIALS, external } from "@/lib/site";
-import TrackRecord from "./track-record/TrackRecord";
+import { testimonials, upworkReviews } from "@/content/testimonials";
+import { external, SHOW_TESTIMONIALS, SHOW_UPWORK_REVIEWS, SITE } from "@/lib/site";
+import QuoteMotion from "./testimonials/QuoteMotion";
+import "./testimonials/testimonials.css";
 
-// Per-card reveal delay, bob phase and the --k offset of the first star
-const cards = [
-  { d: "", bob: "", k0: 0 },
-  { d: " d1", bob: " b-2", k0: 2 },
-  { d: " d2", bob: " b-3", k0: 4 },
-  { d: " d3", bob: "", k0: 6 },
+type Quote = { text: string; by: string; project?: { label: string; href: string } };
+
+const quotes: Quote[] = [
+  ...(SHOW_TESTIMONIALS ? testimonials.map((t) => ({ text: t.quote, by: `${t.name}, ${t.role}, ${t.company}`, project: t.project })) : []),
+  ...(SHOW_UPWORK_REVIEWS ? upworkReviews.map((text) => ({ text, by: "Client review on Upwork" })) : []),
 ];
 
-const Stars = ({ k0, label }: { k0: number; label?: string }) => (
-  <div role={label ? "img" : undefined} aria-label={label}>
-    {Array.from({ length: 5 }, (_, s) => (
-      <span key={s} className="star" style={{ "--k": k0 + s } as React.CSSProperties} aria-hidden={label ? true : undefined}>
-        ★
-      </span>
-    ))}
-  </div>
-);
+/** Every figure here can be checked on the public Upwork profile. */
+const FACTS = [
+  { value: "Top Rated", label: "on Upwork, earned through contracts with clients in Africa, the US and the MENA region" },
+  { value: "100%", label: "Job Success Score, protected by agreeing the scope in writing before I build" },
+  { value: "5 stars", label: "from the LeadsMind client, for a contract delivered in milestones with PDF progress reports" },
+  { value: "4+ years", label: "building SaaS products with Next.js, Supabase and the OpenAI and Claude APIs" },
+];
 
-function Reviews() {
+/** Homepage testimonials: client reviews whose words darken as they are read, then the facts behind them. */
+export default function Testimonials() {
   return (
-    <section className="wrap" style={{ paddingTop: 96, paddingBottom: 40 }}>
-      <div className="eyebrow rv">05 / Kind words</div>
-      <h2 className="h2 rv d1">What clients say</h2>
-      <div className="tgrid" role="region" aria-label="Client reviews" tabIndex={0}>
-        {testimonials.map((t, i) => {
-          const c = cards[i % cards.length];
-          return (
-            <div key={t.name + i} className={`titem rvp${c.d}`}>
-              <figure className={`tcard bob${c.bob}`} style={{ flex: 1, margin: 0 }}>
-                <div className="qmark" aria-hidden="true">
-                  &quot;
-                </div>
-                <Stars k0={c.k0} />
-                <blockquote style={{ margin: 0 }}>
-                  <p style={{ margin: 0, fontSize: 19, lineHeight: 1.5 }}>{t.quote}</p>
+    <section id="testimonials" className="tm" aria-labelledby="testimonials-title">
+      <div className="wrap">
+        <div className="tm-head">
+          <h2 id="testimonials-title" className="disp">
+            {quotes.length > 0 ? "What clients say." : "A track record you can check."}
+          </h2>
+          <a className="tm-link" href={SITE.upwork} {...external} data-track="upwork_click" data-track-location="testimonials">
+            See my Upwork profile
+            <span className="sr-only"> (opens in a new tab)</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17L17 7M8 7h9v9" />
+            </svg>
+          </a>
+        </div>
+        {quotes.length > 0 && (
+          <QuoteMotion>
+            {quotes.map((q) => (
+              <figure key={q.text} className="tm-q">
+                <blockquote>
+                  <p className="disp">
+                    {q.text.split(" ").map((w, i) => (
+                      <span key={i}>{w} </span>
+                    ))}
+                  </p>
                 </blockquote>
-                <figcaption style={{ color: "#9A9DA6", fontSize: 15, marginTop: "auto" }}>
-                  {t.name}, {t.role}
-                  <br />
-                  {t.company}
-                  {t.project && (
+                <figcaption>
+                  {q.by}
+                  {q.project && (
                     <>
-                      {" · "}
-                      <a className="alnk" href={t.project.href} {.../^https?:/.test(t.project.href) ? external : {}}>
-                        {t.project.label}
+                      {". "}
+                      <a href={q.project.href} {...(/^https?:/.test(q.project.href) ? external : {})}>
+                        {q.project.label}
                       </a>
                     </>
                   )}
                 </figcaption>
               </figure>
-            </div>
-          );
-        })}
+            ))}
+          </QuoteMotion>
+        )}
+        <ul className="tm-facts">
+          {FACTS.map((f) => (
+            <li key={f.value}>
+              <strong className="disp">{f.value}</strong> <span>{f.label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
-}
-
-export default function Testimonials() {
-  return SHOW_TESTIMONIALS && testimonials.length > 0 ? <Reviews /> : <TrackRecord />;
 }

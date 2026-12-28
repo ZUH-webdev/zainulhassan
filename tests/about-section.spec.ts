@@ -62,7 +62,7 @@ for (const width of [320, 390, 600, 768, 820, 1024, 1440]) {
     expect(await section.locator("img").evaluate(img => getComputedStyle(img).transform)).toBe("none");
     await expect(page.locator(".nav")).toBeAttached();
     await expect(page.locator(".bk-fab")).toBeAttached();
-    await expect(page.locator("#track-record")).toBeAttached();
+    await expect(page.locator("#testimonials")).toBeAttached();
     await expect(page.locator("#latest-articles")).toBeAttached();
   });
 }
