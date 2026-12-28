@@ -1,12 +1,11 @@
 import Link from "next/link";
-import CopyEmail from "@/components/CopyEmail";
 import HireButton from "@/components/hire/HireButton";
 import { BOOKING_LABEL, WHATSAPP_LABEL } from "@/components/ContactActions";
 import { socialLinks } from "@/components/social";
 import { posts } from "@/content/blog";
 import { allCaseStudies } from "@/content/case-studies";
 import { services } from "@/content/services";
-import { external, mailto, SITE } from "@/lib/site";
+import { external, SITE } from "@/lib/site";
 import "./footer/footer.css";
 
 /** Newest guides shown here; /blog lists them all. */
@@ -59,14 +58,6 @@ export default function Footer() {
         <div className="ft-grid">
           <div className="ft-brand">
             <p className="ft-pos disp">Senior full stack developer building AI-powered SaaS for founders and agencies.</p>
-            <div className="ft-mailrow">
-              <a className="ft-mail" href={mailto} data-track="email_click" data-track-location="footer">
-                {SITE.email}
-              </a>
-              <span className="ft-copy">
-                <CopyEmail />
-              </span>
-            </div>
             <HireButton source="footer" href="/contact" className="ft-cta" data-track="cta_click" data-track-location="footer">
               Start a project
             </HireButton>

@@ -37,7 +37,7 @@ export default function BookCallFab() {
       data-track-location="floating"
     >
       <span className="bk-fab-t bk-fab-long">Book a 30-min call</span>
-      <span className="bk-fab-t bk-fab-short">Book a call</span>
+      <span className="bk-fab-t bk-fab-short">{SITE.bookingShortLabel}</span>
       <span className="bk-fab-i" aria-hidden="true">
         <CalendarIcon size={18} />
       </span>

@@ -37,7 +37,8 @@ test("the landing page has no articles, and its links lead to the right places",
   const footer = page.locator(".ft");
   await expect(footer.getByRole("link", { name: /^Chat with .* on WhatsApp/ })).toHaveAttribute("href", SITE.whatsappUrl);
   await expect(footer.getByRole("link", { name: /Upwork/ })).toHaveAttribute("href", SITE.upwork);
-  await expect(footer.locator(`a.ft-mail[href^="mailto:${SITE.email}"]`)).toHaveText(SITE.email);
+  // The address itself is not written in the footer.
+  await expect(footer).not.toContainText(SITE.email);
   await cta.locator(".ct-main").click();
   await expect(page.getByRole("dialog", { name: "Tell me what you're building." })).toBeVisible({ timeout: 20_000 });
 });
