@@ -290,10 +290,10 @@ test.describe("layout rules", () => {
       await ctx.close();
       return n;
     };
-    expect(await cols(600, ".ec-grid > .ec-card")).toBe(1);
-    expect(await cols(700, ".ec-grid > .ec-card")).toBe(1);
-    expect(await cols(820, ".ec-grid > .ec-card")).toBe(2);
-    expect(await cols(1440, ".ec-grid > .ec-card")).toBe(2);
+    expect(await cols(600, ".sv-list > li")).toBe(1);
+    expect(await cols(700, ".sv-list > li")).toBe(1);
+    expect(await cols(820, ".sv-list > li")).toBe(1);
+    expect(await cols(1440, ".sv-list > li")).toBe(1);
     // Retain the testimonial checks if that optional content is enabled later.
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     const page = await ctx.newPage();

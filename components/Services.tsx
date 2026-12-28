@@ -1,55 +1,59 @@
 import Link from "next/link";
-import { serviceBySlug, services } from "@/content/services";
-import CapabilitiesReveal from "./services/CapabilitiesReveal";
-import { Dashboard, AiPipeline, Billing, Security, Frontend, Blueprint, Conversation } from "./services/ServiceVisuals";
+import HireButton from "@/components/hire/HireButton";
 import "./services/services.css";
 
-const capabilities = [
-  { slug: "ai-developer", title: "AI features that work", category: "Intelligence, integrated", body: "OpenAI and Claude integrations, RAG over your own content with pgvector, content generation and recommendation tools wired into your product.", kind: "ai", Visual: AiPipeline },
-  { slug: "payments-integration", title: "Payments and billing", category: "Built for business", body: "Stripe and Paystack subscriptions, webhooks and plan gating, including billing migrations on live products.", kind: "billing", Visual: Billing },
-  { slug: "supabase-developer", title: "Security audits", category: "Trust by design", body: "Row Level Security reviews, API route audits and remediation, so your customers' data stays theirs.", kind: "security", Visual: Security },
-  { slug: "nextjs-developer", title: "Polished front ends", category: "Every detail, considered", body: "Figma to code with React, Tailwind and shadcn/ui. Fast, accessible and consistent from the landing page to the dashboard.", kind: "frontend", Visual: Frontend },
-  { slug: "full-stack-developer", title: "Technical co-founder", category: "A partner in the product", body: "Architecture decisions, roadmap planning and hands-on building for founders who need a senior technical partner. I made the same calls as co-founder of Velocity.", kind: "partner", Visual: Blueprint },
+const items = [
+  { slug: "saas-mvp-development", title: "SaaS MVPs that launch", body: "Accounts, team workspaces, billing and a dashboard, live on your own domain and ready for paying customers." },
+  { slug: "ai-developer", title: "AI features that work", body: "OpenAI and Claude wired into your product, using your own data and respecting who is allowed to see it." },
+  { slug: "payments-integration", title: "Payments and billing", body: "Stripe and Paystack subscriptions, webhooks and plan limits, including moving a live product between providers." },
+  { slug: "supabase-developer", title: "Security audits", body: "Database access rules and API routes reviewed line by line, then fixed, so customer data stays private." },
+  { slug: "nextjs-developer", title: "Polished front ends", body: "Figma designs turned into fast, accessible React and Next.js, from the landing page to the dashboard." },
+  { slug: "full-stack-developer", title: "Technical co-founder", body: "Architecture, roadmap and hands-on building, on the MERN stack or Next.js, for founders without a tech lead." },
+  { slug: "ai-chatbot-development", title: "AI chatbots", body: "Answers drawn from your own documents, with the source shown and a clear handover when it doesn't know." },
 ];
 
-export function ServiceArrow() {
-  return <svg className="ec-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>;
-}
-
-function Explore({ title }: { title: string }) {
-  return <span className="ec-explore"><span>Explore service<span className="sr-only">: {title}</span></span><ServiceArrow /></span>;
-}
-
+/** Homepage services: seven full-width horizontal cards, each one a link to its service page. */
 export default function Services() {
-  const chatbot = serviceBySlug("ai-chatbot-development")!;
   return (
-    <CapabilitiesReveal>
+    <section id="services" className="sv" aria-labelledby="services-title">
       <div className="wrap">
-        <header className="ec-intro ec-reveal">
-          <div><div className="ec-kicker">01 / Capabilities</div><h2 id="capabilities-title">Engineering ideas<br />into <span>products.</span></h2></div>
-          <div className="ec-intro-aside"><div className="ec-status"><i /> From architecture to launch</div><p>From the first architecture decision to the final production deployment, I help turn ambitious ideas into scalable digital products.</p></div>
+        <header className="sv-head">
+          <h2 id="services-title" className="disp">
+            Everything your product needs, from one engineer.
+          </h2>
+          <p>Hire me for one part or for the whole build. Either way, the same person designs it, writes it and ships it.</p>
         </header>
-        <div className="ec-system-line"><span>One engineering partner. <strong>The complete product.</strong></span><span className="ec-system-index">07 connected capabilities <i /></span></div>
-        <Link href="/services/saas-mvp-development" className="ec-feature ec-reveal ec-service" aria-labelledby="ec-saas-title" aria-describedby="ec-saas-body">
-          <div className="ec-feature-copy"><div className="ec-meta"><span>01</span> THE FOUNDATION</div><h3 id="ec-saas-title">SaaS MVPs<br />that <em>launch.</em></h3><p id="ec-saas-body">Authentication, multi-tenant architecture, billing and dashboards. A production-ready first version, not a demo.</p><div className="ec-tags"><span>Authentication</span><span>Multi-tenancy</span><span>Billing</span><span>Dashboards</span></div><Explore title="SaaS MVPs that launch" /></div>
-          <div className="ec-feature-visual"><div className="ec-visual-caption"><span>PRODUCT WORKSPACE</span><span>ILLUSTRATIVE UI / SAMPLE DATA</span></div><Dashboard /><div className="ec-deploy"><span><i /> All systems connected</span><span>Ready for what&apos;s next <ServiceArrow /></span></div></div>
-        </Link>
-        <div className="ec-grid">
-          {capabilities.map(({ slug, title, category, body, kind, Visual }, index) => (
-            <Link key={slug} href={`/services/${slug}`} className={`ec-service ec-card ec-${kind} ec-reveal`} aria-labelledby={`ec-title-${slug}`} aria-describedby={`ec-desc-${slug}`}>
-              <div className="ec-meta"><span>{String(index + 2).padStart(2, "0")}</span>{category}</div>
-              <div className="ec-illustration" aria-hidden="true"><Visual /></div>
-              <div className="ec-card-copy"><h3 id={`ec-title-${slug}`}>{title}</h3><p id={`ec-desc-${slug}`}>{body}</p></div><Explore title={title} />
-            </Link>
+        <ul className="sv-list">
+          {items.map((it) => (
+            <li key={it.slug}>
+              <Link href={`/services/${it.slug}`} className="sv-card" aria-labelledby={`sv-t-${it.slug}`} aria-describedby={`sv-d-${it.slug}`}>
+                <h3 id={`sv-t-${it.slug}`} className="disp">
+                  {it.title}
+                </h3>
+                <p id={`sv-d-${it.slug}`}>{it.body}</p>
+                <span className="sv-arrow" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h13M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
-        <Link href={`/services/${chatbot.slug}`} className="ec-chat ec-service ec-reveal" aria-labelledby="ec-chat-title" aria-describedby="ec-chat-desc">
-          <div className="ec-chat-copy"><div className="ec-meta"><span>07</span> A CONVERSATION WITH YOUR KNOWLEDGE</div><h3 id="ec-chat-title">AI chatbot<br /><em>development.</em></h3><p id="ec-chat-desc">{chatbot.summary}</p><Explore title={chatbot.name} /></div>
-          <div className="ec-chat-visual" aria-hidden="true"><Conversation /></div>
-        </Link>
-        <footer className="ec-outro ec-reveal"><div><h3>Have something ambitious in mind?</h3><p>Let&apos;s turn your next idea into something real.</p></div><Link className="ec-contact" href="/contact">Start a conversation <ServiceArrow /></Link></footer>
-        <div className="ec-section-foot"><span>IDEA → SYSTEM → PRODUCT</span><Link href="/services">View all {services.length} services <ServiceArrow /></Link></div>
+        </ul>
+        <footer className="sv-foot">
+          <p>
+            <strong>Not sure which one you need?</strong> Tell me about the idea and I&apos;ll help you work it out.
+          </p>
+          <div className="sv-actions">
+            <HireButton source="services" className="sv-btn" href="/contact" data-track="cta_click" data-track-location="services">
+              Tell me about it
+            </HireButton>
+            <Link className="sv-all" href="/services">
+              See all services
+            </Link>
+          </div>
+        </footer>
       </div>
-    </CapabilitiesReveal>
+    </section>
   );
 }
