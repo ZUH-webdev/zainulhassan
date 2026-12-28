@@ -1,6 +1,6 @@
 /* =====================================================================
-   CONTACT FORM (dark on /contact and /hire), plus the modal's scroll lock and keyframes.
-   The modal itself, and the form's white version inside it, are in hire-modal.css.
+   CONTACT FORM (dark on /hire; form-light.css turns it white in the modal and on /contact), plus the modal's scroll lock and keyframes.
+   The modal itself is in hire-modal.css.
    Motion uses transform + opacity only; the global reduced-motion rule
    in globals.css turns every animation/transition off.
    ===================================================================== */
@@ -115,10 +115,6 @@ html.hire-open .nav{visibility:hidden}
 .cf-copy dl{margin:0;padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px}
 .cf-copy dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A9DA6}
 .cf-copy dd{margin:2px 0 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
-
-/* ---------- /contact page card ---------- */
-.cf-card{position:relative;overflow:hidden;background:#121418;border:1px solid #23262D;border-radius:28px;padding:clamp(24px,4vw,48px)}
-.cf-card .h2{margin-bottom:32px}
 
 /* ---------- focus ---------- */
 .hm-x:focus-visible,.cf-btn1:focus-visible,.cf-btn2:focus-visible,.cf-retry:focus-visible,.cf-copy summary:focus-visible,.cf-banner a:focus-visible{outline:2px solid var(--ac);outline-offset:3px}

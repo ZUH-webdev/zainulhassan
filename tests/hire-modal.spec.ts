@@ -82,8 +82,8 @@ test("an unsent message asks before closing, and a sent one thanks the visitor",
   await expect(modal).toBeHidden();
 });
 
-test("the contact page keeps its dark form", async ({ page }) => {
-  await page.goto("/contact");
+test("the hire page keeps its dark form", async ({ page }) => {
+  await page.goto("/hire");
   await expect(page.locator('.cf-page [name="name"]')).toHaveCSS("background-color", "rgb(14, 16, 19)");
   await expect(page.locator(".cf-page .cf-submit")).toHaveCSS("background-color", "rgb(212, 255, 63)");
 });

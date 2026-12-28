@@ -17,6 +17,7 @@ import {
 import { mailto, SITE } from "@/lib/site";
 import { track } from "@/lib/track";
 import "./hire.css";
+import "./form-light.css";
 
 /**
  * Project inquiry form. Used inside the hire modal and, server-rendered, on /contact.
@@ -188,6 +189,8 @@ const Arrow = () => (
 
 type Props = {
   variant: "modal" | "page";
+  /** Page only: the form sits on white, inside a wrapper with the class .lt (form-light.css). */
+  light?: boolean;
   /** Which button opened the form (sent with the lead). */
   source: string;
   /** Modal only: closes the modal. */
@@ -208,6 +211,7 @@ type Status = "idle" | "sending" | "success" | "error";
 
 export default function ContactForm({
   variant,
+  light = variant === "modal",
   source,
   onClose,
   onNavigate,
@@ -232,7 +236,7 @@ export default function ContactForm({
   const formRef = useRef<HTMLFormElement>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const successHeading = useRef<HTMLHeadingElement>(null);
-  const turnstile = useTurnstile(variant === "modal" ? "light" : "dark");
+  const turnstile = useTurnstile(light ? "light" : "dark");
 
   // Restore an unsent draft (after hydration, so the server-rendered /contact form matches),
   // then apply the service the opening button asked for: it reflects the visitor's latest choice.

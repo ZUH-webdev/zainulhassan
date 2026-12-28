@@ -1,6 +1,6 @@
 /* "Hire me" modal (HireDialog.tsx): a white panel with a black inset card, and the contact form in black on white.
-   Everything is scoped to .hm, so the same form on /contact and /hire keeps its dark look (hire.css). */
-.hm{--ac:#0a0a0a;--ink:#0a0a0a;--mut:#565957;--line:#e6e7e6;--edge:#c6c9c7;--green:#0b5a43;--bad:#b3261e;--ease:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:transparent;color:var(--ink);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.6;overflow:hidden}
+   The form's own white styles are in form-light.css, shared with /contact. */
+.hm{--ease:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:transparent;color:var(--ink);font-family:var(--font-dm-sans),'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.6;overflow:hidden}
 .hm[open]{display:flex;align-items:center;justify-content:center}
 .hm::backdrop{background:rgb(10 10 10/.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hm[open]::backdrop{animation:hmFade .35s ease both}
@@ -43,61 +43,18 @@
 
 /* ---------- form ---------- */
 .hm-body{--hp:44px;position:relative;min-width:0;padding:46px var(--hp) 0;overflow-y:auto;overscroll-behavior:contain}
-.hm .cf{--ac:#0a0a0a}
-.hm .cf-form{gap:28px}
 .hm .cf-row:first-child{padding-right:36px}
-.hm .cf-label{margin-bottom:10px;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
-.hm .cf-req{color:var(--mut)}
-.hm .cf-opt{padding:0;border:0;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut)}
-.hm .cf-in{height:56px;padding:0 18px;border-color:var(--edge);border-radius:16px;background:#fff;color:var(--ink);font-size:17px}
-.hm .cf-ta{height:auto;padding:16px 18px}
-.hm .cf-in::placeholder{color:#6d706e}
-@media (hover:hover){.hm .cf-in:hover{border-color:#8b8e8c}}
-.hm .cf-in:focus{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 0 0 5px rgb(10 10 10/.08)}
-.hm .cf-in[aria-invalid="true"]{border-color:var(--bad)}
-.hm .cf-in[aria-invalid="true"]:focus{box-shadow:0 0 0 1px var(--bad),0 0 0 5px rgb(179 38 30/.1)}
-.hm .cf-under{flex-wrap:wrap;gap:0 12px}
-.hm .shine::after{display:none}
-.hm .cf-count{font-family:inherit;font-size:14px;color:var(--mut)}
-.hm .cf-err{font-size:15px;color:var(--bad)}
-.hm .cf-chip{min-height:48px;padding:0 20px;border-color:var(--edge);background:#fff;color:var(--ink);font-size:16px}
-@media (hover:hover){.hm .cf-chipl:hover .cf-chip{border-color:var(--ink);color:var(--ink)}}
-.hm .cf-chip-in:checked+.cf-chip{border-color:var(--ink);background:var(--ink);color:#fff}
-.hm .cf-chip-in:checked+.cf-chip::before{background:#fff}
-.hm .cf-chip-in[data-invalid]:not(:checked)+.cf-chip{border-color:var(--bad)}
-.hm .cf-banner{border-color:#efc4c0;background:#fdf3f2;color:var(--ink)}
-.hm .cf-banner>svg{color:var(--bad)}
-.hm .cf-banner a{color:var(--ink);text-decoration-color:var(--bad)}
-.hm .cf-retry{border-color:var(--ink);color:var(--ink)}
 .hm .cf-actions{gap:12px;padding-top:28px;background:linear-gradient(rgb(255 255 255/0),#fff 24px)}
-.hm .cf-submit{min-height:60px;background:var(--ink);color:#fff;transition:background-color .25s}
-@media (hover:hover){.hm .cf-submit:hover,.hm .cf-btn1:hover{background:#2f3230}}
-.hm .cf-spin{border-color:rgb(255 255 255/.3);border-top-color:#fff}
-.hm .cf-nospam{font-size:14px;color:var(--mut)}
-.hm .cf-nospam a{color:var(--ink)}
 @media (min-width:900px){.hm .cf-talk{display:none}}
-.hm .cf-talk{margin:12px 0 28px;border:0;background:#f2f4f2}
-.hm .cf-talk-t{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
-.hm .cf-talk .ca-primary.ca-dark{background:var(--ink);color:#fff}
-.hm .cf-talk .ca-secondary.ca-dark{border-color:#8b8e8c;color:var(--ink)}
 
 /* ---------- sent, and the "close the form?" question ---------- */
-.hm .cf-btn1{background:var(--ink);color:#fff;transition:background-color .25s}
-.hm .cf-btn2{border-color:var(--edge);color:var(--ink)}
-.hm .cf-check circle{stroke:#d3d6d3}
-.hm .cf-sh{font-size:clamp(2rem,4vw,2.75rem);font-weight:600;line-height:1;letter-spacing:-.05em}
-.hm .cf-sp{color:var(--mut)}
-.hm .cf-sp strong{color:var(--ink)}
-.hm .cf-copy{border-color:var(--line);background:#fff}
-.hm .cf-copy summary{font-size:16px;color:var(--ink)}
-.hm .cf-copy dt{font-family:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--mut)}
 .hm-confirm{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:20px;background:rgb(10 10 10/.45);animation:hmFade .2s ease both}
 .hm-confirm-card{max-width:420px;padding:28px;border-radius:24px;background:#fff;animation:hmIn .28s var(--ease) both}
 .hm-confirm-card p{margin:0;font-size:17px;line-height:1.5}
 .hm-confirm-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .hm-confirm-btns>*{flex:1 1 140px}
 
-.hm :is(.hm-x,.cf-submit,.cf-btn1,.cf-btn2,.cf-retry,.cf-copy summary,.cf-banner a,.cf-nospam a,.cf-talk .ca-btn):focus-visible,.hm .cf-chip-in:focus-visible+.cf-chip{outline:2px solid var(--green);outline-offset:3px}
+.hm .hm-x:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .hm-talk .ca-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 /* ---------- phones and tablets: a sheet from the bottom ---------- */
