@@ -15,6 +15,8 @@ export default function DesktopLinks() {
   // Scroll-spy result, tagged with the path it was measured on so a route change never shows a stale section.
   const [spy, setSpy] = useState<{ path: string; id: string | null } | null>(null);
   const section = spy?.path === path ? spy.id : null;
+  // Escape hides the services panel until focus or the pointer leaves it.
+  const [dismissed, setDismissed] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   const line = useRef<HTMLSpanElement>(null);
 
@@ -121,7 +123,21 @@ export default function DesktopLinks() {
             );
           }
           return (
-            <li key={l.href} className="nl-dd" data-current={isCurrent ? "" : undefined}>
+            <li
+              key={l.href}
+              className="nl-dd"
+              data-current={isCurrent ? "" : undefined}
+              data-dismissed={dismissed ? "" : undefined}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape") return;
+                e.currentTarget.querySelector<HTMLElement>(".nl-i")?.focus();
+                setDismissed(true);
+              }}
+              onPointerLeave={() => setDismissed(false)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setDismissed(false);
+              }}
+            >
               {link}
               <div className="nmenu" aria-label="Services">
                 <div className="nmenu-grid">

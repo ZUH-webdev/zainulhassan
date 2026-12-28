@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, 
 import { createPortal } from "react-dom";
 import HireButton from "@/components/hire/HireButton";
 import { isUnder, NAV_CHATBOT, NAV_LINKS, NAV_SERVICES } from "@/components/nav/links";
+import { useNavTheme } from "@/components/nav/theme";
 import { socialLinks } from "@/components/social";
 import { external, mailto, SITE } from "@/lib/site";
 
@@ -23,6 +24,7 @@ const useIsClient = () => useSyncExternalStore(noopSubscribe, () => true, () => 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const theme = useNavTheme();
   const [lastPath, setLastPath] = useState(pathname);
   const isClient = useIsClient();
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -104,6 +106,7 @@ export default function MobileNav() {
       id="mobile-menu"
       ref={panelRef}
       className={`mm${open ? " open" : ""}`}
+      data-theme={theme}
       aria-hidden={!open}
       onClick={(e) => e.target === e.currentTarget && setOpen(false)}
     >
