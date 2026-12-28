@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { posts } from "@/content/blog";
-import { allCaseStudies } from "@/content/case-studies";
+import { allCaseStudies, unlistedCaseStudies } from "@/content/case-studies";
 import { services } from "@/content/services";
 import { absoluteUrl } from "@/lib/seo";
 import { PRIVACY_UPDATED, SITE_UPDATED } from "@/lib/site";
@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     })),
     { url: absoluteUrl("/case-studies"), lastModified: latestCase, changeFrequency: "monthly", priority: 0.7 },
-    ...allCaseStudies.map((c) => ({
+    ...[...allCaseStudies, ...unlistedCaseStudies].map((c) => ({
       url: absoluteUrl(`/case-studies/${c.slug}`),
       lastModified: c.dateModified,
       changeFrequency: "yearly" as const,

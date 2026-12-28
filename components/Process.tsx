@@ -1,4 +1,4 @@
-const defaultSteps = [
+export const defaultSteps = [
   {
     title: "Discovery call",
     body: "A short call about what you are building, who it is for and what already exists. Afterwards I send a written scope and estimate.",

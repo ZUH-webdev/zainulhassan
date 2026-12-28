@@ -4,7 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import PageCta from "@/components/PageCta";
 import PageHeader from "@/components/PageHeader";
 import Related from "@/components/Related";
-import { caseStudies } from "@/content/case-studies";
+import { listedCaseStudies } from "@/content/case-studies";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
 import { BIO, SITE, external, mailto } from "@/lib/site";
@@ -168,7 +168,7 @@ export default function AboutPage() {
         id="work"
         eyebrow="Work"
         title="Case studies"
-        items={caseStudies.map((c) => ({
+        items={listedCaseStudies.map((c) => ({
           href: `/case-studies/${c.slug}`,
           kicker: c.kicker,
           title: c.name,

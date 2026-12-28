@@ -29,8 +29,8 @@ describe("homepage hero", () => {
   it("shows shipped products only, each linked to its case study", () => {
     const tabs = root.querySelectorAll('[role="tab"]');
     const panels = root.querySelectorAll('[role="tabpanel"]');
-    expect(tabs).toHaveLength(4);
-    expect(panels).toHaveLength(4);
+    expect(tabs).toHaveLength(2);
+    expect(panels).toHaveLength(2);
     expect(tabs.filter((t) => t.getAttribute("aria-selected") === "true")).toHaveLength(1);
     panels.forEach((p) => {
       expect(p.textContent).not.toMatch(/concept/i);

@@ -3,7 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import PageCta from "@/components/PageCta";
 import PageHeader from "@/components/PageHeader";
 import Related from "@/components/Related";
-import { caseStudies } from "@/content/case-studies";
+import { listedCaseStudies } from "@/content/case-studies";
 import { AREA_NOTE, services } from "@/content/services";
 import { breadcrumbNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
@@ -79,7 +79,7 @@ export default function ServicesPage() {
         id="proof"
         eyebrow="Proof"
         title="Case studies"
-        items={caseStudies.map((c) => ({
+        items={listedCaseStudies.map((c) => ({
           href: `/case-studies/${c.slug}`,
           kicker: c.kicker,
           title: c.name,

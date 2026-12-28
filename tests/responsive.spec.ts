@@ -248,7 +248,7 @@ test.describe("layout rules", () => {
       const cs = tg ? getComputedStyle(tg) : null;
       const proof = document.querySelector<HTMLElement>("#track-record");
       const items = [...document.querySelectorAll<HTMLElement>(".titem")].map((e) => e.getBoundingClientRect());
-      const steps = [...document.querySelectorAll<HTMLElement>(".pstep")].map((e) => e.getBoundingClientRect());
+      const steps = [...document.querySelectorAll<HTMLElement>(".pc-step")].map((e) => e.getBoundingClientRect());
       const stats = [...document.querySelectorAll<HTMLElement>(".pn-i")].map((e) => e.getBoundingClientRect());
       const ht = document.querySelector(".hero-copy")!.getBoundingClientRect();
       const cw = document.querySelector(".hero-visual")!.getBoundingClientRect();
@@ -259,7 +259,7 @@ test.describe("layout rules", () => {
         cardRatio: items[0]?.width / window.innerWidth,
         carouselScrolls: tg ? tg.scrollWidth > tg.clientWidth : false,
         proofFits: proof ? proof.scrollWidth <= proof.clientWidth && proof.querySelectorAll("article").length === 4 : false,
-        processVertical: steps.every((s, i) => i === 0 || s.top > steps[i - 1].top),
+        processVertical: steps.length === 4 && steps.every((s, i) => i === 0 || s.top > steps[i - 1].top),
         statsTwoByTwo: Math.abs(stats[0].top - stats[1].top) < 2 && stats[2].top > stats[0].top + 10,
         heroStacked: cw.top >= ht.bottom,
       };

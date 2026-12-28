@@ -19,7 +19,7 @@ import "./hero/hero.css";
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /** Shipped products only: concept projects stay in the work gallery. Order = running order. */
-const STAGE = ["leadsmind", "velocity", "world-teachers-academy", "flutron"];
+const STAGE = ["leadsmind", "velocity"];
 
 const items: StageItem[] = STAGE.map((slug) => {
   const p = showcase.find((s) => s.slug === slug)!;

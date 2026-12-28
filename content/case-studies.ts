@@ -262,12 +262,24 @@ export const caseStudyBySlug = (slug: string) => caseStudies.find((c) => c.slug 
 /** Listing shape shared by every case study, whichever content file and layout renders it. */
 export type CaseStudyCard = { slug: string; name: string; kicker: string; summary: string; dateModified: string };
 
+const toCard = (c: CaseStudy): CaseStudyCard => ({ slug: c.slug, name: c.name, kicker: c.kicker, summary: c.summary, dateModified: c.dateModified });
+
+/** Kept online but left out of every project listing. */
+const UNLISTED = ["world-teachers-academy"];
+export const listedCaseStudies = caseStudies.filter((c) => !UNLISTED.includes(c.slug));
+
 /**
- * Every case study, all served under /case-studies/<slug>. This order drives the footer,
+ * Every listed case study, all served under /case-studies/<slug>. This order drives the footer,
  * the /case-studies hub and the previous/next links at the bottom of each case study.
  */
 export const allCaseStudies: CaseStudyCard[] = [
-  ...caseStudies.map((c) => ({ slug: c.slug, name: c.name, kicker: c.kicker, summary: c.summary, dateModified: c.dateModified })),
+  ...listedCaseStudies.map(toCard),
+  ...work.map((w) => ({ slug: w.slug, name: w.title, kicker: `${w.badge} · ${w.type}`, summary: w.pitch, dateModified: w.dateModified! })),
+];
+
+/** Pages that stay online and in the sitemap but appear in no project listing. */
+export const unlistedCaseStudies: CaseStudyCard[] = [
+  ...caseStudies.filter((c) => UNLISTED.includes(c.slug)).map(toCard),
   {
     slug: flutron.slug,
     name: flutron.client,
@@ -275,10 +287,10 @@ export const allCaseStudies: CaseStudyCard[] = [
     summary: flutron.cardBody,
     dateModified: flutron.dateModified,
   },
-  ...work.map((w) => ({ slug: w.slug, name: w.title, kicker: `${w.badge} · ${w.type}`, summary: w.pitch, dateModified: w.dateModified! })),
 ];
 
-export const caseStudyCard = (slug: string) => allCaseStudies.find((c) => c.slug === slug);
+/** Any case study by slug, listed or not (service pages and articles still cite unlisted ones). */
+export const caseStudyCard = (slug: string) => [...allCaseStudies, ...unlistedCaseStudies].find((c) => c.slug === slug);
 
 /** Previous and next case study in `allCaseStudies` order, wrapping around at the ends. */
 export function caseStudyNeighbours(slug: string) {

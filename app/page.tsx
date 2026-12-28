@@ -5,7 +5,7 @@ import GitHub from "@/components/github/GitHub";
 import Hero from "@/components/Hero";
 import JsonLd from "@/components/JsonLd";
 import LatestArticles from "@/components/LatestArticles";
-import Process from "@/components/Process";
+import ProcessCurve from "@/components/ProcessCurve";
 import Services from "@/components/Services";
 import Stack from "@/components/Stack";
 import Stats from "@/components/Stats";
@@ -34,7 +34,7 @@ export default function Home() {
       <Services />
       <Work />
       <GitHub />
-      <Process />
+      <ProcessCurve />
       <Stack />
       <Testimonials />
       <About />
