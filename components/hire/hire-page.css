@@ -33,26 +33,11 @@
 .pg .hi-other h2{font-size:clamp(2rem,3.8vw,3.125rem)}
 .hi-other .pg-ways{margin-top:0!important}
 
-/* questions */
-.hi-faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,6vw,88px);align-items:start;padding-bottom:128px}
-.hi-faq h2{position:sticky;top:124px}
-.hi-faq details{border-top:1px solid var(--line)}
-.hi-faq details:last-child{border-bottom:1px solid var(--line)}
-.hi-faq summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 0;cursor:pointer;list-style:none}
-.hi-faq summary::-webkit-details-marker{display:none}
-.hi-faq h3{font-size:1.25rem;font-weight:600;line-height:1.35;letter-spacing:-.02em}
-.hi-faq svg{flex:none}
-.hi-faq svg path{transform-origin:12px 12px;transition:transform .35s var(--ease)}
-.hi-faq details[open] svg path:last-child{transform:rotate(90deg)}
-.hi-faq details p{max-width:62ch;padding:0 48px 28px 0;font-size:17px;line-height:1.6;color:var(--mut)}
-.hi-faq summary:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
 
 @media (max-width:1023px){
   .hi-head{grid-template-columns:minmax(0,1fr) minmax(0,300px);column-gap:32px}
   .hi-form{padding:40px 36px}
   .hi-other{padding-top:88px;padding-bottom:88px}
-  .hi-faq{grid-template-columns:minmax(0,1fr);padding-bottom:96px}
-  .hi-faq h2{position:static}
 }
 @media (max-width:767px){
   .hi-head{grid-template-columns:minmax(0,1fr) minmax(0,44%);column-gap:12px;padding-top:16px}
@@ -63,8 +48,4 @@
   .hi-me{grid-row:4;margin-top:16px}
   .hi-form{margin:0 -8px;padding:24px 16px;border-radius:26px}
   .hi-other{padding-top:72px;padding-bottom:72px}
-  .hi-faq{padding-bottom:80px;gap:28px}
-  .hi-faq summary{padding:20px 0}
-  .hi-faq h3{font-size:1.125rem}
-  .hi-faq details p{padding-right:0;padding-bottom:22px}
 }

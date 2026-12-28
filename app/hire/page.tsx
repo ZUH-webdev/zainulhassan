@@ -2,6 +2,7 @@ import Image from "next/image";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ContactForm from "@/components/hire/ContactForm";
 import { LinkedinIcon, MailIcon, UpworkIcon } from "@/components/icons";
+import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import { breadcrumbNode, faqNode, graph, ids, webPageNode } from "@/lib/schema";
 import { absoluteUrl, buildMetadata } from "@/lib/seo";
@@ -107,25 +108,7 @@ export default function HirePage() {
         </ul>
       </section>
 
-      <section className="wrap hi-faq" aria-labelledby="faq-title">
-        <h2 id="faq-title" className="disp">
-          Before you send a brief.
-        </h2>
-        <div>
-          {FAQS.map((f) => (
-            <details key={f.q}>
-              <summary>
-                <h3>{f.q}</h3>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <path d="M5 12h14" />
-                  <path d="M12 5v14" />
-                </svg>
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Faq items={FAQS} title="Before you send a brief." />
     </main>
   );
 }
