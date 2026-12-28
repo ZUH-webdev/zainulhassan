@@ -2,19 +2,18 @@ import type { CSSProperties } from "react";
 import { BOOKING_LABEL } from "@/components/ContactActions";
 import HeroFx from "@/components/HeroFx";
 import HireButton from "@/components/hire/HireButton";
-import { SITE, external } from "@/lib/site";
+import { HERO_SOURCE, HERO_TABS } from "@/lib/hero-offers";
+import { SITE, TRUST, external } from "@/lib/site";
 import "./hero/hero.css";
 
 /**
  * Homepage hero, on white: the h1 across the full width, then the offer and the two ways to start
- * (left) beside the track record (right). Below 1100px everything stacks.
+ * (left) beside a card that asks what they need built; each answer opens the hire form with that choice filled in (right). Below 1100px everything stacks.
  *
  * Entrance: the h1 lines only move (no opacity), so the h1 paints on the first frame. Styles: hero/hero.css.
  */
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-
-const PROOF = ["Top Rated on Upwork", "100% Job Success", "4+ years shipping products"];
 
 export default function Hero() {
   return (
@@ -73,17 +72,34 @@ export default function Hero() {
             </p>
           </div>
 
-          <ul className="hero-proof hx" aria-label="Track record" style={d(420)}>
-            {PROOF.map((p) => (
-              <li key={p}>
-                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="12" fill="currentColor" />
-                  <path d="M7.2 12.4l3.2 3.2 6.4-6.8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {p}
-              </li>
-            ))}
-          </ul>
+          <div className="hero-ask hx" style={d(420)}>
+            <p id="hero-ask-title" className="disp ha-t">
+              What do you need built?
+            </p>
+            <ul aria-labelledby="hero-ask-title">
+              {HERO_TABS.map((t) => (
+                <li key={t.id}>
+                  <HireButton
+                    source={HERO_SOURCE}
+                    defaultService={t.service}
+                    heroChoice={t.label}
+                    data-track="cta_click"
+                    data-track-location={`hero_${t.id}`}
+                  >
+                    {t.label}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h13M13 6l6 6-6 6" />
+                    </svg>
+                  </HireButton>
+                </li>
+              ))}
+            </ul>
+            <p className="ha-f">
+              {TRUST.map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </p>
+          </div>
         </div>
       </div>
     </header>

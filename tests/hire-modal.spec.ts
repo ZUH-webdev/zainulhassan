@@ -87,3 +87,15 @@ test("the contact page keeps its dark form", async ({ page }) => {
   await expect(page.locator('.cf-page [name="name"]')).toHaveCSS("background-color", "rgb(14, 16, 19)");
   await expect(page.locator(".cf-page .cf-submit")).toHaveCSS("background-color", "rgb(212, 255, 63)");
 });
+
+test("each answer in the hero opens the form with that service chosen", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/", { waitUntil: "networkidle" });
+  const modal = page.locator("dialog.hm");
+  for (const [answer, service] of [["Launch a SaaS", "SaaS MVP"], ["Add an AI assistant", "AI features"], ["Automate my sales", "Something else"], ["Get paid online", "Payments and billing"]]) {
+    await page.locator(".hero-ask a", { hasText: answer }).click();
+    await expect(modal.locator('input[name="service"]:checked')).toHaveValue(service, { timeout: 20_000 });
+    await page.keyboard.press("Escape");
+    await expect(modal).toBeHidden();
+  }
+});

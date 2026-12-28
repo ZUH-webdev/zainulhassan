@@ -3,7 +3,8 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Hero from "@/components/Hero";
-import { SITE } from "@/lib/site";
+import { HERO_CHOICES } from "@/lib/hero-offers";
+import { SITE, TRUST } from "@/lib/site";
 
 const root = parse(renderToString(createElement(Hero)));
 
@@ -26,8 +27,11 @@ describe("homepage hero", () => {
     expect(book.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("shows the track record as a list, with no pictures", () => {
+  it("asks what the client needs, with every answer a link that works without JS, and no pictures", () => {
     expect(root.querySelectorAll('img, [role="tab"], a[href^="/case-studies"]')).toHaveLength(0);
-    expect(root.querySelectorAll(".hero-proof li").map((li) => li.textContent)).toEqual(["Top Rated on Upwork", "100% Job Success", "4+ years shipping products"]);
+    const answers = root.querySelectorAll(".hero-ask li a");
+    expect(answers.map((a) => a.textContent)).toEqual([...HERO_CHOICES]);
+    for (const a of answers) expect(a.getAttribute("href")).toBe("/contact");
+    expect(root.querySelectorAll(".ha-f span").map((s) => s.textContent)).toEqual([...TRUST]);
   });
 });

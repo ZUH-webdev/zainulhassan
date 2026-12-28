@@ -25,20 +25,25 @@
 @media (hover:hover) and (pointer:fine){.hero-btn-p:hover{background:#2a2c2b}.hero-btn-p:hover svg{transform:translateX(4px)}.hero-btn-s:hover{border-color:var(--h-ink)}}
 .hero-note{margin:12px 0 0;font-size:14px;color:var(--h-mut)}
 
-/* track record: ticked facts between hairlines */
-.hero-proof{margin:36px 0 0;padding:0;list-style:none;font-size:17px;font-weight:500;line-height:1.4}
-.hero-proof li{display:flex;align-items:center;gap:14px;padding:13px 0}
-.hero-proof li+li{border-top:1px solid var(--h-line)}
-.hero-proof svg{flex:none}
+/* the question: each answer opens the hire form with that choice filled in */
+.hero-ask{max-width:520px;margin-top:40px;padding:22px 12px 18px;border-radius:26px;background:var(--h-ink);color:#fff}
+.ha-t{margin:0 12px 10px;font-size:1.375rem;font-weight:600;line-height:1.2;letter-spacing:-.03em}
+.hero-ask ul{margin:0;padding:0;list-style:none}
+.hero-ask a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 12px;border-radius:14px;font-size:17px;font-weight:500;line-height:1.3;color:inherit;transition:background .2s,color .2s,padding .3s var(--h-ease)}
+.hero-ask li+li{border-top:1px solid #2a2c2b}
+.hero-ask svg{flex:none}
+.hero-ask a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.hero-ask a:hover{padding-left:18px;background:#fff;color:var(--h-ink)}}
+.ha-f{display:flex;flex-wrap:wrap;gap:2px 16px;margin:12px 12px 0;font-size:13px;line-height:1.5;color:#c9cbca}
 
 /* desktop: headline at the top of the first screen, offer and track record along its foot */
 @media (min-width:1100px){
-  .hero-in{min-height:min(calc(100svh - var(--nav-h)),820px);align-content:space-between;gap:72px;padding-top:28px;padding-bottom:88px}
-  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:72px;align-items:end}
+  .hero-in{min-height:min(calc(100svh - var(--nav-h)),820px);align-content:space-between;gap:40px;padding-top:28px;padding-bottom:56px}
+  .hero-copy{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:72px;align-items:end}
   .hero-sub{font-size:1.5rem;line-height:1.4;letter-spacing:-.015em}
   .hero-ctas{margin-top:36px}
   .hero-btn{height:64px;padding:0 32px;font-size:17px}
-  .hero-proof{margin:0;font-size:18px}
+  .hero-ask{margin:0}
 }
 @media (max-width:519px){.hero-ctas{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){.hero :is(.h1-w,.hx){animation:none!important}}

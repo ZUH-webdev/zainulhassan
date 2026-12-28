@@ -7,6 +7,7 @@ const GROUPS = [
   { job: "Database", tools: ["MongoDB", "PostgreSQL", "Supabase"] },
   { job: "AI", tools: ["OpenAI", "Claude"] },
   { job: "Payments", tools: ["Stripe", "Paystack"] },
+  { job: "Deployment", tools: ["Vercel", "AWS", "Netlify", "GitHub Actions"] },
 ];
 
 /** Technology strip under the hero: a quiet ruled band. The full stack has its own section (Stack). */

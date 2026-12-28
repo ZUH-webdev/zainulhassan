@@ -84,11 +84,11 @@ async function heroClipping(page: Page) {
       const maxB = window.innerWidth >= 768 ? 1 : 2;
       if (b > maxB) problems.push(`h1 line 2 should be at most ${maxB} row(s) at ${window.innerWidth}px, is ${b}`);
     }
-    // Everything in the hero stays inside the screen, and the track record never overlaps the offer.
-    const [offer, proof] = [".hero-copy > div", ".hero-proof"].map((q) => document.querySelector(q)!.getBoundingClientRect());
-    if (offer.right > window.innerWidth + 0.5 || proof.right > window.innerWidth + 0.5) problems.push("hero extends past viewport");
-    if (proof.top < offer.bottom && proof.left < offer.right) problems.push("hero track record overlaps the offer");
-    if (window.innerWidth >= 1100 && proof.left < offer.right) problems.push("hero track record should sit beside the offer");
+    // Everything in the hero stays inside the screen, and the question card never overlaps the offer.
+    const [offer, ask] = [".hero-copy > div", ".hero-ask"].map((q) => document.querySelector(q)!.getBoundingClientRect());
+    if (offer.right > window.innerWidth + 0.5 || ask.right > window.innerWidth + 0.5) problems.push("hero extends past viewport");
+    if (ask.top < offer.bottom && ask.left < offer.right) problems.push("hero question card overlaps the offer");
+    if (window.innerWidth >= 1100 && ask.left < offer.right) problems.push("hero question card should sit beside the offer");
     return problems;
   });
 }

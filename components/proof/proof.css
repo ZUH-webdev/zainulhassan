@@ -1,11 +1,12 @@
 /* Technology strip (components/TechStrip.tsx) and figures (components/Stats.tsx) on the white landing page. */
 .ts,.pn{background:#fff;color:#0a0a0a}
 
-/* strip: what each part of the product is built with */
-.ts-in{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:28px 24px;margin-top:0;margin-bottom:0}
+/* strip: what each part of the product is built with. The label is out of the flow, so each column is as wide as its
+   tools and they stay on one line; on phones every group is a ruled row, label left and tools right. */
+.ts-in{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:32px 24px;margin-top:0;margin-bottom:0}
 .ts-in::before{content:'';grid-column:1/-1;height:1px;background:#e6e7e6}
-.ts-g{display:flex;flex-wrap:wrap;gap:2px 14px;min-width:0}
-.ts-g dt{flex:0 0 100%;font-size:14px;line-height:1.5;color:#565957}
+.ts-g{position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px 14px;min-width:0;padding-top:27px}
+.ts-g dt{position:absolute;top:0;left:0;font-size:14px;line-height:1.5;color:#565957}
 .ts-g dd{margin:0;font-family:var(--font-bricolage),'Bricolage Grotesque',sans-serif;font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.025em}
 
 /* figures */
@@ -24,13 +25,15 @@
 @keyframes pnCount{from{--n:0}}
 
 @media (max-width:1023px){
-  .ts-in{grid-template-columns:1fr 1fr;justify-content:stretch}
+  .ts-in{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
   .pn-in{grid-template-columns:1fr 1fr;padding-top:80px;padding-bottom:88px}
 }
 @media (max-width:767px){
-  .ts-in{gap:24px 20px}
-  .ts-g{flex-direction:column}
-  .ts-g dt{flex-basis:auto}
+  .ts-in{grid-template-columns:minmax(0,1fr);gap:0}
+  .ts-g{flex-direction:row;padding:14px 0 14px 96px}
+  .ts-g+.ts-g{border-top:1px solid #e6e7e6}
+  .ts-g dt{top:16px}
+  .ts-g dd{font-size:17px}
   .pn-in{gap:40px 20px;padding-top:64px;padding-bottom:72px}
   .pn-l{font-size:15px}
 }
