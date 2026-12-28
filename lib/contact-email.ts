@@ -52,31 +52,35 @@ const dash = (v: string) => v || "Not given";
 const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 function row(label: string, valueHtml: string) {
-  return `<tr><td style="padding:10px 0;border-bottom:1px solid #23262D;color:#9A9DA6;font-size:13px;width:120px;vertical-align:top;font-family:${font}">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #23262D;color:#ECEAE4;font-size:15px;font-family:${font}">${valueHtml}</td></tr>`;
+  return `<tr><td style="padding:10px 0;border-bottom:1px solid #e6e7e6;color:#565957;font-size:13px;width:120px;vertical-align:top;font-family:${font}">${escapeHtml(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e6e7e6;color:#0a0a0a;font-size:15px;font-family:${font}">${valueHtml}</td></tr>`;
 }
 
+/** The mark and name from the site header, as text, so it shows even when a mail app blocks images. */
+const brand = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td width="34" height="34" align="center" style="width:34px;height:34px;border-radius:9px;background:#0a0a0a;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;line-height:34px">Z</td><td style="padding-left:11px;font-family:${font};font-size:17px;font-weight:600;letter-spacing:-.02em;color:#0a0a0a">${escapeHtml(SITE.name)}</td></tr></table>`;
+
 function shell(title: string, inner: string) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#0A0B0D"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0A0B0D;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#121418;border:1px solid #23262D;border-radius:20px"><tr><td style="padding:32px">${inner}</td></tr></table></td></tr></table></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head><body style="margin:0;padding:0;background:#f2f4f2"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f2;padding:32px 12px"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e6e7e6;border-radius:24px"><tr><td style="padding:36px 32px">${inner}</td></tr></table></td></tr></table></body></html>`;
 }
 
 export function inquiryHtml(d: ContactData, meta: LeadMeta) {
   const email = escapeHtml(d.email);
   const inner = `
-<p style="margin:0 0 6px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#D4FF3F">New project inquiry</p>
-<h1 style="margin:0 0 24px;font-family:${font};font-size:24px;line-height:1.25;color:#ECEAE4">${escapeHtml(d.service)} from ${escapeHtml(d.name)}</h1>
+${brand}
+<p style="margin:0 0 6px;font-family:${font};font-size:14px;color:#565957">New project inquiry</p>
+<h1 style="margin:0 0 24px;font-family:${font};font-size:28px;line-height:1.15;letter-spacing:-.03em;color:#0a0a0a">${escapeHtml(d.service)} from ${escapeHtml(d.name)}</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${row("Name", escapeHtml(d.name))}
-${row("Email", `<a href="mailto:${email}" style="color:#D4FF3F;text-decoration:none">${email}</a>`)}
+${row("Email", `<a href="mailto:${email}" style="color:#0a0a0a;text-decoration:underline">${email}</a>`)}
 ${row("Service", escapeHtml(d.service))}
 ${meta.heroChoice ? row("Chose in hero", escapeHtml(meta.heroChoice)) : ""}
 ${row("Budget", escapeHtml(dash(d.budget)))}
 ${row("Timeline", escapeHtml(dash(d.timeline)))}
 ${row("Company", escapeHtml(dash(d.company)))}
 </table>
-<p style="margin:24px 0 8px;color:#9A9DA6;font-size:13px;font-family:${font}">Message</p>
-<div style="background:#0E1013;border:1px solid #23262D;border-radius:14px;padding:18px;color:#ECEAE4;font-size:15px;line-height:1.6;font-family:${font}">${escapeMultiline(d.message)}</div>
-<p style="margin:24px 0 0"><a href="mailto:${email}?subject=${encodeURIComponent(`Re: ${d.service}`)}" style="display:inline-block;background:#D4FF3F;color:#0A0B0D;font-weight:600;font-family:${font};font-size:15px;padding:12px 22px;border-radius:999px;text-decoration:none">Reply to ${escapeHtml(d.name)}</a></p>
-<p style="margin:28px 0 0;color:#6B707B;font-size:12px;line-height:1.6;font-family:${font}">
+<p style="margin:24px 0 8px;color:#565957;font-size:13px;font-family:${font}">Message</p>
+<div style="background:#f2f4f2;border-radius:16px;padding:18px;color:#0a0a0a;font-size:15px;line-height:1.6;font-family:${font}">${escapeMultiline(d.message)}</div>
+<p style="margin:24px 0 0"><a href="mailto:${email}?subject=${encodeURIComponent(`Re: ${d.service}`)}" style="display:inline-block;background:#0a0a0a;color:#ffffff;font-weight:600;font-family:${font};font-size:16px;padding:15px 28px;border-radius:999px;text-decoration:none">Reply to ${escapeHtml(d.name)}</a></p>
+<p style="margin:28px 0 0;color:#565957;font-size:12px;line-height:1.6;font-family:${font}">
 Opened from: ${escapeHtml(meta.source)} on ${escapeHtml(meta.page)}<br>
 Received: ${escapeHtml(formatKarachi(meta.receivedAt))}${meta.country ? `<br>Country: ${escapeHtml(meta.country)}` : ""}${meta.userAgent ? `<br>User agent: ${escapeHtml(meta.userAgent)}` : ""}
 </p>`;
@@ -202,13 +206,13 @@ export function autoReplyText(d: ContactData, { replyPromise = AUTO_REPLY_PROMIS
 }
 
 const link = (href: string, label: string) =>
-  `<a href="${escapeHtml(href)}" style="color:#D4FF3F;text-decoration:none">${escapeHtml(label)}</a>`;
+  `<a href="${escapeHtml(href)}" style="color:#0a0a0a;text-decoration:underline">${escapeHtml(label)}</a>`;
 
 const heading = (text: string) =>
-  `<h2 style="margin:28px 0 12px;font-family:${font};font-size:17px;line-height:1.3;color:#ECEAE4">${escapeHtml(text)}</h2>`;
+  `<h2 style="margin:28px 0 12px;font-family:${font};font-size:17px;line-height:1.3;color:#0a0a0a">${escapeHtml(text)}</h2>`;
 
 const para = (html: string, margin: string) =>
-  `<p style="margin:${margin};color:#C9C7C1;font-size:15px;line-height:1.6;font-family:${font}">${html}</p>`;
+  `<p style="margin:${margin};color:#2e302f;font-size:15px;line-height:1.6;font-family:${font}">${html}</p>`;
 
 export function autoReplyHtml(d: ContactData, { replyPromise = AUTO_REPLY_PROMISE }: AutoReplyOptions = {}) {
   const first = firstName(d.name);
@@ -220,19 +224,19 @@ export function autoReplyHtml(d: ContactData, { replyPromise = AUTO_REPLY_PROMIS
     `${escapeHtml(BOOK_CALL_STEP.slice(0, -bookingPhrase.length))}${link(SITE.booking, bookingPhrase)}`,
   ].map(
     (step, i) =>
-      `<tr><td style="padding:6px 12px 6px 0;width:20px;vertical-align:top;font-family:'Courier New',monospace;font-size:14px;color:#D4FF3F">${i + 1}</td><td style="padding:6px 0;color:#C9C7C1;font-size:15px;line-height:1.5;font-family:${font}">${step}</td></tr>`,
+      `<tr><td style="padding:6px 12px 6px 0;width:20px;vertical-align:top;font-family:${font};font-size:15px;line-height:1.5;font-weight:600;color:#0a0a0a">${i + 1}</td><td style="padding:6px 0;color:#2e302f;font-size:15px;line-height:1.5;font-family:${font}">${step}</td></tr>`,
   ).join("\n");
   const work = recentWork()
     .map(
       (w) =>
-        `<tr><td style="padding:10px 0;border-bottom:1px solid #23262D;font-family:${font}"><a href="${escapeHtml(w.url)}" style="color:#D4FF3F;text-decoration:none;font-size:15px;font-weight:600">${escapeHtml(w.name)}</a><br><span style="color:#9A9DA6;font-size:13px;line-height:1.5">${escapeHtml(w.summary)}</span></td></tr>`,
+        `<tr><td style="padding:10px 0;border-bottom:1px solid #e6e7e6;font-family:${font}"><a href="${escapeHtml(w.url)}" style="color:#0a0a0a;text-decoration:underline;font-size:16px;font-weight:600">${escapeHtml(w.name)}</a><br><span style="color:#565957;font-size:13px;line-height:1.5">${escapeHtml(w.summary)}</span></td></tr>`,
     )
     .join("\n");
   const inner = `
-<p style="margin:0 0 20px;font-family:'Courier New',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#D4FF3F">${escapeHtml(SITE.name)}</p>
-<h1 style="margin:0 0 12px;font-family:${font};font-size:24px;line-height:1.25;color:#ECEAE4">${first ? `Hi ${escapeHtml(first)},` : "Hi,"}</h1>
+${brand}
+<h1 style="margin:0 0 12px;font-family:${font};font-size:28px;line-height:1.15;letter-spacing:-.03em;color:#0a0a0a">${first ? `Hi ${escapeHtml(first)},` : "Hi,"}</h1>
 ${para(`Thanks for reaching out. I've received your inquiry about ${escapeHtml(d.service)}.`, "0 0 20px")}
-<p style="margin:0 0 8px;color:#9A9DA6;font-size:13px;font-family:${font}">What you sent</p>
+<p style="margin:0 0 8px;color:#565957;font-size:13px;font-family:${font}">What you sent</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${fields}
 </table>
@@ -245,8 +249,8 @@ ${heading("Recent work")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${work}
 </table>
-<p style="margin:28px 0 0;color:#ECEAE4;font-size:15px;font-weight:600;font-family:${font}">${escapeHtml(SITE.name)}</p>
-<p style="margin:2px 0 8px;color:#9A9DA6;font-size:13px;font-family:${font}">${escapeHtml(SITE.jobTitle)}</p>
-<p style="margin:0;font-size:13px;font-family:${font};color:#6B707B">${link(SITE.url, siteHost())} &middot; ${link(SITE.booking, SITE.bookingLabel)} &middot; ${link(SITE.upwork, "Upwork")} &middot; ${link(SITE.linkedin, "LinkedIn")}</p>`;
+<p style="margin:28px 0 0;color:#0a0a0a;font-size:15px;font-weight:600;font-family:${font}">${escapeHtml(SITE.name)}</p>
+<p style="margin:2px 0 8px;color:#565957;font-size:13px;font-family:${font}">${escapeHtml(SITE.jobTitle)}</p>
+<p style="margin:0;font-size:13px;font-family:${font};color:#565957">${link(SITE.url, siteHost())} &middot; ${link(SITE.booking, SITE.bookingLabel)} &middot; ${link(SITE.upwork, "Upwork")} &middot; ${link(SITE.linkedin, "LinkedIn")}</p>`;
   return shell(autoReplySubject(d), inner);
 }

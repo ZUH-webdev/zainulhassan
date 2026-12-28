@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Senior Full Stack Developer building AI-powered SaaS applications.",
     start_url: "/",
     display: "standalone",
-    theme_color: "#0A0B0D",
-    background_color: "#0A0B0D",
+    theme_color: "#ffffff",
+    background_color: "#ffffff",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },

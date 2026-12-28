@@ -1,0 +1,14 @@
+/* The "page not found" and error pages. Ground, headings and buttons come from page.css (.pg). */
+.lo-head{padding-top:72px;padding-bottom:128px}
+.lo-head h1{max-width:12ch;margin-top:0}
+.lo-head p{max-width:48ch;margin-top:32px;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.5;color:#2e302f;text-wrap:pretty}
+.lo-head .pg-btns{margin-top:36px}
+.lo-head button{min-height:60px;padding:0 28px;border:1px solid var(--ink);border-radius:99px;background:var(--ink);color:#fff;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.pg.lo button:focus-visible{border-radius:99px}
+.lo-next{padding-bottom:112px}
+@media (max-width:767px){
+  .lo-head{padding-top:40px;padding-bottom:80px}
+  .lo-head p{margin-top:22px}
+  .lo-head button{width:100%}
+  .lo-next{padding-bottom:64px}
+}

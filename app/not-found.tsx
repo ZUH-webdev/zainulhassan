@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Related from "@/components/Related";
+import Row from "@/components/blog/Row";
 import { services } from "@/content/services";
+import "@/components/page/page.css";
+import "@/components/page/lost.css";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,32 +13,31 @@ export const metadata: Metadata = {
 /** Rendered with a real 404 status for unknown routes. */
 export default function NotFound() {
   return (
-    <main>
-      <header style={{ position: "relative" }}>
-        <div className="grid" aria-hidden="true"></div>
-        <div className="wrap" style={{ position: "relative", paddingTop: 96, paddingBottom: 24 }}>
-          <div className="eyebrow">404</div>
-          <h1 className="ph1">This page does not exist</h1>
-          <p className="lead">
-            The link may be old or mistyped. Try one of these: <Link className="tl" href="/services">services</Link>,{" "}
-            <Link className="tl" href="/case-studies">case studies</Link>, the <Link className="tl" href="/blog">blog</Link> or
-            the <Link className="tl" href="/contact">contact page</Link>.
-          </p>
+    <main className="pg lo">
+      <header className="wrap lo-head">
+        <h1 className="disp">This page does not exist.</h1>
+        <p>The link may be old or mistyped. One of these may be what you were looking for.</p>
+        <div className="pg-btns">
+          <Link className="pg-main" href="/">
+            Go to the home page
+          </Link>
+          <Link href="/case-studies">Case studies</Link>
+          <Link href="/blog">Blog</Link>
+          <Link href="/contact">Contact</Link>
         </div>
       </header>
-      <Related
-        id="nf-services"
-        eyebrow="Services"
-        title="Start with a service"
-        items={services.slice(0, 3).map((s) => ({
-          href: `/services/${s.slug}`,
-          kicker: s.eyebrow,
-          title: s.h1.replace(/:.*/, ""),
-          text: s.summary,
-          cta: "See the service",
-        }))}
-      />
-      <div style={{ height: 96 }} />
+      <section className="wrap lo-next" aria-labelledby="nf-services">
+        <h2 id="nf-services" className="disp">
+          Or start with a service.
+        </h2>
+        <ul className="bl-list">
+          {services.slice(0, 3).map((s) => (
+            <li key={s.slug}>
+              <Row href={`/services/${s.slug}`} note="Service" title={s.name} text={s.summary} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
