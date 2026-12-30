@@ -58,7 +58,7 @@ export const projectImages = {
   kova: { src: "/projects/kova.webp", width: 1600, height: 1213, alt: "Kova CRM dashboard with open pipeline, monthly revenue, outstanding invoices and suggestions from the Ivy assistant" },
   leadsmind: { src: "/projects/leadsmind.webp", width: 1672, height: 941, alt: "LeadsMind course platform and CRM dashboard presented on a laptop and tablet" },
   mylivetools: { src: "/projects/mylivetools.webp", width: 2880, height: 2160, alt: "MyLiveTools homepage with tool search, the headline Any small task. Done live. and cards for popular tools" },
-  velocity: { src: "/projects/velocity.webp", width: 1448, height: 1086, alt: "Velocity missed-call recovery website and laptop product presentation" },
+  velocity: { src: "/projects/velocity.webp", width: 1918, height: 1023, alt: "Velocity homepage with the headline Every missed call costs you. and a live feed following a dropped call to a booked appointment" },
   sentinel: { src: "/projects/sentinel.webp", width: 1536, height: 1024, alt: "Sentinel security scan report with severity-ranked findings" },
   pulse: { src: "/projects/pulse.webp", width: 1536, height: 1024, alt: "Pulse customer feedback widget shown on desktop and mobile storefront interfaces" },
 } satisfies Record<string, ProjectImage>;
@@ -166,7 +166,7 @@ export const showcase: ShowcaseProject[] = [
     tags: ["Next.js", "Node.js", "Twilio", "Resend"],
     image: projectImages.velocity,
     accent: "#4fe3c1",
-    focus: "50% 50%",
+    focus: "0% 50%",
     href: `/case-studies/${velocity.slug}`,
     facts: ["Co-founder", "Missed call → AI follow-up → booked", "Live product"],
     anchor: "Velocity case study",
