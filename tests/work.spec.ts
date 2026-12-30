@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["sentinel", "pulse", "leadsmind", "velocity"];
+const slugs = ["kova", "sentinel", "pulse", "leadsmind", "mylivetools", "velocity"];
 
 test("every project keeps a working case study link and a real screenshot", async ({ page, request }) => {
   const errors: string[] = [];
@@ -13,10 +13,10 @@ test("every project keeps a working case study link and a real screenshot", asyn
   await expect(section.locator(".wk-p:not([data-clone]) .wk-shot img")).toHaveCount(slugs.length);
   // The homepage never sends visitors to the products' own sites; only to the case studies.
   await expect(section.locator('a[target="_blank"]')).toHaveCount(0);
-  await links.first().focus();
+  await links.nth(1).focus();
   await page.keyboard.press("Tab");
-  await expect(links.nth(1)).toBeFocused();
-  expect(await links.nth(1).evaluate((node) => getComputedStyle(node, "::after").outlineStyle)).toBe("solid");
+  await expect(links.nth(2)).toBeFocused();
+  expect(await links.nth(2).evaluate((node) => getComputedStyle(node, "::after").outlineStyle)).toBe("solid");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/case-studies\/pulse$/, { timeout: 15_000 });
   expect(errors).toEqual([]);
@@ -80,18 +80,18 @@ test("the slider moves right to left by itself, loops, and can be paused", async
   await page.mouse.move(2, 2);
   const left = () => track.evaluate((n) => Math.round(n.scrollLeft));
   const seen: number[] = [];
-  for (let n = 0; n < 5; n++) {
+  for (let n = 0; n < slugs.length + 1; n++) {
     const before = await left();
     await expect.poll(left, { timeout: 9000 }).not.toBe(before);
     // Always travels forwards; the unseen step back at the join is the only decrease.
     await page.waitForTimeout(1300);
     seen.push(await left());
   }
+  const last = slugs.length - 1;
   expect(seen[0]).toBeGreaterThan(0);
-  expect(seen[1]).toBeGreaterThan(seen[0]);
-  expect(seen[2]).toBeGreaterThan(seen[1]);
-  expect(seen[3]).toBeLessThan(3);
-  expect(seen[4]).toBe(seen[0]);
+  for (let n = 1; n < last; n++) expect(seen[n]).toBeGreaterThan(seen[n - 1]);
+  expect(seen[last]).toBeLessThan(3);
+  expect(seen[last + 1]).toBe(seen[0]);
   await page.getByRole("button", { name: "Pause the slider" }).click();
   await page.mouse.move(2, 2);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
@@ -106,19 +106,19 @@ test("dragging with the mouse slides the row without opening a project", async (
   const track = page.locator(".wk-track");
   await track.scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  const box = (await page.locator("#work-sentinel .wk-shot").boundingBox())!;
+  const box = (await page.locator("#work-kova .wk-shot").boundingBox())!;
   const y = Math.min(box.y + 150, 850);
   await page.mouse.move(box.x + 700, y);
   await page.mouse.down();
   await page.mouse.move(box.x + 300, y, { steps: 12 });
   await page.mouse.up();
   await page.waitForTimeout(1500);
-  const x = (await page.locator("#work-pulse .wk-shot").boundingBox())!.x;
+  const x = (await page.locator("#work-sentinel .wk-shot").boundingBox())!.x;
   expect(Math.abs(x - box.x)).toBeLessThan(3);
   await expect(page).toHaveURL(/\/$/);
   // A plain click still opens the project.
   await page.mouse.click(x + 200, y);
-  await expect(page).toHaveURL(/\/case-studies\/pulse$/, { timeout: 15_000 });
+  await expect(page).toHaveURL(/\/case-studies\/sentinel$/, { timeout: 15_000 });
 });
 
 test("clicking a screenshot opens its case study, with or without JavaScript", async ({ browser }) => {
