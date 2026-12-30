@@ -10,7 +10,7 @@ import "@/components/page/page.css";
 const path = "/case-studies";
 const title = "Case Studies: SaaS and AI Projects Shipped";
 const description =
-  "SaaS and AI case studies: a CRM for small teams, a CRM and LMS platform for African businesses, an AI missed-call assistant and two concept products.";
+  "SaaS and AI case studies: two CRM platforms, 80 free browser tools, an AI missed-call assistant and two concept products for security and feedback.";
 const crumbs = [
   { name: "Home", path: "/" },
   { name: "Case studies", path },
@@ -37,8 +37,8 @@ export default function CaseStudiesPage() {
           <Breadcrumbs items={crumbs} />
           <h1 className="disp">Case Studies: SaaS and AI Products I Built and Shipped</h1>
           <p>
-            Kova, LeadsMind and Velocity are real products I built and shipped. Sentinel and Pulse are concept projects that show how I approach a product
-            from scratch. Each case study covers the problem, the features and the technical decisions.
+            Kova, LeadsMind, MyLiveTools and Velocity are real products I built and shipped. Sentinel and Pulse are concept projects that show how I approach
+            a product from scratch. Each case study covers the problem, the features and the technical decisions.
           </p>
         </header>
         <ul className="wrap wp-list">

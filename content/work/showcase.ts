@@ -1,6 +1,7 @@
 import { caseStudyBySlug } from "@/content/case-studies";
 import { kova } from "./kova";
 import { leadsmind } from "./leadsmind";
+import { mylivetools } from "./mylivetools";
 import { pulse } from "./pulse";
 import { sentinel } from "./sentinel";
 
@@ -56,6 +57,7 @@ export const ownershipLabel = (o: Ownership) => labels[o];
 export const projectImages = {
   kova: { src: "/projects/kova.webp", width: 1600, height: 1213, alt: "Kova CRM dashboard with open pipeline, monthly revenue, outstanding invoices and suggestions from the Ivy assistant" },
   leadsmind: { src: "/projects/leadsmind.webp", width: 1672, height: 941, alt: "LeadsMind course platform and CRM dashboard presented on a laptop and tablet" },
+  mylivetools: { src: "/projects/mylivetools.webp", width: 2880, height: 2160, alt: "MyLiveTools homepage with tool search, the headline Any small task. Done live. and cards for popular tools" },
   velocity: { src: "/projects/velocity.webp", width: 1448, height: 1086, alt: "Velocity missed-call recovery website and laptop product presentation" },
   sentinel: { src: "/projects/sentinel.webp", width: 1536, height: 1024, alt: "Sentinel security scan report with severity-ranked findings" },
   pulse: { src: "/projects/pulse.webp", width: 1536, height: 1024, alt: "Pulse customer feedback widget shown on desktop and mobile storefront interfaces" },
@@ -136,6 +138,22 @@ export const showcase: ShowcaseProject[] = [
     href: `/case-studies/${leadsmind.slug}`,
     facts: ["Multi-tenant architecture", "LENA AI assistant", "Stripe to Paystack migration"],
     anchor: "LeadsMind CRM and LMS case study",
+  },
+  {
+    slug: mylivetools.slug,
+    title: mylivetools.name,
+    category: "OWN PRODUCT · BROWSER-BASED TOOLS",
+    ownership: "own",
+    role: "Product, design, development and content (solo)",
+    description:
+      "Every small task, done live: 80 free online tools that run in the browser, including a full PDF editor, with no sign-up.",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "pdf.js", "pdf-lib"],
+    image: projectImages.mylivetools,
+    accent: "#c6f432",
+    focus: "50% 0%",
+    href: `/case-studies/${mylivetools.slug}`,
+    facts: ["80 tools in 8 categories", "Browser-based PDF editor", "76 tools run fully locally"],
+    anchor: "MyLiveTools case study",
   },
   {
     slug: velocity.slug,
