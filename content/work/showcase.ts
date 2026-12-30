@@ -1,4 +1,5 @@
 import { caseStudyBySlug } from "@/content/case-studies";
+import { kova } from "./kova";
 import { leadsmind } from "./leadsmind";
 import { pulse } from "./pulse";
 import { sentinel } from "./sentinel";
@@ -53,6 +54,7 @@ export const ownershipLabel = (o: Ownership) => labels[o];
  * Actual supplied screenshots, with intrinsic dimensions to reserve their layout space.
  */
 export const projectImages = {
+  kova: { src: "/projects/kova.webp", width: 1600, height: 1213, alt: "Kova CRM dashboard with open pipeline, monthly revenue, outstanding invoices and suggestions from the Ivy assistant" },
   leadsmind: { src: "/projects/leadsmind.webp", width: 1672, height: 941, alt: "LeadsMind course platform and CRM dashboard presented on a laptop and tablet" },
   velocity: { src: "/projects/velocity.webp", width: 1448, height: 1086, alt: "Velocity missed-call recovery website and laptop product presentation" },
   sentinel: { src: "/projects/sentinel.webp", width: 1536, height: 1024, alt: "Sentinel security scan report with severity-ranked findings" },
@@ -73,6 +75,22 @@ export const unlistedImages = {
 const velocity = caseStudyBySlug("velocity")!;
 
 export const showcase: ShowcaseProject[] = [
+  {
+    slug: kova.slug,
+    title: kova.name,
+    category: "OWN PRODUCT · MULTI-TENANT CRM SAAS",
+    ownership: "own",
+    role: "Full-stack developer",
+    description:
+      "The calm CRM for small teams: clients, deals, quotes, invoices, projects and client communication in one place, with a built-in AI assistant.",
+    tags: ["Next.js", "Supabase", "Inngest", "OpenAI", "Stripe"],
+    image: projectImages.kova,
+    accent: "#16a34a",
+    focus: "50% 0%",
+    href: `/case-studies/${kova.slug}`,
+    facts: ["Public beta", "Passwordless client portal", "Ivy AI assistant"],
+    anchor: "Kova CRM case study",
+  },
   {
     slug: sentinel.slug,
     title: sentinel.title,

@@ -1,6 +1,7 @@
 import type { Section } from "@/content/blocks";
 import { work } from "@/content/work";
 import { flutron } from "@/content/work/flutron";
+import { kova } from "@/content/work/kova";
 import { leadsmind } from "@/content/work/leadsmind";
 
 export type CaseStudy = {
@@ -255,6 +256,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
   },
+  kova,
 ];
 
 export const caseStudyBySlug = (slug: string) => caseStudies.find((c) => c.slug === slug);
