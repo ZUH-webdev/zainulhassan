@@ -44,7 +44,7 @@ export default function FlutronCaseStudy() {
             "@id": `${url}#article`,
             headline: s.title,
             description: s.metaDescription,
-            ...(s.hero ? { image: absoluteUrl(s.hero.src) } : {}),
+            image: absoluteUrl(s.hero?.src ?? `${path}/opengraph-image`),
             datePublished: s.datePublished,
             dateModified: s.dateModified,
             author: { "@id": ids.person },

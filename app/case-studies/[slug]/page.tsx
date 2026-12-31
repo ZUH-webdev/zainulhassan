@@ -61,6 +61,7 @@ export default async function CaseStudyPage({ params }: Props) {
               "@id": `${absoluteUrl(path)}#work`,
               name: w.title,
               description: w.pitch,
+              image: absoluteUrl(`${path}/opengraph-image/og`),
               creator: { "@id": ids.person },
               mainEntityOfPage: { "@id": `${absoluteUrl(path)}#webpage` },
               keywords: w.stack.join(", "),

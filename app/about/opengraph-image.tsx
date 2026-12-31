@@ -5,5 +5,5 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default function Image() {
-  return ogImage({ eyebrow: "About", title: "About Zain Ul Hassan, Senior Full Stack Developer" });
+  return ogImage({ eyebrow: "About", title: "About Zain Ul Hassan, Senior Full Stack Developer", image: "portrait" });
 }

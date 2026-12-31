@@ -14,7 +14,7 @@ import "@/components/contact/contact.css";
 const path = "/contact";
 const title = "Contact: Hire Me for Your SaaS or AI Build";
 const description =
-  "Hire Zain Ul Hassan for your SaaS or AI product. Email me or hire me on Upwork; I reply within one working day with next steps and an honest estimate.";
+  "Contact Zain Ul Hassan about your SaaS or AI product. Send a short brief or book a free 30-minute call; I reply within one working day.";
 const crumbs = [
   { name: "Home", path: "/" },
   { name: "Contact", path },

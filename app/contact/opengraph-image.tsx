@@ -5,5 +5,5 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default function Image() {
-  return ogImage({ eyebrow: "Contact", title: "Hire Zain Ul Hassan for Your SaaS or AI Product" });
+  return ogImage({ eyebrow: "Contact", title: "Hire Zain Ul Hassan for Your SaaS or AI Product", image: "portrait" });
 }

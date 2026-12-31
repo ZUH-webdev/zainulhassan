@@ -7,7 +7,7 @@ import ModalProvider from "@/components/hire/ModalProvider";
 import Nav from "@/components/Nav";
 import BookCallFab from "@/components/BookCallFab";
 import { BRAND } from "@/lib/seo";
-import { SITE, isIndexable } from "@/lib/site";
+import { BIO, SITE, isIndexable } from "@/lib/site";
 import "./globals.css";
 
 // All fonts are self-hosted (latin subset downloaded from Google Fonts). Fetching them via
@@ -52,7 +52,9 @@ const verification: Metadata["verification"] = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: BRAND, template: `%s | ${BRAND}` },
+  description: BIO,
   applicationName: BRAND,
+  appleWebApp: { title: BRAND },
   authors: [{ name: SITE.name, url: `${SITE.url}/about` }],
   creator: SITE.name,
   publisher: SITE.name,
