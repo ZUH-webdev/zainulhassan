@@ -15,7 +15,7 @@ import "@/components/about/about-page.css";
 const path = "/about";
 const title = "About Me: Senior Full Stack Developer";
 const description =
-  "Zain Ul Hassan is a senior full stack developer from Pakistan, building AI-powered SaaS with Next.js and Supabase. Top Rated on Upwork, 100% JSS.";
+  "Zain Ul Hassan is a senior full stack developer from Pakistan, building AI-powered SaaS with Next.js and Supabase. Top Rated on Upwork.";
 const crumbs = [
   { name: "Home", path: "/" },
   { name: "About", path },

@@ -61,6 +61,8 @@ export const professionalServiceNode = (): Node => ({
   name: "Zain Ul Hassan, AI SaaS Developer",
   url: absoluteUrl("/"),
   description: BIO,
+  logo: absoluteUrl("/icons/icon-512.png"),
+  image: absoluteUrl("/opengraph-image"),
   areaServed: AREA_SERVED,
   provider: { "@id": ids.person },
   serviceType: [

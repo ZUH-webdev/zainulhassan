@@ -12,9 +12,10 @@ function card(slug: string) {
 
 /** One image per case study, with alt text naming that project (the URL becomes .../opengraph-image/og). */
 export function generateImageMetadata({ params }: { params: { slug: string } }) {
-  return [{ id: "og", alt: `Title card reading "${card(params.slug).title}"`, size: ogSize, contentType: ogContentType }];
+  return [{ id: "og", alt: `Title card reading "${card(params.slug).title}", with a picture of the project`, size: ogSize, contentType: ogContentType }];
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  return ogImage(card((await params).slug));
+  const { slug } = await params;
+  return ogImage({ ...card(slug), image: slug });
 }

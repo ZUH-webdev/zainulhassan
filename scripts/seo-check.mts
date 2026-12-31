@@ -147,7 +147,10 @@ for (const [route, html] of [...pages.entries()].sort()) {
   // Open Graph + Twitter
   for (const p of ["og:title", "og:description", "og:url", "og:image", "og:type", "og:site_name"])
     if (!meta("property", p)) err(`missing ${p}`);
-  for (const n of ["twitter:card", "twitter:title", "twitter:description"]) if (!meta("name", n)) err(`missing ${n}`);
+  for (const n of ["twitter:card", "twitter:title", "twitter:description", "twitter:image"]) if (!meta("name", n)) err(`missing ${n}`);
+
+  // Icons
+  for (const rel of ["icon", "apple-touch-icon", "manifest"]) if (!root.querySelector(`link[rel="${rel}"]`)) err(`missing <link rel="${rel}">`);
 
   // No keywords meta
   if (root.querySelector('meta[name="keywords"]')) err("has a keywords meta tag (remove it)");

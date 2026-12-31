@@ -5,5 +5,5 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default function Image() {
-  return ogImage({ eyebrow: "Hire me", title: "Tell Me What You're Building" });
+  return ogImage({ eyebrow: "Hire me", title: "Tell Me What You're Building", image: "portrait" });
 }

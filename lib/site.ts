@@ -59,7 +59,7 @@ export const BIO =
 export const TRUST = ["Top Rated on Upwork", "100% Job Success", "4+ years"] as const;
 
 /** Date the site content was last substantively updated (used for sitemap lastModified). */
-export const SITE_UPDATED = "2026-10-17";
+export const SITE_UPDATED = "2026-12-31";
 
 /** Privacy policy dates (ISO). Bump PRIVACY_UPDATED whenever app/privacy-policy changes. */
 export const PRIVACY_EFFECTIVE = "2026-11-05";
