@@ -86,7 +86,7 @@ export const post: Post = {
     "A vibe coded app security checklist: the common holes in AI-built Next.js and Supabase apps, how to find them before launch, and how to fix each one.",
   keyword: "vibe coded app security",
   datePublished: "2026-11-06",
-  dateModified: "2026-11-06",
+  dateModified: "2027-01-02",
   service: "supabase-developer",
   caseStudy: "leadsmind",
   related: ["supabase-rls-mistakes", "build-ai-assistant-inside-saas-product", "saas-mvp-cost"],
@@ -268,7 +268,7 @@ export const post: Post = {
           p: "A self-audit is enough for plenty of early products: a single-user tool, an internal prototype, or a beta with a few friendly users and no sensitive data. Run the 30-minute routine, fix what it finds, and launch.",
         },
         {
-          p: "A review is worth it when the cost of a mistake lands on someone else: you store other people's personal data, you take payments, several businesses share one database, or AI features can read or change data through tools. A good security audit for AI-generated code gives you a ranked list of specific gaps with fixes, not advice to start again, and getting vibe coded app security right then is far cheaper than explaining a leak.",
+          p: "A review is worth it when the cost of a mistake lands on someone else: you store other people's personal data, you take payments, several businesses share one database, or AI features can read or change data through tools. A good security audit for AI-generated code gives you a ranked list of specific gaps with fixes, not advice to start again, and getting vibe coded app security right then is far cheaper than explaining a leak. If your questions go beyond security, my guide to [whether a Lovable app is production ready](/blog/lovable-app-production-ready) covers what to keep, fix or rebuild.",
         },
         {
           p: "I review apps like this through my [Supabase security and RLS audits](/services/supabase-developer) and as a [full-stack developer for Next.js products](/services/full-stack-developer); features with tool access fall under my work as an [AI developer for SaaS products](/services/ai-developer). If you have not built yet, security from the first milestone is part of my [SaaS MVP development](/services/saas-mvp-development) work, and [what a SaaS MVP costs to build](/blog/saas-mvp-cost) shows where it fits in the budget.",
